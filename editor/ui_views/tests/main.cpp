@@ -42,6 +42,9 @@ void run_clipboard_gesture_tests();
 void run_wormhole_gesture_tests();
 void run_midi_box_gesture_tests();
 void run_banner_gesture_tests();
+void run_edge_drag_tests();
+void run_edge_limit_tests();
+void run_edge_collapsed_tests();
 namespace {
 constexpr mforce::testing::Test kTests[] = {
   {"run_headless_census_tests", run_headless_census_tests},
@@ -84,6 +87,9 @@ constexpr mforce::testing::Test kTests[] = {
   {"run_wormhole_gesture_tests", run_wormhole_gesture_tests},
   {"run_midi_box_gesture_tests", run_midi_box_gesture_tests},
   {"run_banner_gesture_tests", run_banner_gesture_tests},
+  {"run_edge_drag_tests", run_edge_drag_tests},
+  {"run_edge_limit_tests", run_edge_limit_tests},
+  {"run_edge_collapsed_tests", run_edge_collapsed_tests},
 };
 }  // namespace
 

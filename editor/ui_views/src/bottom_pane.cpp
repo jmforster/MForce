@@ -6,14 +6,11 @@ namespace mforce::ui {
 
 namespace {
 
-constexpr float kShare = 0.28f;          // of the room under the menu bar
 constexpr float kCollapsedExtra = 10.0f; // collapsed: a frame's height and this
 
 }  // namespace
 
-float BottomPane::height(const Session& s, float room) {
-  return s.pane.collapsed ? ImGui::GetFrameHeight() + kCollapsedExtra : room * kShare;
-}
+float BottomPane::bar_height() { return ImGui::GetFrameHeight() + kCollapsedExtra; }
 
 void BottomPane::begin_frame() {
   places_.clear();

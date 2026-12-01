@@ -53,7 +53,6 @@ const char* fault_words(int type) {
 // the reading side and no text is shared.
 struct AudioAdapter::Device {
   RtAudio rt;
-  unsigned int id{0};                              // the device the stream was opened on
   std::string name;
   explicit Device(std::atomic<int>& fault)
       : rt(RtAudio::UNSPECIFIED, [&fault](RtAudioErrorType type, const std::string&) {
@@ -100,7 +99,6 @@ void AudioAdapter::start_device() {
     unsigned int frames = kFrames;
     const RtAudio::DeviceInfo info = rt.getDeviceInfo(out.deviceId);
     const unsigned int rate = nearest_rate(info);
-    device_->id = out.deviceId;
     device_->name = info.name;
     if (rt.openStream(&out, nullptr, RTAUDIO_FLOAT32, rate, &frames, &on_buffer, this) != RTAUDIO_NO_ERROR) {
       openError_ = "the sound device did not open: " + rt.getErrorText();
@@ -130,12 +128,6 @@ std::string AudioAdapter::restart() {
   device_.reset();                                 // the stream closed: no callback runs from here
   start_device();
   return openError_;
-}
-
-bool AudioAdapter::running() const { return device_ && device_->rt.isStreamRunning(); }
-
-bool AudioAdapter::default_device_changed() {
-  return device_ && device_->rt.getDefaultOutputDevice() != device_->id;
 }
 
 std::string AudioAdapter::device_name() const { return device_ ? device_->name : std::string(); }

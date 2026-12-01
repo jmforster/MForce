@@ -17,13 +17,15 @@
 
 namespace mforce::ui {
 
-// Every view of the one window, in a fixed arrangement: the menu bar at the
-// top, the transport under it, the status line at the bottom, the bottom
-// pane (the strips, the spectrum, the keyboard) across the window above it,
-// the properties panel down the right side, the canvas in the rest, under
-// the breadcrumb while the patch has a group; the
-// strips popped out, each a window of its own over them; and the stale
-// banner at the top while the program is older than a source of its own.
+// Every view of the one window, each where window_parts puts it: the menu
+// bar at the top, the transport under it, the status line at the bottom, the
+// bottom pane (the strips, the spectrum, the keyboard) across the window
+// above it, the properties panel down the right side, the canvas in the
+// rest, under the breadcrumb while the patch has a group; between them the
+// three edges a hand drags (the transport's lower, the panel's left, the
+// pane's upper); the strips popped out, each a window of its own over them;
+// and the stale banner at the top while the program is older than a source
+// of its own.
 class EditorViews {
 public:
   EditorViews(FileDialogs& dialogs, Clipboard& clipboard);
@@ -39,13 +41,18 @@ public:
   // Where the thing of this name was drawn last frame: a transport tab or
   // button by its words (its centre alone), a menu's item ("menu:<words>"),
   // every name the canvas and the breadcrumb keep (NodeCanvas::places,
-  // Breadcrumb::places), the banner's "banner:Dismiss", and every name the
-  // pane keeps (BottomPane::area).
+  // Breadcrumb::places), the banner's "banner:Dismiss", every name the
+  // pane keeps (BottomPane::area), the parts as placed ("part:transport",
+  // "part:canvas", "part:panel", "part:pane") and the edges between them
+  // ("edge:transport", "edge:panel", "edge:pane", the last not drawn while
+  // the pane is collapsed).
   std::optional<Area> area(const std::string& name) const;
   const std::string& spectrum_readout() const { return pane_.spectrum_readout(); }
   const std::string& canvas_tooltip() const { return canvas_.tooltip(); }   // NodeCanvas::tooltip
 
 private:
+  void edges(Session& session, const WindowParts& parts, const Room& room);
+
   MenuBar menu_;
   TransportView transport_;
   Breadcrumb breadcrumb_;
@@ -55,6 +62,7 @@ private:
   StatusLine status_;
   BuildBanner banner_;
   UnsavedPrompt prompt_;
+  Places parts_;                     // the parts and the edges, as placed this frame
 };
 
 }  // namespace mforce::ui

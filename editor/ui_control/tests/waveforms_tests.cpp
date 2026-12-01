@@ -7,6 +7,7 @@
 #include "mforce/ui_control/building.h"
 #include "mforce/ui_control/waveforms.h"
 #include <cstdio>
+#include <limits>
 #include <random>
 #include <string>
 #include <vector>
@@ -83,12 +84,26 @@ void run_extents_tests() {
   CHECK(same_as_plain(longer, 1, 64, 37, c2));
   CHECK(same_as_plain(again, 2, 64, 37, c2));
   CHECK(same_as_plain(again, 2, 4096, 0, c2));
-  const Strip strip{"n", "n", false, again};
-  const Extent p = peaks(strip, 2, c2);
-  CHECK(p.lo <= 0.0f && p.hi >= 0.0f && p.lo == *std::min_element(again.begin(), again.end()));
-  const std::vector<float> positive(100, 0.5f);
-  const Extent up = peaks(Strip{"u", "u", false, positive}, 3, c2);
-  CHECK(up.lo == 0.0f && up.hi == 0.5f);                                    // the lower peak is the least or 0
+  const float least = *std::min_element(again.begin(), again.end()), most = *std::max_element(again.begin(), again.end());
+  const float size = std::max(-least, most);
+  const Extent signal = plot_range(Strip{"n", "n", false, again}, 2, c2);
+  CHECK(signal.lo == -size && signal.hi == size);                           // a signal: zero is the middle
+  const Extent whole = plot_range(Strip{"n", "n", true, again}, 2, c2);
+  CHECK(whole.lo == least && whole.hi == most);                             // an envelope: its own least and greatest
+  const std::vector<float> rising{0.68f, 0.70f, 0.75f, 0.69f}, steady(100, 0.5f), low(100, -0.5f), still(100, 0.0f);
+  const Extent drive = plot_range(Strip{"d", "d", true, rising}, 3, c2);
+  CHECK(drive.lo == 0.68f && drive.hi == 0.75f);                            // no room kept under it for zero
+  const Extent one = plot_range(Strip{"u", "u", false, steady}, 3, c2);
+  CHECK(one.lo == -0.5f && one.hi == 0.5f);                                 // a signal on one side of zero keeps the other
+  const Extent flat = plot_range(Strip{"f", "f", true, steady}, 3, c2), under = plot_range(Strip{"l", "l", true, low}, 3, c2);
+  CHECK(flat.lo == 0.0f && flat.hi == 0.5f && under.lo == -0.5f && under.hi == 0.0f);   // one that never moves: from zero
+  const std::vector<float> broken{std::nanf(""), 0.2f, 0.6f, std::numeric_limits<float>::infinity()};
+  const Extent mended = plot_range(Strip{"b", "b", true, broken}, 3, c2);
+  CHECK(mended.lo == 0.2f && mended.hi == 0.6f);                            // what is no finite number is left out
+  for (bool envelope : {false, true}) {
+    const Extent zero = plot_range(Strip{"z", "z", envelope, still}, 3, c2), none = plot_range(Strip{"e", "e", envelope, {}}, 3, c2);
+    CHECK(zero.lo == -1.0f && zero.hi == 1.0f && none.lo == -1.0f && none.hi == 1.0f);
+  }
   std::vector<Extent> into(kPlot);
   CHECK(extents(Strip{"e", "e", false, {}}, 3, 1, 0, into, c2) == 0);
 }

@@ -16,7 +16,7 @@ struct Session;
 // (a notch of the wheel, a drag of so many pixels, a key) and draws; every
 // amount is worked out here.
 
-// A strip's left margin, holding its label and its peaks; the rest of its
+// A strip's left margin, holding its label and its plot's two values; the rest of its
 // width is its plot, the width every amount below is reckoned in.
 constexpr int kStripMargin = 45;
 // The zoom the arrows reach, in samples per pixel column.
@@ -63,7 +63,7 @@ std::vector<Strip> strips_of(const Session& s);
 // not captured, a strip with no samples.
 Strip strip_of(const Session& s, const std::string& node);
 
-// The least and the greatest of a run of samples.
+// The least and the greatest of a run of samples, or of a plot's values.
 struct Extent { float lo{0}, hi{0}; };
 
 // The tables `extents` reads from: for each strip of one take, the least and
@@ -75,7 +75,7 @@ public:
   static constexpr int kBucket = 64;
   struct Table {
     std::size_t count{0};            // the samples it was made from
-    Extent all;                      // of every sample: the peaks
+    Extent all;                      // of every finite sample; 0 and 0 with none
     std::vector<Extent> buckets;     // of samples [64k, 64k + 64)
   };
   // The table of the strip of `node` in take number `take` (session.takes),
@@ -93,8 +93,13 @@ private:
 // fewer where the take ends. Returns how many columns hold samples; the
 // rest of `into` is left as it was.
 int extents(const Strip& strip, int take, int zoom, int scroll, std::span<Extent> into, ExtentCache& cache);
-// The strip's peaks: lo the least sample or 0, hi the greatest or 0.
-Extent peaks(const Strip& strip, int take, ExtentCache& cache);
+// The values a strip's plot runs between, lo at its bottom and hi at its top;
+// its margin names both. A signal's: its greatest size either side of zero,
+// so zero is the middle. An envelope's: its own least and greatest, so it
+// fills the plot and has no middle; one that never moves runs from zero to
+// where it stays. A strip with no samples, or none further than 0.0001 from
+// zero: -1 to 1. A sample that is no number, or no finite one, is left out.
+Extent plot_range(const Strip& strip, int take, ExtentCache& cache);
 
 // --- the view, over a take of `total` samples and a plot `plotWidth` wide ---
 // The scroll put back within 0 and max_scroll: a view that zoomed out,

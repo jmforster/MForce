@@ -15,9 +15,8 @@ namespace mforce::ui {
 // restores it (up). The computer's keys play whatever the pane shows.
 class BottomPane {
 public:
-  // The pane's height in a window whose room under the menu bar is `room`
-  // high: 0.28 of it, or the tab bar's alone while collapsed.
-  static float height(const Session& s, float room);
+  // The pane's height while it is collapsed: its tab bar's alone.
+  static float bar_height();
   void begin_frame();                // before anything is drawn this frame
   void draw(Session& s);             // inside the pane's child window
   void draw_pop_outs(Session& s) { waves_.draw_pop_outs(s); }

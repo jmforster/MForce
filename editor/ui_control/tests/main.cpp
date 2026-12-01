@@ -70,7 +70,6 @@ void run_rename_keeps_strip_tests();
 void run_restart_resets_watch_tests();
 void run_reopen_failed_quiet_tests();
 void run_listen_plain_build_tests();
-void run_back_reason_tests();
 
 void run_selection_tests();
 void run_grouping_tests();
@@ -82,6 +81,7 @@ void run_midi_kept_tests();
 void run_midi_stop_tests();
 void run_midi_close_tests();
 void run_title_stamp_tests();
+void run_window_parts_tests();
 namespace {
 constexpr mforce::testing::Test kTests[] = {
   {"run_control_edit_tests", run_control_edit_tests},
@@ -153,7 +153,6 @@ constexpr mforce::testing::Test kTests[] = {
   {"run_restart_resets_watch_tests", run_restart_resets_watch_tests},
   {"run_reopen_failed_quiet_tests", run_reopen_failed_quiet_tests},
   {"run_listen_plain_build_tests", run_listen_plain_build_tests},
-  {"run_back_reason_tests", run_back_reason_tests},
   {"run_selection_tests", run_selection_tests},
   {"run_grouping_tests", run_grouping_tests},
   {"run_clipboard_tests", run_clipboard_tests},
@@ -164,6 +163,7 @@ constexpr mforce::testing::Test kTests[] = {
   {"run_midi_stop_tests", run_midi_stop_tests},
   {"run_midi_close_tests", run_midi_close_tests},
   {"run_title_stamp_tests", run_title_stamp_tests},
+  {"run_window_parts_tests", run_window_parts_tests},
 };
 }  // namespace
 

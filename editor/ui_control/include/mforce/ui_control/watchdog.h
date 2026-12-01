@@ -9,9 +9,8 @@ struct Session;
 
 // The sound card looked after: when its callback stops the stream is opened
 // again, and again until it comes back; coming back to the window after a
-// while away opens it again when the system's default output changed or the
-// stream stopped. When to act is plain data a test drives with a clock of
-// numbers; what a restart does is restart_audio.
+// while away opens it again, every time. When to act is plain data a test
+// drives with a clock of numbers; what a restart does is restart_audio.
 
 // The heartbeat as last seen.
 struct Watchdog {
@@ -37,16 +36,13 @@ struct Away {
 };
 // True on the call at which the focus comes back after two seconds or more away.
 bool came_back(Away& a, bool focused, double now);
-// Why coming back to the window restarts the stream: the default output
-// changed, the stream is not running, or nothing is sounding (a stream can
-// go on ticking with nothing heard after another program took the device,
-// which no heartbeat shows). None while something sounds: it is not cut.
-enum class BackReason { None, DeviceChanged, NotRunning, Silent };
-BackReason back_reason(bool deviceChanged, bool running, bool sounding);
 
-// Once a frame, with the window's clock and focus: the watch, and the focus
-// coming back (a restart then for back_reason's reasons). Nothing on an
-// adapter never asked to open.
+// Once a frame, with the window's clock and focus: the watch, and a restart
+// whenever the focus comes back. After another program took the device a
+// stream can go on ticking with nothing heard, which no heartbeat shows and
+// nothing here can tell from a healthy one, so the return restarts it
+// whatever it is doing, and what was sounding is cut. Nothing on an adapter
+// never asked to open.
 void watch_audio(Session& s, double now, bool focused);
 // The stream closed and opened again, `why` ("by hand", "back at the
 // window") in the status; an adapter never asked to open is left alone, and

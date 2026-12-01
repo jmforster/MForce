@@ -10,24 +10,29 @@ namespace {
 constexpr ImU32 kBackground = IM_COL32(20, 20, 25, 255);
 constexpr ImU32 kCentreLine = IM_COL32(60, 60, 60, 255);
 constexpr ImU32 kLabel = IM_COL32(150, 150, 150, 255);
-constexpr ImU32 kPeak = IM_COL32(100, 100, 100, 255);
+constexpr ImU32 kRange = IM_COL32(100, 100, 100, 255);
 constexpr ImU32 kBorder = IM_COL32(80, 80, 80, 255);
-constexpr float kLeast = 0.0001f;        // a peak below this draws the strip unscaled
-constexpr float kReach = 0.45f;          // a full-scale sample reaches this share of the height from the middle
-constexpr float kUpperPeakAt = 0.15f, kLowerPeakAt = 0.75f;
+constexpr float kReach = 0.45f;          // the plot's top and bottom values are drawn this share of the height from the middle
 
-// The label at the top; the upper peak at 15% of the height and the lower
-// at 75%, each moved down to clear the line above it.
-void margin(ImDrawList* dl, const Strip& strip, Area a, Extent peaks, bool samples) {
+// `value` as the margin has room for it: three decimals under ten, one fewer
+// for each digit more.
+void value_text(ImDrawList* dl, ImVec2 at, float value) {
+  const float size = std::fabs(value);
+  const int decimals = size < 10.0f ? 3 : size < 100.0f ? 2 : size < 1000.0f ? 1 : 0;
+  char text[24];
+  std::snprintf(text, sizeof text, "%.*f", decimals, double(value));
+  dl->AddText(at, kRange, text);
+}
+
+// The label at the top; under it the value at the plot's top, and on the
+// last line the value at its bottom, moved down to clear the one above.
+void margin(ImDrawList* dl, const Strip& strip, Area a, Extent range, bool samples) {
   const float h = a.hi.y - a.lo.y, line = ImGui::GetTextLineHeight();
   dl->AddText(ImVec2(a.lo.x + 2, a.lo.y + 2), kLabel, strip.label.c_str());
   if (!samples) return;
-  const float upper = std::max(h * kUpperPeakAt, 2.0f + line), lower = std::max(h * kLowerPeakAt, upper + line);
-  char text[16];
-  std::snprintf(text, sizeof text, "%.3f", double(peaks.hi));
-  dl->AddText(ImVec2(a.lo.x + 2, a.lo.y + upper), kPeak, text);
-  std::snprintf(text, sizeof text, "%.3f", double(peaks.lo));
-  dl->AddText(ImVec2(a.lo.x + 2, a.lo.y + lower), kPeak, text);
+  const float upper = 2.0f + line, lower = std::max(h - line - 2.0f, upper + line);
+  value_text(dl, ImVec2(a.lo.x + 2, a.lo.y + upper), range.hi);
+  value_text(dl, ImVec2(a.lo.x + 2, a.lo.y + lower), range.lo);
 }
 
 }  // namespace
@@ -37,18 +42,17 @@ void draw(ImDrawList* dl, const Strip& strip, Area a, int take, const WaveView& 
   const float x0 = a.lo.x + float(kStripMargin), h = a.hi.y - a.lo.y, mid = a.lo.y + h * 0.5f;
   const int plot = plot_width(a.hi.x - a.lo.x);
   dl->AddRectFilled(ImVec2(a.lo.x, a.lo.y), ImVec2(a.hi.x, a.hi.y), kBackground);
-  dl->AddLine(ImVec2(x0, mid), ImVec2(x0 + float(plot), mid), kCentreLine);
   const bool samples = !strip.samples.empty();
-  const Extent pk = peaks(strip, take, cache);
-  margin(dl, strip, a, pk, samples);
+  const Extent range = plot_range(strip, take, cache);
+  if (range.lo == -range.hi) dl->AddLine(ImVec2(x0, mid), ImVec2(x0 + float(plot), mid), kCentreLine);   // zero, where it is the middle
+  margin(dl, strip, a, range, samples);
   if (samples && plot > 0) {
-    const float most = std::max(std::fabs(pk.hi), std::fabs(pk.lo));
-    const float scale = (most > kLeast ? 1.0f / most : 1.0f) * h * kReach;
+    const float bottom = mid + h * kReach, scale = 2.0f * h * kReach / (range.hi - range.lo);
     columns.resize(size_t(plot));
     const int n = extents(strip, take, v.zoom, v.scroll, columns, cache);
     const ImU32 colour = strip.envelope ? kEnvelope : kSignal;
     for (int px = 0; px < n; ++px) {
-      float y0 = mid - columns[size_t(px)].hi * scale, y1 = mid - columns[size_t(px)].lo * scale;
+      float y0 = bottom - (columns[size_t(px)].hi - range.lo) * scale, y1 = bottom - (columns[size_t(px)].lo - range.lo) * scale;
       if (y1 - y0 < 1.0f) {
         y0 -= 0.5f;
         y1 += 0.5f;

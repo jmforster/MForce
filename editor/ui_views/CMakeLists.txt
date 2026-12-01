@@ -46,4 +46,5 @@ mforce_tests(ui_views
           tests/group_gesture_tests.cpp
           tests/clipboard_gesture_tests.cpp
           tests/wormhole_gesture_tests.cpp
-          tests/midi_banner_tests.cpp)
+          tests/midi_banner_tests.cpp
+          tests/edge_gesture_tests.cpp)

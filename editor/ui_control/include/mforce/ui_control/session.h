@@ -14,6 +14,7 @@
 #include "mforce/ui_control/unsaved.h"
 #include "mforce/ui_control/watchdog.h"
 #include "mforce/ui_control/waveforms.h"
+#include "mforce/ui_control/window_parts.h"
 #include "mforce/ui_model/build_stamp.h"
 #include "mforce/ui_model/open_patch.h"
 #include "mforce/ui_model/recent_files.h"
@@ -45,6 +46,7 @@ struct Session {
   std::vector<PopOut> popOuts;   // the strips popped out, oldest first
   bool         overStrips{false};  // the mouse was over the strips last frame: the strips have their keys
   Pane         pane;         // the bottom pane: the tab shown, collapsed or not
+  Edges        edges;        // the window's three edges, as the hand left them
   int          nextPopOut{1};    // the number the next pop-out takes
   std::string  listening;    // the node the keys hear in place of the output; empty for the output
   Watchdog     watchdog;     // the sound card's heartbeat as last seen

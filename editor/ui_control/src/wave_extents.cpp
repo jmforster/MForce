@@ -1,6 +1,7 @@
 // The least and greatest sample of each pixel column, served from a table of
 // 64-sample buckets for the whole buckets inside a column.
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include "mforce/ui_control/waveforms.h"
@@ -10,6 +11,7 @@ namespace mforce::ui {
 namespace {
 
 constexpr std::size_t kBucket = std::size_t(ExtentCache::kBucket);
+constexpr float kLeast = 0.0001f;        // a range narrower than this is not scaled to
 
 // `e` widened to hold `x`.
 void widen(Extent& e, float x) {
@@ -21,11 +23,15 @@ ExtentCache::Table made(std::span<const float> samples) {
   ExtentCache::Table t;
   t.count = samples.size();
   t.buckets.assign((samples.size() + kBucket - 1) / kBucket, Extent{});
+  bool any = false;                                // a finite sample has been seen
   for (std::size_t i = 0; i < samples.size(); ++i) {
     Extent& b = t.buckets[i / kBucket];
     if (i % kBucket == 0) b = Extent{samples[i], samples[i]};
     else widen(b, samples[i]);
-    widen(t.all, samples[i]);              // starts at 0: the peaks are the greatest or 0, the least or 0
+    if (!std::isfinite(samples[i])) continue;
+    if (any) widen(t.all, samples[i]);
+    else t.all = Extent{samples[i], samples[i]};
+    any = true;
   }
   return t;
 }
@@ -73,9 +79,17 @@ int extents(const Strip& strip, int take, int zoom, int scroll, std::span<Extent
   return filled;
 }
 
-Extent peaks(const Strip& strip, int take, ExtentCache& cache) {
-  if (strip.samples.empty()) return Extent{};
-  return cache.table(take, strip.node, strip.samples).all;
+Extent plot_range(const Strip& strip, int take, ExtentCache& cache) {
+  constexpr Extent kUnscaled{-1.0f, 1.0f};
+  if (strip.samples.empty()) return kUnscaled;
+  const Extent all = cache.table(take, strip.node, strip.samples).all;
+  if (strip.envelope) {
+    Extent own = all;
+    if (own.hi - own.lo < kLeast) widen(own, 0.0f);   // it never moves: from zero to where it stays
+    if (own.hi - own.lo >= kLeast) return own;
+  }
+  const float most = std::max(std::fabs(all.lo), std::fabs(all.hi));
+  return most > kLeast ? Extent{-most, most} : kUnscaled;
 }
 
 }  // namespace mforce::ui

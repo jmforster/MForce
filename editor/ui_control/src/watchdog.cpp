@@ -49,18 +49,9 @@ bool came_back(Away& a, bool focused, double now) {
   return back;
 }
 
-BackReason back_reason(bool deviceChanged, bool running, bool sounding) {
-  if (deviceChanged) return BackReason::DeviceChanged;
-  if (!running) return BackReason::NotRunning;
-  if (!sounding) return BackReason::Silent;
-  return BackReason::None;
-}
-
 void watch_audio(Session& s, double now, bool focused) {
   if (!s.audio.asked_to_open()) return;
-  if (came_back(s.away, focused, now) &&
-      back_reason(s.audio.default_device_changed(), s.audio.running(), playing(s)) != BackReason::None)
-    restart_audio(s, "back at the window");
+  if (came_back(s.away, focused, now)) restart_audio(s, "back at the window");
   switch (watch(s.watchdog, s.audio.heartbeat(), now)) {
     case Watch::Restart: reopen(s); break;
     case Watch::Alive:   s.status = "Audio callback ALIVE again (post-reopen)"; break;

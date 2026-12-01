@@ -25,6 +25,7 @@ mforce_module(ui_control
           src/wave_extents.cpp
           src/wave_view.cpp
           src/waveforms.cpp
+          src/window_parts.cpp
           src/wiring.cpp
           src/wormholes.cpp
   USES    ui_model ui_audio patch render contract core music perform play util)
@@ -47,4 +48,5 @@ mforce_tests(ui_control
           tests/grouping_tests.cpp
           tests/clipboard_tests.cpp
           tests/midi_tests.cpp
-          tests/banner_tests.cpp)
+          tests/banner_tests.cpp
+          tests/window_parts_tests.cpp)

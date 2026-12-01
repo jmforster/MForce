@@ -85,26 +85,6 @@ void run_follow_restart_tests() {
   CHECK(s.status == "Audio stream restarted (back at the window)");
 }
 
-// Coming back to the window: a restart for a changed default output, a
-// stream not running, or nothing sounding; none while something sounds.
-void run_back_reason_tests() {
-  std::printf("watchdog: coming back restarts for a new device, a stopped stream or silence; never over a sound\n");
-  Away a;
-  CHECK(!came_back(a, false, 1.0) && came_back(a, true, 3.5));             // away 2.5 s: the reason is asked
-  CHECK(back_reason(true, true, true) == BackReason::DeviceChanged);
-  CHECK(back_reason(false, false, true) == BackReason::NotRunning);
-  CHECK(back_reason(false, true, false) == BackReason::Silent);
-  CHECK(back_reason(false, true, true) == BackReason::None);               // something sounds: left alone
-  Session s;
-  open_file(s, kOboe);
-  play(s);
-  CHECK(back_reason(false, true, playing(s)) == BackReason::None);
-  stop(s);
-  (void)run(s, 50);
-  keep_up(s);
-  CHECK(back_reason(false, true, playing(s)) == BackReason::Silent);
-}
-
 // A restart by hand that opened the device starts the watchdog's count again,
 // so its next beat says nothing; one that failed leaves the count to the watchdog.
 void run_restarted_tests() {

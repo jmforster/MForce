@@ -41,8 +41,6 @@ public:
   // says so. Closing waits until the device's thread has ended.
   std::string restart();
   std::uint64_t heartbeat() const;                 // how many buffers fill() has made
-  bool running() const;                            // a stream is open and running
-  bool default_device_changed();                   // the system's default output is not the device opened (asks the system)
   std::string device_name() const;                 // the device opened; empty for none
 
   // --- control thread ---
