@@ -487,6 +487,28 @@ VERDICTS ON R32 OR R34 FIRST, a fault at the window is fixed before slice
 without the fix. Usage at the page: weekly Fable 74 percent. R24 (where BACKLOG row
 8 goes) and R23 (two DUN renders) still await him. GIT: main pushed to origin 2026-11-24 at Matt's word
 (it had run 36 commits ahead). Usage: weekly Fable 35 percent at the session's start.
+MATT'S VERDICTS ON R32 CAME ON 2026-12-01 (session XXIX, Fable 5.2 xhigh)
+AS THREE LINES MARKED "MATT:" TYPED INTO REVIEW R32 AND LEFT UNCOMMITTED;
+he said nothing in chat beyond the session's title. ALL THREE ARE BUILT,
+commit `c9c2edc5`, written inline by Fable with one Opus 5.5 review
+(nothing above Minor; three things mended in the same commit): (1) every
+return to the window after two seconds away restarts the stream (ruling
+41 replaces 34; the adapter's `running` and `default_device_changed` are
+gone); (2) an envelope's strip fills its plot and every strip's two margin
+figures are the values at the plot's top and bottom (`plot_range`, ruling
+42); (3) the pane's upper edge, the transport's lower edge and the panel's
+left edge drag (`ui_control/window_parts.h`: `Edges` in the session,
+`window_parts`, `move_edge`; ruling 43; `Area` moved to `ui_control`).
+Gates all pass, 17,336 checks (THE BASE FOR SLICE 6 IS NOW THIS, not
+17,276). The page's rulings 41 to 43, the report's section 10, the parity
+list's four lines, CLEANUP 188 closed and 206 to 209 new. Pictures before
+and after: `renders/scratch/ed4r/`. STILL OPEN WITH HIM: whether the
+changes are right at the window (he has to rebuild and restart the
+editor); my reading of "(horizontal drag)" as the panel's width; R34
+(slice 5, no notes from him yet); R35 (slice 6's page, unsigned, no
+code); R24 and R23. AT A SESSION'S START, DIFF THE REVIEW FILES: his
+answers arrive there. main is ahead of origin by this session's commits,
+unpushed.
 Everything below this
 block predates the reset and is history.
 

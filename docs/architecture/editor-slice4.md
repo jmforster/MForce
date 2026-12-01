@@ -253,6 +253,10 @@ ten more while building, at the review and at the parity check (31 to
 40). Ruling 34 amends section 4's ruling 3. "A" numbers are step 1's
 report sections. Report:
 `docs/autonomy/refactor/reports/2026-11-24-editor-slice4.md`.
+Rulings 41 to 43 are Matt's three verdicts at the window, written into
+REVIEW R32 and built on 2026-12-01 (the report's section 10): 41 replaces
+34 and section 4's ruling 3, 42 amends 38, 43 ends the pane's fixed
+height.
 
 ### The strips
 
@@ -443,3 +447,37 @@ line stands at the margin's edge; the upper peak is never below 0; the
     hide another's close button.
 40. **While listening the keys sound even with nothing wired to the
     Output**, as the old tap did.
+41. **Coming back to the window after two seconds away restarts the
+    stream, every time** (Matt, 2026-12-01: "Restart on every return.").
+    This replaces ruling 34 and section 4's ruling 3. What is sounding on
+    the return is cut, as in the old editor. Nothing asks any longer
+    whether the default device changed or the stream runs, so the adapter
+    lost both questions (`running`, `default_device_changed`).
+42. **An envelope's strip fills its plot** (Matt, 2026-12-01: "They
+    should scale to fill window (and not have the negative space / zero
+    line like waveforms)"). Every strip is drawn between two values,
+    `plot_range`. A signal's are its greatest size either side of zero,
+    as before, with the line at zero. An envelope's are its own least and
+    greatest, with no line at zero; one that never moves runs from zero
+    to where it stays. The margin's two figures are those two values on
+    every strip (his "The axis labeling is also odd, -1 is labeled 0":
+    the lower figure had been the least sample or 0, set where minus the
+    peak is drawn). The upper sits under the label and the lower on the
+    strip's last line, with fewer decimals as the number grows. This
+    amends ruling 38's "two peaks". Only the Envelope family fills: a
+    Curve's strip is still drawn about zero (CLEANUP 207).
+43. **Three edges drag** (Matt, 2026-12-01: "allow drag resize. Ditto for
+    transport pane and settings pane (horizontal drag)"): the pane's
+    upper edge, the transport's lower edge, the panel's left edge. Where
+    the parts go is plain data in `ui_control/window_parts.h`: `Edges` in
+    the session, `window_parts(edges, room)` giving each part's place,
+    `move_edge` putting an edge's middle at the mouse. The view places
+    each part where it is told and says where the mouse is while an edge
+    is held. An edge is the 6 pixel gap between two parts and stops where
+    a neighbour reaches its least size (the transport 60 high, the panel
+    160 wide, the pane 90 high, the canvas 200 by 120). The transport and
+    the panel are kept in pixels and the pane as a share of the window
+    (0.28 until dragged). A collapsed pane has no edge and opens at the
+    share it was left at. The sizes are not kept between launches, as the
+    old editor's docking was not (CLEANUP 206). `Area`, the rectangle on
+    screen, moved from `ui_views` to `ui_control` for it.

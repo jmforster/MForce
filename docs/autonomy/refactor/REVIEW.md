@@ -23,7 +23,11 @@ given.
 `0439168`, fix wave `50b5aa9`; page `docs/architecture/editor-slice4.md`,
 signed 2026-11-24 (R31), its section 7 the forty rulings made while
 building; report
-`docs/autonomy/refactor/reports/2026-11-24-editor-slice4.md`). Every gate
+`docs/autonomy/refactor/reports/2026-11-24-editor-slice4.md`). YOUR THREE
+NOTES OF 2026-12-01 (the lines marked MATT below) ARE BUILT (commit
+`c9c2edc5`), each answered under it; the page's rulings 41 to 43 and the
+report's section 10 have them. Rebuild (`cmake --build build --config Release --parallel`) and
+start the editor again to see them. Every gate
 passes; no engine file changed. Unlike slices 1 to 3 when they reached
 you, every gesture below runs under a test that moves the mouse or
 presses the key, and seven were switched off to see their tests fail.
@@ -47,6 +51,18 @@ slice's only proof.
 - **Pop a strip out** with the arrow at its right end: a window of its
   own with its own zoom. Generate again: it follows. Pop out a second
   and close the first: the second stays where it is.
+MATT: Envelope strips aren't scaling, so drive_env in oboe1 is a very
+flat line between 6 and 8 (due to min/max values). They should scale
+to fill window (and not have the negative space / zero line like waveforms).
+The axis labeling is also odd, -1 is labeled 0.
+  DONE 2026-12-01: an envelope's strip runs between its own least and
+  greatest value (Drive_env: 0.680 at the bottom, 0.750 at the top), with
+  no zero line and no empty half. On every strip the margin's two figures
+  are now the values at the plot's top and bottom: a waveform's read
+  0.266 and -0.266, where the lower one had shown the least sample or 0.
+  Only envelopes fill: a Curve's strip (Breath_curve, a flat 0.017) is
+  still drawn about zero, as a waveform (CLEANUP 207 if you want those to
+  fill too).
 - **A shorter render.** Zoom in, press End, set Duration to 0.1 and
   Generate: the strips show the short note (the review found them blank
   here; mended).
@@ -85,8 +101,23 @@ slice's only proof.
      leaves it alone when something is (a restart would cut it). In that
      one case a silent stream stays silent until Ctrl+Shift+A. Leave it
      so, or restart on every return as the old editor did?
+MATT: Restart on every return.
+  DONE 2026-12-01: every return after two seconds or more away restarts
+  the stream, as the old editor did. A note or a Play that is sounding
+  when you come back is cut.
   3. The pane's height is fixed. The old one could be dragged taller.
      Say if you want an edge to drag.
+MATT: Yes, if you mean waveform/spectrum/piano pane, allow drag resize.
+Ditto for transport pane and settings pane (horizontal drag).
+  DONE 2026-12-01: three edges drag. The pane's upper edge and the
+  transport's lower edge go up and down; the settings panel's left edge
+  goes left and right. Over an edge the mouse shows the resize arrows and
+  the edge lights. Each stops where a neighbour reaches its least size. A
+  collapsed pane has no edge and opens again at the height you left it.
+  The sizes are not kept between launches (the old editor's were not).
+  My reading of "horizontal drag": the settings panel's width. The
+  transport spans the window, so what drags there is its lower edge. Say
+  if you meant another edge.
   4. Lines to strike from or add to the parity list
      (`docs/architecture/editor-parity.md`). Slice 4's 19 lines were each
      checked against the code (A8).

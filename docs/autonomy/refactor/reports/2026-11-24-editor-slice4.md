@@ -352,3 +352,115 @@ must not.
 - **Clicking by name** removed the two tests that guessed where a menu's
   first item is; the same change is what made a pop-out's close button
   testable.
+
+## 10. After your hand (2026-12-01)
+
+You tried the slice and wrote three notes into REVIEW R32. Each is built
+(commit `c9c2edc5`, refactor session XXIX, written by Fable 5.2 with one
+Opus 5.5 review); the page's rulings 41 to 43 record them. No engine file
+changed.
+
+**10.1 What changed.**
+
+- **Every return restarts the stream** (your "Restart on every return.").
+  `watch_audio` now restarts whenever the focus comes back after two
+  seconds or more away. The three conditions of ruling 34 are gone, and
+  with them the two questions the adapter answered only for that rule
+  (`running`, `default_device_changed`). What is sounding on the return is
+  cut.
+- **An envelope's strip fills its plot.** Before, every strip was drawn
+  about zero and scaled to its greatest size, so `Drive_env` (0.68 to
+  0.75) was a nearly flat line at the top with an empty half under zero.
+  Now a strip is drawn between two values the control works out,
+  `plot_range`: a signal's are plus and minus its greatest size, an
+  envelope's are its own least and greatest. The margin's two figures are
+  those values, on every strip, at the plot's top and bottom.
+- **Three edges drag**: the pane's upper edge, the transport's lower edge,
+  the settings panel's left edge.
+
+**10.2 The shape of the third.** Where the window's parts go used to be
+arithmetic inside the view's draw function, with ImGui's own spacing
+filling the gaps. It is now plain data in the control:
+
+```cpp
+// editor/ui_control/include/mforce/ui_control/window_parts.h
+struct Edges { float transport{172.0f}; float panel{360.0f}; float pane{0.28f}; };   // in the Session
+struct Room  { Area all; bool paneCollapsed; float paneBar; };                       // what the window gives this frame
+struct WindowParts { Area transport, canvas, panel, pane, status; Area transportEdge, panelEdge, paneEdge; };
+
+WindowParts window_parts(const Edges& e, const Room& room);          // where everything goes
+void move_edge(Edges& e, Edge edge, Vec2 at, const Room& room);      // the edge's middle put at the mouse
+```
+
+The view asks once a frame, begins each child window at the place it is
+given, and puts one invisible button over each 6 pixel gap; while a button
+is held it passes the mouse's position to `move_edge`. Putting the edge AT
+the mouse, where it could have added the mouse's movement each frame, is
+what makes a drag exact at a limit: push past the limit and come back, and
+the edge moves the moment the mouse is back over it, with nothing to
+remember between frames.
+
+**10.3 Proof.** `python tools/gates.py`: all pass, 17,336 checks (17,276
+before). New: the window's parts as plain data (each part's place, each
+edge under the mouse, the least sizes at each limit, a collapsed pane, a
+smaller window, a room too small); three tests that drag each edge with
+the headless mouse and ask after each that every part still has its least
+size; `plot_range` on a signal, an envelope, flat ones and empty ones. The
+edge handler was switched off to see its tests fail (11 did). Pictures of
+oboe1 before and after are in `renders/scratch/ed4r/`. Not under any
+test, as before: the sound card. The restart on a return is proven only
+as far as "the focus came back" and "what follows a restart"; whether the
+keys sound after a browser video is yours to hear.
+
+**10.4 The review.** One Opus 5.5 agent read the whole change, ran the
+gates and took its own pictures. Nothing above Minor. Mended in the same
+commit: (1) pulling the pane's edge past its limit took height from the
+transport, an edge nobody was holding (the limit arithmetic let the pane
+ask for more than the canvas could give, and the transport paid); the
+pane's edge now stops where the canvas has its least height, and a test
+asks that the two edges not held stay where they were; (2) the gesture
+tests' "every part has its least size" measured against the window's
+corners and would have passed a transport 33 pixels high; the view now
+names each part's place and the tests measure the parts; (3) a first
+sample that is not a number would have blanked a whole strip, because the
+range now starts from the first sample where it used to start from zero;
+a sample that is no finite number is left out of the range. Left as
+found: an envelope that moves by a ten-thousandth fills its plot, both
+figures then reading the same (CLEANUP 208).
+
+**10.5 Decided without you, each reversible** (CLEANUP 206 to 209): only
+the Envelope family fills, so a Curve's flat strip is still drawn about
+zero; the edges' sizes are not kept between launches; the margin's figures
+moved to the plot's two ends and lose decimals as the number grows; an
+edge is 6 pixels and lights when the mouse is on it; the least sizes. Your
+"(horizontal drag)" was read as the settings panel's width, the transport
+being as wide as the window; REVIEW says so under your line.
+
+**10.6 Lesson: a lambda that keeps its place.** `window_parts` lays the
+bands down the window one after another. Each band starts where the last
+ended, so something must carry the running position:
+
+```cpp
+// editor/ui_control/src/window_parts.cpp
+float y = lo.y;
+const auto band = [&](float h) {                 // [&]: uses the caller's own y, and changes it
+  const Area a{Vec2{lo.x, y}, Vec2{hi.x, y + h}};
+  y += h;
+  return a;
+};
+p.transport = band(s.transport);
+p.transportEdge = band(kEdge);
+const Area middle = band(s.middle);
+```
+
+A lambda is a function written where it is used; C# has the same thing,
+and a C# lambda always reaches the caller's variables themselves. C++ makes
+you say how in the square brackets: `[&]` is by reference (C#'s way),
+`[=]` takes a copy at the moment the lambda is made, and `[]` takes
+nothing. With `[=]` here every band would start at the top, because each
+call would change a private copy of `y`. The price of `[&]` is the usual
+one for a reference: the lambda must not outlive the variables it reaches.
+This one cannot, because it is a local that is never stored or returned.
+The alternative without a lambda is five lines of sums written out, each
+repeating the one before plus a height, which is what the view did before
+and where an edit to one gap had to be made in every line after it.

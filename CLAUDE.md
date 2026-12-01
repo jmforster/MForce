@@ -80,7 +80,7 @@ Replicate legacy functionality of node-based UI to:
     (slices 1 to 3 BUILT by 11-24 and tried by Matt's hand that day:
     REVIEW R30 resolved, "Working as designed. Ok to proceed."; slice 4,
     `docs/architecture/editor-slice4.md`, SIGNED and BUILT 11-24 and on
-    his desk, REVIEW R32; slice 5,
+    his desk, REVIEW R32, his three notes of 12-01 built that day; slice 5,
     `docs/architecture/editor-slice5.md`, SIGNED ("Go ahead.") and BUILT
     11-24 and on his desk, REVIEW R34; slice 6, the last:
     `docs/architecture/editor-slice6.md`, PROPOSED 11-24, REVIEW R35, not

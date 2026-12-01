@@ -195,8 +195,8 @@ stands. "slice N" is the table of A1.
 - [U] Launch with a patch path as the only argument and have it loaded, or a "Patch not found" / "Failed to load" status (12374-12403) — done in slice 1
 - [U] Launch with no argument and get a fresh Patch graph (Sine, Envelope, Output) (12378, 1200-1222) — done in slice 2
 - [U] See the window title "MForce - <file> - Patch Graph|Node Graph" or "(unsaved)", plus a build-stamp suffix (12468-12484) — done in slice 1 (the file and the star); the build stamp: done in slice 5; the mode label went with the mode flag (A2.1)
-- [U] See a fixed docked layout on every launch: Transport top, Node Editor centre, Properties right 22%, Waveforms/Spectrum/Keyboard tabs bottom 28% (12633-12669); rebuilt each launch, so docking is not persisted (12406, 12638-12641) — done in slice 1 (layout; section 10 "decided in the slice that needs them")
-- [U] Collapse the bottom pane to a sliver and restore its height with a chevron at its top-right corner (11739-11773) — done in slice 4 (the pane is a fixed share of the window, so restoring gives the share back; the arrow sits at the tab bar's right end)
+- [U] See a fixed docked layout on every launch: Transport top, Node Editor centre, Properties right 22%, Waveforms/Spectrum/Keyboard tabs bottom 28% (12633-12669); rebuilt each launch, so docking is not persisted (12406, 12638-12641) — done in slice 1 (layout; section 10 "decided in the slice that needs them"); the three inner edges drag since 2026-12-01 (slice 4's ruling 43), their sizes not kept between launches, as the docking was not
+- [U] Collapse the bottom pane to a sliver and restore its height with a chevron at its top-right corner (11739-11773) — done in slice 4 (restoring gives back the share the pane had, which its upper edge drags since ruling 43; the arrow sits at the tab bar's right end)
 - [U] See a red banner when the exe is older than an engine source, with Dismiss (11775-11798, 11803) — done in slice 5 (stale means a source of a module the editor is built from is newer than the last build; the words name mforce_editor)
 - [U] Window placed on the primary monitor's work area, 1400x900 (12297-12307) — done (the size in slice 1, its place on the work area in slice 2)
 - [U] Single-click a drag field to type a number (ConfigDragClickToInputText) (12327-12329) — done in slice 2
@@ -447,7 +447,7 @@ Node right-click menu (10409-10633): see sections 5, 7, 8, 9 below.
 ### 16. Displays of sound
 
 - [U] Waveforms tab: an "Output" strip (mono) and one strip per node with a capture, Envelope-family strips in their own colour (11314-11406) — done in slice 4 (the Output strip is the render as one line; a Note's nodes get none, as before; a node renamed after a Generate keeps its strip)
-- [U] Each strip peak-normalised with +peak/-peak in the margin, min/max columns from a 64-sample mipmap (10639-10767) — done in slice 4 (each column is exactly its own samples; a strip is at least three lines of text high)
+- [U] Each strip peak-normalised with +peak/-peak in the margin, min/max columns from a 64-sample mipmap (10639-10767) — done in slice 4 (each column is exactly its own samples; a strip is at least three lines of text high); changed by ruling 42 (Matt 2026-12-01): an envelope's strip runs between its own least and greatest with no zero line, and the margin's two figures are the values at the plot's top and bottom
 - [U] Zoom arrows (1x..4096x), Fit, Columns 1..4, Envelopes on/off, horizontal scroll slider (11325-11366) — done in slice 4 (Fit has no upper limit, as before; the Scrub slider: slice 6)
 - [U] Wheel scrolls, Ctrl+wheel zooms, left-drag scrolls (11467-11492) — done in slice 4 (a part of a wheel notch scrolls its part; a drag begins on the strips)
 - [U] Keep the zoom and scroll across Generates; first render auto-fits (3201-3210) — done in slice 4 (the first fit uses the real width; the scroll is kept inside a shorter take)
@@ -484,7 +484,7 @@ Node right-click menu (10409-10633): see sections 5, 7, 8, 9 below.
 - [D] Choose an audio device: no control exists
 - [U] Startup audio failure shown in a Windows message box; the UI runs without sound (3648-3654, 12357-12360) — done in slice 1 another way: the status line says why there is no sound; no box
 - [U] Watchdog: no callback for 1 s reopens the stream every 2 s, status "reopened (attempt n) on '<device>' — died: <error>" or "FAILED" (3293-3311, 3728-3793) — done in slice 4 (it keeps trying; a failed try changes nothing and is said once)
-- [U] Restart the stream when the window regains focus after more than 2 s away (3298-3304, 12416-12427) — done in slice 4, changed (ruling 34): on the return it restarts when the default device changed, the stream stopped, or nothing is sounding; when something is sounding it is left alone (REVIEW R32 asks)
+- [U] Restart the stream when the window regains focus after more than 2 s away (3298-3304, 12416-12427) — done in slice 4 (ruling 41, Matt 2026-12-01, "Restart on every return": every return restarts, sounding or not, as the old one did; ruling 34's three conditions are gone)
 - [U] Restart audio by hand (Edit menu, Ctrl+Shift+A) (12603-12608, 13315-13320) — done in slice 4 (the status names what asked for it)
 - [U] Dead voices freed on the UI thread, not the audio thread (3795-3821) — done in slice 1 (keep_up, 13.13)
 
