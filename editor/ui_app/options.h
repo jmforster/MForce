@@ -8,7 +8,7 @@ namespace mforce::ui {
 
 // The command line: mforce_editor [patch.json] [--frames N] [--shot FILE] [--select NAME] [--tab NAME]
 //   [--generate] [--pane NAME] [--columns N] [--popout NAME] [--collapse] [--listen NAME] [--group NAME]
-//   [--shape NODE] [--shape-b] [--shape-generator]
+//   [--shape NODE] [--shape-b] [--shape-generator] [--crash-log FILE] [--crash-test fault|thread|throw|refusal]
 struct Options {
   std::string patch;         // opened at start; empty for none
   int frames{-1};            // frames to draw before exiting; -1: until the window is closed
@@ -26,6 +26,9 @@ struct Options {
   std::string shape;         // the node whose shape editor is open
   bool shapeB{false};        // a morphing Shaper's curve B shown in it
   bool shapeGenerator{false};   // a Segment's pulse-train generator opened in it
+  // For the proof of the crash log:
+  std::string crashLog;      // the log written here instead of the settings folder
+  std::string crashTest;     // after the frames: fault, thread, throw or refusal (needs crashLog)
 };
 
 // Throws std::runtime_error with the usage on a command line it cannot read.

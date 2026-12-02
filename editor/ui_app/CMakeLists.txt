@@ -6,6 +6,7 @@ add_executable(mforce_editor WIN32
   app_loop.cpp
   app_window.cpp
   build_stamp_reader.cpp
+  crash_handler.cpp
   error_box.cpp
   options.cpp
   screenshot.cpp
@@ -19,9 +20,9 @@ target_link_libraries(mforce_editor PRIVATE
 if(MSVC)
   target_link_options(mforce_editor PRIVATE /ENTRY:mainCRTStartup)
 endif()
-# The Windows open and save dialogs.
+# The Windows open and save dialogs; DbgHelp, which names a crash's stack.
 if(WIN32)
-  target_link_libraries(mforce_editor PRIVATE comdlg32)
+  target_link_libraries(mforce_editor PRIVATE comdlg32 dbghelp)
 endif()
 
 # Windows lets a running program's .exe be renamed but not overwritten: just

@@ -28,6 +28,8 @@ void run_group_census_tests();
 void run_build_stamp_words_tests();
 void run_newest_source_tests();
 void run_read_commit_tests();
+void run_crash_text_tests();
+void run_crash_append_tests();
 void run_built_time_tests();
 
 namespace {
@@ -59,6 +61,8 @@ constexpr mforce::testing::Test kTests[] = {
   {"run_build_stamp_words_tests", run_build_stamp_words_tests},
   {"run_newest_source_tests", run_newest_source_tests},
   {"run_read_commit_tests", run_read_commit_tests},
+  {"run_crash_text_tests", run_crash_text_tests},
+  {"run_crash_append_tests", run_crash_append_tests},
   {"run_built_time_tests", run_built_time_tests},
 };
 }  // namespace

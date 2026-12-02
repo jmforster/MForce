@@ -17,7 +17,8 @@ namespace {
 const char* const kUsage =
     "usage: mforce_editor [patch.json] [--frames N] [--shot FILE] [--select NAME] [--tab note|passage|chords|drums]"
     " [--generate] [--pane waveforms|spectrum|keyboard] [--columns N] [--popout NAME] [--collapse] [--listen NAME]"
-    " [--group NAME] [--shape NODE] [--shape-b] [--shape-generator]";
+    " [--group NAME] [--shape NODE] [--shape-b] [--shape-generator] [--crash-log FILE]"
+    " [--crash-test fault|thread|throw|refusal]";
 
 int frame_count(const std::string& text) {
   try {
@@ -49,12 +50,19 @@ Options read_options(int argc, char** argv) {
     else if (arg == "--shape" && hasValue) o.shape = argv[++i];
     else if (arg == "--shape-b") o.shapeB = true;
     else if (arg == "--shape-generator") o.shapeGenerator = true;
+    else if (arg == "--crash-log" && hasValue) o.crashLog = argv[++i];
+    else if (arg == "--crash-test" && hasValue) o.crashTest = argv[++i];
     else if (!arg.empty() && arg[0] != '-' && o.patch.empty()) o.patch = arg;
     else throw std::runtime_error(kUsage);
   }
   if (!o.shot.empty() && o.frames < 1) throw std::runtime_error(std::string(kUsage) + ": --shot needs --frames");
   if (!o.tab.empty() && o.tab != "note" && o.tab != "passage" && o.tab != "chords" && o.tab != "drums")
     throw std::runtime_error(std::string(kUsage) + ": --tab names note, passage, chords or drums");
+  if (!o.crashTest.empty() && o.crashTest != "fault" && o.crashTest != "thread" && o.crashTest != "throw" &&
+      o.crashTest != "refusal")
+    throw std::runtime_error(std::string(kUsage) + ": --crash-test names fault, thread, throw or refusal");
+  if (!o.crashTest.empty() && o.crashLog.empty())
+    throw std::runtime_error(std::string(kUsage) + ": --crash-test needs --crash-log");
   return o;
 }
 

@@ -1,6 +1,7 @@
 mforce_module(ui_model
   SOURCES src/build_stamp.cpp
           src/canvas_view.cpp
+          src/crash_log.cpp
           src/folder_memory.cpp
           src/git_commit.cpp
           src/groups.cpp
@@ -23,4 +24,5 @@ mforce_tests(ui_model
           tests/placement_face_tests.cpp
           tests/folder_memory_tests.cpp
           tests/groups_tests.cpp
-          tests/build_stamp_tests.cpp)
+          tests/build_stamp_tests.cpp
+          tests/crash_log_tests.cpp)
