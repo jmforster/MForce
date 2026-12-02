@@ -4,9 +4,11 @@
 #include "mforce/ui_control/session.h"
 #include "mforce/ui_views/bottom_pane.h"
 #include "mforce/ui_views/breadcrumb.h"
+#include "mforce/ui_views/audition_window.h"
 #include "mforce/ui_views/build_banner.h"
 #include "mforce/ui_views/clipboard.h"
 #include "mforce/ui_views/file_dialogs.h"
+#include "mforce/ui_views/mapping_window.h"
 #include "mforce/ui_views/menu_bar.h"
 #include "mforce/ui_views/node_canvas.h"
 #include "mforce/ui_views/places.h"
@@ -25,8 +27,9 @@ namespace mforce::ui {
 // rest, under the breadcrumb while the patch has a group; between them the
 // three edges a hand drags (the transport's lower, the panel's left, the
 // pane's upper); the strips popped out, each a window of its own over them;
-// the shape editor, a window of its own while one is open; and the stale banner at the top while the program is older than a source
-// of its own.
+// the shape editor, the parameter mapping and Audition, each a window of
+// its own while it is open; and the stale banner at the top while the
+// program is older than a source of its own.
 class EditorViews {
 public:
   EditorViews(FileDialogs& dialogs, Clipboard& clipboard);
@@ -46,11 +49,13 @@ public:
   // pane keeps (BottomPane::area), the parts as placed ("part:transport",
   // "part:canvas", "part:panel", "part:pane") and the edges between them
   // ("edge:transport", "edge:panel", "edge:pane", the last not drawn while
-  // the pane is collapsed), and every name the shape editor keeps
-  // (ShapeWindow::places).
+  // the pane is collapsed), and every name the shape editor, the mapping
+  // window and Audition keep (ShapeWindow::places, MappingWindow::places,
+  // AuditionWindow::places).
   std::optional<Area> area(const std::string& name) const;
   void open_shape_generator() { shape_.open_generator(); }   // the shape editor's generator opened, for a picture
   const std::string& spectrum_readout() const { return pane_.spectrum_readout(); }
+  const std::string& strip_readout() const { return pane_.strip_readout(); }   // WaveformsView::readout
   const std::string& canvas_tooltip() const { return canvas_.tooltip(); }   // NodeCanvas::tooltip
 
 private:
@@ -65,6 +70,8 @@ private:
   StatusLine status_;
   BuildBanner banner_;
   ShapeWindow shape_;
+  MappingWindow mapping_;
+  AuditionWindow audition_;
   UnsavedPrompt prompt_;
   Places parts_;                     // the parts and the edges, as placed this frame
 };

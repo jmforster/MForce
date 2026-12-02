@@ -3,9 +3,11 @@
 #include <cstddef>
 #include <optional>
 #include <stdexcept>
+#include "mforce/ui_control/audition.h"
 #include "mforce/ui_control/generating.h"
 #include "mforce/ui_control/grouping.h"
 #include "mforce/ui_control/listening.h"
+#include "mforce/ui_control/mapping.h"
 #include "mforce/ui_control/pane.h"
 #include "mforce/ui_control/shapes.h"
 #include "mforce/ui_control/waveforms.h"
@@ -17,7 +19,8 @@ namespace {
 const char* const kUsage =
     "usage: mforce_editor [patch.json] [--frames N] [--shot FILE] [--select NAME] [--tab note|passage|chords|drums]"
     " [--generate] [--pane waveforms|spectrum|keyboard] [--columns N] [--popout NAME] [--collapse] [--listen NAME]"
-    " [--group NAME] [--shape NODE] [--shape-b] [--shape-generator] [--crash-log FILE]"
+    " [--group NAME] [--shape NODE] [--shape-b] [--shape-generator] [--scrub X] [--mapping] [--audition FOLDER]"
+    " [--crash-log FILE]"
     " [--crash-test fault|thread|throw|refusal]";
 
 int frame_count(const std::string& text) {
@@ -27,6 +30,15 @@ int frame_count(const std::string& text) {
   } catch (const std::exception&) {                 // not a number, or out of range
   }
   throw std::runtime_error(std::string(kUsage) + ": N is a count of frames, 0 or more");
+}
+
+float scrub_place(const std::string& text) {
+  try {
+    const float x = std::stof(text);
+    if (x >= 0.0f && x <= 1.0f) return x;
+  } catch (const std::exception&) {                 // not a number, or out of range
+  }
+  throw std::runtime_error(std::string(kUsage) + ": --scrub X is a place from 0 to 1");
 }
 
 }  // namespace
@@ -50,6 +62,9 @@ Options read_options(int argc, char** argv) {
     else if (arg == "--shape" && hasValue) o.shape = argv[++i];
     else if (arg == "--shape-b") o.shapeB = true;
     else if (arg == "--shape-generator") o.shapeGenerator = true;
+    else if (arg == "--scrub" && hasValue) o.scrub = scrub_place(argv[++i]);
+    else if (arg == "--mapping") o.mapping = true;
+    else if (arg == "--audition" && hasValue) o.audition = argv[++i];
     else if (arg == "--crash-log" && hasValue) o.crashLog = argv[++i];
     else if (arg == "--crash-test" && hasValue) o.crashTest = argv[++i];
     else if (!arg.empty() && arg[0] != '-' && o.patch.empty()) o.patch = arg;
@@ -89,8 +104,14 @@ void apply_picture_options(Session& s, const Options& o) {
   if (o.columns > 0) set_columns(s.waves, o.columns);
   if (!o.popout.empty()) open_pop_out(s, o.popout == "Output" ? std::string() : o.popout);
   if (o.collapse) collapse_pane(s, true);
+  set_scrub(s.waves, o.scrub);
   if (!o.shape.empty()) open_shape(s, o.shape);
   if (o.shapeB) show_curve(s, true);
+  if (o.mapping) show_mapping(s, true);
+  if (!o.audition.empty()) {
+    set_audition_source(s, o.audition);
+    open_audition(s);
+  }
 }
 
 Transport with_tab(Transport t, const std::string& tab) {

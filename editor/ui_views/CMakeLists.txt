@@ -1,5 +1,6 @@
 mforce_module(ui_views
-  SOURCES src/bottom_pane.cpp
+  SOURCES src/audition_window.cpp
+          src/bottom_pane.cpp
           src/breadcrumb.cpp
           src/build_banner.cpp
           src/canvas_gestures.cpp
@@ -13,6 +14,7 @@ mforce_module(ui_views
           src/editor_views.cpp
           src/headless.cpp
           src/keyboard_view.cpp
+          src/mapping_window.cpp
           src/menu_bar.cpp
           src/node_canvas.cpp
           src/places.cpp
@@ -24,6 +26,7 @@ mforce_module(ui_views
           src/panel_parts.cpp
           src/panel_shapes.cpp
           src/panel_tables.cpp
+          src/part_strip.cpp
           src/properties_panel.cpp
           src/shape_canvas.cpp
           src/shape_gestures.cpp
@@ -61,4 +64,8 @@ mforce_tests(ui_views
           tests/panel_shape_gesture_tests.cpp
           tests/shape_point_gesture_tests.cpp
           tests/shape_view_gesture_tests.cpp
-          tests/shape_shaper_gesture_tests.cpp)
+          tests/shape_shaper_gesture_tests.cpp
+          tests/part_strip_gesture_tests.cpp
+          tests/mapping_window_tests.cpp
+          tests/audition_window_tests.cpp
+          tests/audition_box_tests.cpp)

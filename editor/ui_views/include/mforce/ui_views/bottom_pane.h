@@ -23,6 +23,7 @@ public:
   bool over_strips() const { return waves_.over(); }
   Vec2 piano_origin() const { return keyboard_.piano_origin(); }
   const std::string& spectrum_readout() const { return spectrum_.readout(); }
+  const std::string& strip_readout() const { return waves_.readout(); }
   // Where a named thing was drawn last frame: "tab:Waveforms", "tab:Spectrum",
   // "tab:Keyboard", "chevron", and every name the waveforms and the spectrum
   // keep (WaveformsView::places, SpectrumView::places).

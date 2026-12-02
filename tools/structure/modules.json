@@ -6,7 +6,7 @@
     "rtaudio": ["rtaudio"],
     "rtmidi":  ["rtmidi"],
     "glfw":    ["glfw", "gl/"],
-    "windows": ["windows.h", "commdlg.h", "dbghelp.h"]
+    "windows": ["windows.h", "commdlg.h", "dbghelp.h", "shobjidl.h"]
   },
   "file_allowed": {
     "windows": [

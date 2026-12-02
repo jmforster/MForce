@@ -39,7 +39,7 @@ bool edge_held(const char* name, const Area& a, ImGuiMouseCursor arrows) {
 }  // namespace
 
 EditorViews::EditorViews(FileDialogs& dialogs, Clipboard& clipboard)
-    : menu_(dialogs, clipboard), transport_(dialogs), canvas_(clipboard), prompt_(dialogs) {}
+    : menu_(dialogs, clipboard), transport_(dialogs), canvas_(clipboard), audition_(dialogs), prompt_(dialogs) {}
 
 EditorViews::~EditorViews() = default;
 
@@ -52,6 +52,8 @@ std::optional<Area> EditorViews::area(const std::string& name) const {
   if (auto a = banner_.places().area(name)) return a;
   if (auto a = parts_.area(name)) return a;
   if (auto a = shape_.places().area(name)) return a;
+  if (auto a = mapping_.places().area(name)) return a;
+  if (auto a = audition_.places().area(name)) return a;
   return pane_.area(name);
 }
 
@@ -109,6 +111,8 @@ void EditorViews::draw(Session& session) {
   pane_.draw_pop_outs(session);
   set_over_strips(session, pane_.over_strips());
   shape_.draw(session);
+  mapping_.draw(session);
+  audition_.draw(session);
   banner_.draw(session);
   prompt_.draw(session);
 }

@@ -8,7 +8,8 @@ namespace mforce::ui {
 
 // The command line: mforce_editor [patch.json] [--frames N] [--shot FILE] [--select NAME] [--tab NAME]
 //   [--generate] [--pane NAME] [--columns N] [--popout NAME] [--collapse] [--listen NAME] [--group NAME]
-//   [--shape NODE] [--shape-b] [--shape-generator] [--crash-log FILE] [--crash-test fault|thread|throw|refusal]
+//   [--shape NODE] [--shape-b] [--shape-generator] [--scrub X] [--mapping] [--audition FOLDER]
+//   [--crash-log FILE] [--crash-test fault|thread|throw|refusal]
 struct Options {
   std::string patch;         // opened at start; empty for none
   int frames{-1};            // frames to draw before exiting; -1: until the window is closed
@@ -26,6 +27,9 @@ struct Options {
   std::string shape;         // the node whose shape editor is open
   bool shapeB{false};        // a morphing Shaper's curve B shown in it
   bool shapeGenerator{false};   // a Segment's pulse-train generator opened in it
+  float scrub{0.0f};         // the Scrub slider's place, 0 to 1
+  bool mapping{false};       // the Parameter mapping window open
+  std::string audition;      // the Audition window open on this Source folder; empty for closed
   // For the proof of the crash log:
   std::string crashLog;      // the log written here instead of the settings folder
   std::string crashTest;     // after the frames: fault, thread, throw or refusal (needs crashLog)
@@ -39,7 +43,8 @@ Transport with_tab(Transport t, const std::string& tab);
 
 // The picture options applied to the session, each a call of ui_control, in
 // the order the program would take them: the group gone into, listen,
-// generate, then the pane, then the shape editor.
+// generate, then the pane and its scrub, then the shape editor, the mapping
+// and Audition.
 void apply_picture_options(Session& s, const Options& o);
 
 // The names --select gives, joined by commas, each its own.

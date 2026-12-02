@@ -5,11 +5,13 @@
 #include <string>
 #include <imgui.h>
 #include "mforce/patch/fragment_text.h"
+#include "mforce/ui_control/audition.h"
 #include "mforce/ui_control/building.h"
 #include "mforce/ui_control/clipboard.h"
 #include "mforce/ui_control/edits.h"
 #include "mforce/ui_control/files.h"
 #include "mforce/ui_control/generating.h"
+#include "mforce/ui_control/mapping.h"
 #include "mforce/ui_control/unsaved.h"
 #include "mforce/ui_control/watchdog.h"
 
@@ -105,12 +107,17 @@ void MenuBar::draw(Session& s) {
   places_.clear();
   shortcuts(s);
   if (!ImGui::BeginMenuBar()) return;
-  if (ImGui::BeginMenu("File")) {
+  const bool file = ImGui::BeginMenu("File");
+  places_.note_item("menu:File");
+  if (file) {
     if (ImGui::MenuItem("New", "Ctrl+N")) request_new(s);
     if (ImGui::MenuItem("Open...", "Ctrl+O")) open(s);
     recent(s);
     if (ImGui::MenuItem("Save", "Ctrl+S")) save(s);
     if (ImGui::MenuItem("Save As...", "Ctrl+Shift+S")) save_as(s);
+    ImGui::Separator();
+    if (ImGui::MenuItem("Audition...")) open_audition(s);
+    places_.note_item("menu:Audition...");
     ImGui::Separator();
     if (ImGui::MenuItem("Quit")) request_close(s);
     ImGui::EndMenu();
@@ -122,6 +129,10 @@ void MenuBar::draw(Session& s) {
     if (ImGui::MenuItem("Redo", "Ctrl+Y", false, !s.open.history.future.empty())) redo(s);
     ImGui::Separator();
     clipboard_items(s);
+    ImGui::Separator();
+    if (ImGui::MenuItem("Parameter mapping...", nullptr, false, s.open.patch.instrument.has_value()))
+      show_mapping(s, true);
+    places_.note_item("menu:Parameter mapping...");
     ImGui::Separator();
     if (ImGui::MenuItem("Restart audio", "Ctrl+Shift+A")) restart_audio(s, "by hand");
     places_.note_item("menu:Restart audio");

@@ -24,6 +24,8 @@ class CancelledDialogs final : public FileDialogs {
 public:
   std::string pick_open(FileKind) override { return {}; }
   std::string pick_save(FileKind, const std::string&) override { return {}; }
+  std::string pick_folder(FileKind) override { return {}; }
+  std::string remembered_folder(FileKind) override { return {}; }
 };
 
 // ImGui's own clipboard, for a text field's Ctrl+C and Ctrl+V: a string the
@@ -71,7 +73,7 @@ ImGuiKey key_named(const std::string& key) {
       {"Down", ImGuiKey_DownArrow}, {"Home", ImGuiKey_Home}, {"End", ImGuiKey_End}, {"=", ImGuiKey_Equal},
       {"-", ImGuiKey_Minus}, {"0", ImGuiKey_0}, {"Keypad+", ImGuiKey_KeypadAdd}, {"Keypad-", ImGuiKey_KeypadSubtract},
       {"Delete", ImGuiKey_Delete}, {"Space", ImGuiKey_Space}, {"Enter", ImGuiKey_Enter},
-      {"Escape", ImGuiKey_Escape}, {"Tab", ImGuiKey_Tab}};
+      {"Escape", ImGuiKey_Escape}, {"Tab", ImGuiKey_Tab}, {"KeypadEnter", ImGuiKey_KeypadEnter}};
   for (const auto& k : kKeys)
     if (key == k.name) return k.key;
   if (key.size() == 1 && key[0] >= 'A' && key[0] <= 'Z') return static_cast<ImGuiKey>(ImGuiKey_A + (key[0] - 'A'));
@@ -92,14 +94,20 @@ private:
 
 }  // namespace
 
+// The dialogs are the test's when it hands some in, else ones that cancel.
 struct HeadlessEditor::Parts {
   Contexts contexts;
-  CancelledDialogs dialogs;
+  CancelledDialogs cancelled;
+  FileDialogs& dialogs;
   KeptClipboard clipboard{contexts.clipboard};
   EditorViews views{dialogs, clipboard};
+  explicit Parts(FileDialogs* given) : dialogs(given ? *given : cancelled) {}
 };
 
-HeadlessEditor::HeadlessEditor(Session& session) : parts_(std::make_unique<Parts>()), session_(session) {}
+HeadlessEditor::HeadlessEditor(Session& session) : parts_(std::make_unique<Parts>(nullptr)), session_(session) {}
+
+HeadlessEditor::HeadlessEditor(Session& session, FileDialogs& dialogs)
+    : parts_(std::make_unique<Parts>(&dialogs)), session_(session) {}
 
 // Defined here, where Parts is complete, so unique_ptr can destroy it.
 HeadlessEditor::~HeadlessEditor() = default;
@@ -318,6 +326,8 @@ void HeadlessEditor::type_text(const std::string& text) {
 }
 
 const std::string& HeadlessEditor::spectrum_readout() const { return parts_->views.spectrum_readout(); }
+
+const std::string& HeadlessEditor::strip_readout() const { return parts_->views.strip_readout(); }
 
 const std::string& HeadlessEditor::canvas_tooltip() const { return parts_->views.canvas_tooltip(); }
 

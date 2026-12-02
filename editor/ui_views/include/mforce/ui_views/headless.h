@@ -5,6 +5,7 @@
 #include "mforce/patch/layout.h"
 #include "mforce/ui_control/session.h"
 #include "mforce/ui_views/clipboard.h"
+#include "mforce/ui_views/file_dialogs.h"
 #include "mforce/ui_views/places.h"
 
 namespace mforce::ui {
@@ -19,11 +20,12 @@ void draw_once_headless(Session& session);
 // own, MIDI polled, and followed by the requested render, as the program's loop runs it), a click (with Ctrl, or two
 // as a double-click), a key, a click on a thing by its name, and imnodes'
 // selected wires read and set. Its clipboard, and ImGui's own, keep a
-// string. One at a
-// time: it holds the contexts while it lives.
+// string. Its file dialogs answer as if cancelled, or are the ones the test
+// hands in. One at a time: it holds the contexts while it lives.
 class HeadlessEditor {
 public:
   explicit HeadlessEditor(Session& session);
+  HeadlessEditor(Session& session, FileDialogs& dialogs);   // `dialogs` outlives it
   ~HeadlessEditor();
   HeadlessEditor(const HeadlessEditor&) = delete;
   HeadlessEditor& operator=(const HeadlessEditor&) = delete;
@@ -69,11 +71,12 @@ public:
   Clipboard& clipboard();           // the views' clipboard: a string, never the system's
   // A key down for a frame and up, with Shift or Ctrl held through it: "Left",
   // "Right", "Up", "Down", "Home", "End", "=", "-", "0", "Keypad+", "Keypad-",
-  // "Delete", "Space", "Enter", "Escape", "Tab", or a letter "A" to "Z".
+  // "Delete", "Space", "Enter", "KeypadEnter", "Escape", "Tab", or a letter "A" to "Z".
   void press_key(const std::string& key, bool shift = false, bool ctrl = false);
   void type_text(const std::string& text);   // the characters typed, as into a field that has the keys, then a frame
   void advance_clock(double seconds) { clock_ += seconds; }   // the clock the frames watch the sound card by
   const std::string& spectrum_readout() const;   // the spectrum's words under the mouse, from the last frame
+  const std::string& strip_readout() const;      // a part strip's words under the mouse, from the last frame
   const std::string& canvas_tooltip() const;     // a Wormhole's tooltip under the mouse, from the last frame
   bool popup_open() const;          // whether a menu is open
   void select_link(int id);         // imnodes' own SelectLink

@@ -4,6 +4,7 @@
 #include <cstdio>
 #include <string>
 #include <imgui.h>
+#include "part_strip.h"
 #include "wave_strip.h"
 
 namespace mforce::ui {
@@ -39,6 +40,7 @@ void columns_spinner(Session& s, Places& places) {
 
 void WaveformsView::begin_frame() {
   places_.clear();
+  readout_.clear();
   wasOverPane_ = overPane_;
   overPane_ = false;
   wasOverPop_ = overPop_;
@@ -77,6 +79,15 @@ void WaveformsView::toolbar(Session& s, float width) {
   bool envelopes = s.waves.envelopes;
   if (ImGui::Checkbox("Envelopes", &envelopes)) show_envelopes(s.waves, envelopes);
   places_.note_item("Envelopes");
+  ImGui::SameLine();
+  ImGui::Spacing();
+  ImGui::SameLine();
+  ImGui::TextUnformatted("Scrub");
+  ImGui::SameLine();
+  ImGui::SetNextItemWidth(140.0f);
+  float scrub = s.waves.scrub;
+  if (ImGui::SliderFloat("##scrub", &scrub, 0.0f, 1.0f, "%.2f")) set_scrub(s.waves, scrub);
+  places_.note_item("Scrub");
   const int most = max_scroll(s.waves, total, plotWidth_);
   if (most <= 0) return;
   ImGui::PushItemWidth(width);
@@ -86,18 +97,49 @@ void WaveformsView::toolbar(Session& s, float width) {
   ImGui::PopItemWidth();
 }
 
-// The strips tiled row by row, each row as tall as shares the room, never
-// less than its three lines of text: past that the strips scroll. Under them all, one invisible
-// button takes a left drag; each strip's arrow, drawn over it, pops it out.
+// A signal strip in `a`, with its arrow that pops it out (the `i`th of the pane).
+void WaveformsView::draw_signal(Session& s, const Strip& strip, Area a, std::size_t i) {
+  ImDrawList* dl = ImGui::GetWindowDrawList();
+  wave_strip::draw(dl, strip, a, s.takes, s.waves, cache_, columns_);
+  places_.note("strip:" + strip.label, Area{Vec2{a.lo.x + float(kStripMargin), a.lo.y}, a.hi});
+  ImGui::SetCursorScreenPos(ImVec2(a.hi.x - 20, a.lo.y + 2));
+  ImGui::PushID("wpop");
+  ImGui::PushID(int(i));
+  if (ImGui::ArrowButton("##pop", ImGuiDir_Up)) open_pop_out(s, strip.node);
+  places_.note_item("arrow:" + strip.label);
+  ImGui::PopID();
+  ImGui::PopID();
+}
+
+// A part strip in `a`, with no arrow; the set as at the scrub found by its node.
+void WaveformsView::draw_part(const PartStrip& strip, const std::vector<PartStrip>& scrubbed, Area a) {
+  const PartStrip* at = nullptr;
+  for (const auto& p : scrubbed)
+    if (p.node == strip.node) at = &p;
+  std::string words = part_strip::draw(ImGui::GetWindowDrawList(), strip, at, a, overPane_, places_);
+  if (!words.empty()) readout_ = std::move(words);
+  places_.note("strip:" + strip.node, Area{Vec2{a.lo.x + float(kStripMargin), a.lo.y}, a.hi});
+}
+
+// The strips in the pane's order (pane_order: the Output, then the nodes',
+// signal and part alike), tiled row by row, each row as tall as shares the
+// room, never less than its three lines of text: past that the strips
+// scroll. Under them all, one invisible button takes a left drag; each
+// signal strip's arrow, drawn over it, pops it out.
 void WaveformsView::strips(Session& s) {
   const std::vector<Strip> all = strips_of(s);
-  const int n = s.waves.columns, rows = std::max(1, (int(all.size()) + n - 1) / n);
   const float room = ImGui::GetContentRegionAvail().y;
-  const float h = std::max(wave_strip::least_height(), (room - float(rows) * kRowGap) / float(rows));
   ImGui::BeginChild("WaveScroll", ImVec2(0, 0), ImGuiChildFlags_None,
                     ImGuiWindowFlags_NoScrollWithMouse | ImGuiWindowFlags_AlwaysVerticalScrollbar);   // one width, scrolling or not
+  const int n = s.waves.columns;
   const float width = ImGui::GetContentRegionAvail().x, colW = (width - float(n - 1) * kGap) / float(n);
   plotWidth_ = wave_strip::plot_width(colW);
+  const int points = part_strip::formant_points(colW);
+  const std::vector<PartStrip>& parts = parts_.strips(s, points);
+  const std::vector<PartStrip>& scrubbed = parts_.at_scrub(s, points);
+  const std::vector<PaneStrip> order = pane_order(s, all, parts);
+  const int rows = std::max(1, (int(order.size()) + n - 1) / n);
+  const float h = std::max(wave_strip::least_height(), (room - float(rows) * kRowGap) / float(rows));
   const int total = int(s.take.mono.size());
   first_fit(s.waves, total, plotWidth_);
   keep_inside(s.waves, total, plotWidth_);
@@ -106,19 +148,11 @@ void WaveformsView::strips(Session& s) {
   ImGui::InvisibleButton("##strips", ImVec2(std::max(1.0f, width), float(rows) * (h + kRowGap)));
   const bool dragging = ImGui::IsItemActive() && ImGui::IsMouseDragging(ImGuiMouseButton_Left);
   overPane_ = ImGui::IsWindowHovered(ImGuiHoveredFlags_AllowWhenBlockedByActiveItem);
-  ImDrawList* dl = ImGui::GetWindowDrawList();
-  for (size_t i = 0; i < all.size(); ++i) {
+  for (std::size_t i = 0; i < order.size(); ++i) {
     const float x = at.x + float(int(i) % n) * (colW + kGap), y = at.y + float(int(i) / n) * (h + kRowGap);
     const Area a{Vec2{x, y}, Vec2{x + colW, y + h}};
-    wave_strip::draw(dl, all[i], a, s.takes, s.waves, cache_, columns_);
-    places_.note("strip:" + all[i].label, Area{Vec2{x + float(kStripMargin), y}, a.hi});
-    ImGui::SetCursorScreenPos(ImVec2(x + colW - 20, y + 2));
-    ImGui::PushID("wpop");
-    ImGui::PushID(int(i));
-    if (ImGui::ArrowButton("##pop", ImGuiDir_Up)) open_pop_out(s, all[i].node);
-    places_.note_item("arrow:" + all[i].label);
-    ImGui::PopID();
-    ImGui::PopID();
+    if (order[i].part) draw_part(parts[order[i].index], scrubbed, a);
+    else draw_signal(s, all[order[i].index], a, i);
   }
   wave_strip::carry(s.waves, overPane_, dragging, wasOverPane_, total, plotWidth_);
   ImGui::EndChild();

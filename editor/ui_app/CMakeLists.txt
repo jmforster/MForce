@@ -20,9 +20,10 @@ target_link_libraries(mforce_editor PRIVATE
 if(MSVC)
   target_link_options(mforce_editor PRIVATE /ENTRY:mainCRTStartup)
 endif()
-# The Windows open and save dialogs; DbgHelp, which names a crash's stack.
+# The Windows open and save dialogs; COM and the shell, for the folder
+# picker; DbgHelp, which names a crash's stack.
 if(WIN32)
-  target_link_libraries(mforce_editor PRIVATE comdlg32 dbghelp)
+  target_link_libraries(mforce_editor PRIVATE comdlg32 ole32 shell32 uuid dbghelp)
 endif()
 
 # Windows lets a running program's .exe be renamed but not overwritten: just

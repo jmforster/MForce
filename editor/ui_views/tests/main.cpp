@@ -65,6 +65,13 @@ void run_shape_bend_tests();
 void run_shape_preset_tests();
 void run_shape_morph_tests();
 void run_shape_generator_tests();
+void run_part_strip_draw_tests();
+void run_scrub_slider_tests();
+void run_mapping_window_tests();
+void run_audition_window_tests();
+void run_audition_transport_end_tests();
+void run_audition_save_box_tests();
+void run_audition_retire_box_tests();
 namespace {
 constexpr mforce::testing::Test kTests[] = {
   {"run_headless_census_tests", run_headless_census_tests},
@@ -130,6 +137,13 @@ constexpr mforce::testing::Test kTests[] = {
   {"run_shape_preset_tests", run_shape_preset_tests},
   {"run_shape_morph_tests", run_shape_morph_tests},
   {"run_shape_generator_tests", run_shape_generator_tests},
+  {"run_part_strip_draw_tests", run_part_strip_draw_tests},
+  {"run_scrub_slider_tests", run_scrub_slider_tests},
+  {"run_mapping_window_tests", run_mapping_window_tests},
+  {"run_audition_window_tests", run_audition_window_tests},
+  {"run_audition_transport_end_tests", run_audition_transport_end_tests},
+  {"run_audition_save_box_tests", run_audition_save_box_tests},
+  {"run_audition_retire_box_tests", run_audition_retire_box_tests},
 };
 }  // namespace
 
