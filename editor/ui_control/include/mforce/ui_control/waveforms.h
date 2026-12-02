@@ -5,6 +5,7 @@
 #include <string>
 #include <string_view>
 #include <vector>
+#include "mforce/patch/preview.h"
 
 namespace mforce::ui {
 
@@ -31,6 +32,7 @@ struct WaveView {
   int  columns{1};       // 1 to 4
   bool envelopes{true};  // envelope strips shown
   bool fitted{false};    // the first fit has been made
+  float scrub{0};        // the Scrub slider: where in the take (0 to 1) the partial sets are shown; 0 for none
 };
 
 // A strip popped out into a window of its own. Its number is never given to
@@ -131,6 +133,74 @@ enum class WaveKey { Left, Right, Home, End, ZoomIn, ZoomOut, Fit };
 void wave_key(WaveView& v, WaveKey key, bool shift, int total, int plotWidth);
 void set_columns(WaveView& v, int columns);        // kept within 1 to 4
 void show_envelopes(WaveView& v, bool shown);
+void set_scrub(WaveView& v, float at);             // kept within 0 to 1
+
+// --- the part strips: a partial set's levels and a formant's gains ---
+
+// What a part strip draws, asked of the engine (patch/preview.h), with or
+// without a take. Numbers only: no view into the take, so it may be kept.
+//   Partials (a FullPartials, a SequencePartials, an ExplicitPartials): each
+//     partial's multiplier and level.
+//   Formant (a FormantPeaks, a FormantBands, a FormantSequence): its gain at
+//     each frequency.
+// A CompositePartials has none.
+struct PartStrip {
+  enum class Kind { Partials, Formant };
+  std::string label;                  // the node's id; a FormantSequence whose blend is wired says it is shown at blend 0
+  std::string node;
+  Kind kind{Kind::Partials};
+  std::vector<PartialLevel> levels;   // Partials: with multEnv, amplEnv and roEnv at 0 (part_strips_at: as at the scrub)
+  std::vector<PartialLevel> evolved;  // Partials: with them at 1, when a multiplier or a level differs; else empty
+  std::vector<float> hz;              // Formant: the frequencies, log-spaced from 20 Hz to 20 kHz
+  std::vector<float> gains;           // Formant: the gain at each
+  std::string why;                    // part_strips_at: why the set has nothing at the scrub; else empty
+};
+// The fewest frequencies a formant strip is asked at, however narrow its plot.
+constexpr int kLeastFormantPoints = 64;
+
+// Every partial set and formant of the patch, in its node order: a formant at
+// `formantPoints` frequencies (at least kLeastFormantPoints, one a plot
+// column is the view's ask). A FormantSequence whose blend is wired is shown
+// at blend 0.
+std::vector<PartStrip> part_strips(const Session& s, int formantPoints);
+// The partial sets as they stood at `at` (0 to 1) of the take: each of
+// multEnv, amplEnv and roEnv is the number it holds, or, wired, the sample of
+// its feed's strip in the take at that place, kept within 0 and 1 (voices
+// summed may pass 1). A set with a wired pin whose feed has no strip there
+// (no take, a take that captured nothing, a node made since) has no levels
+// and says why. At 0 (or below): none at all. Formants are not in it.
+std::vector<PartStrip> part_strips_at(const Session& s, float at);
+
+// One strip of the pane in the order the pane draws them: the Output, then
+// each node in the patch's order, as a signal strip (an index into
+// strips_of's list) or a part strip (an index into part_strips' list).
+struct PaneStrip {
+  bool part{false};
+  std::size_t index{0};
+};
+std::vector<PaneStrip> pane_order(const Session& s, std::span<const Strip> strips, std::span<const PartStrip> parts);
+
+// The part strips kept between frames: made again only when the patch has
+// changed (session.changes), the take was replaced (session.takes), the
+// pane's scrub moved, or another count of frequencies is asked; else the
+// lists last made. A view owns one.
+class PartStripCache {
+public:
+  const std::vector<PartStrip>& strips(const Session& s, int formantPoints);     // part_strips
+  const std::vector<PartStrip>& at_scrub(const Session& s, int formantPoints);   // part_strips_at the pane's scrub
+  int made() const { return made_; }   // how many times the lists have been made
+
+private:
+  struct Key {
+    int changes{-1}, takes{-1}, points{-1};
+    float scrub{-1};
+    bool operator==(const Key&) const = default;
+  };
+  void keep_up(const Session& s, int formantPoints);
+  Key key_;
+  std::vector<PartStrip> strips_, atScrub_;
+  int made_{0};
+};
 
 // Pops `node`'s strip out (empty: the Output), its view starting as the
 // pane's; the same strip may be popped out more than once.

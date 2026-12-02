@@ -4,6 +4,7 @@
 #include <string>
 #include <imgui.h>
 #include <imnodes.h>
+#include "mforce/ui_control/audition.h"
 #include "mforce/ui_control/generating.h"
 #include "mforce/ui_control/midi.h"
 #include "mforce/ui_control/playing.h"
@@ -106,6 +107,7 @@ HeadlessEditor::~HeadlessEditor() = default;
 void HeadlessEditor::frames(int n) {
   for (int frame = 0; frame < n; ++frame) {
     keep_up(session_);
+    tick_audition(session_);
     watch_audio(session_, clock_, true);
     pump_midi(session_);
     clock_ += kFrameSeconds;

@@ -178,6 +178,7 @@ void run_requested(Session& s) {
 void generate(Session& s) {
   stepping::catch_up(s);                          // a drag held the keys' player back: it follows first
   s.runningPlain = nullptr;
+  s.audition.playing = false;                     // an audition's variant ends, and nothing follows it
   s.audio.play(Line::Playback, nullptr);
   replace_take(s, Take{});
   const bool drums = s.transport.mode == Mode::Drums && s.open.patch.instrument;
@@ -218,6 +219,7 @@ void play(Session& s) {
 
 void stop(Session& s) {
   s.runningPlain = nullptr;
+  s.audition.playing = false;                     // an audition's variant ends, and nothing follows it
   s.audio.play(Line::Playback, nullptr);
   s.live.stop();
 }

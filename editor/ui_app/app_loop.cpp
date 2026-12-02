@@ -1,5 +1,6 @@
 #include "app_loop.h"
 #include <string>
+#include "mforce/ui_control/audition.h"
 #include "mforce/ui_control/files.h"
 #include "mforce/ui_control/generating.h"
 #include "mforce/ui_control/midi.h"
@@ -19,6 +20,7 @@ void run(AppWindow& window, Session& session, EditorViews& views, const Options&
     }
     if (session.unsaved.closing) return;
     keep_up(session);
+    tick_audition(session);
     watch_audio(session, window.now(), window.focused());
     pump_midi(session);
     window.begin_frame();

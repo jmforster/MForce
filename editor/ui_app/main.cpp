@@ -24,6 +24,7 @@
 #include "settings_folder.h"
 #include "system_clipboard.h"
 #include "win32_file_dialogs.h"
+#include "mforce/ui_control/audition.h"
 #include "mforce/ui_control/edits.h"
 #include "mforce/ui_control/files.h"
 #include "mforce/ui_control/generating.h"
@@ -45,6 +46,7 @@ int main(int argc, char** argv) {
     Session session;
     session.seeds.seed(std::random_device{}());   // a new node's seed is random, kept in its file
     session.audio.open();                           // before any player is built: its rate is final here
+    set_retired_folder(session, "patches/old");     // where Audition moves a saved patch it retires
     open_first_midi(session);
     session.stamp = read_build_stamp();
     if (!files.recentFiles.empty()) session.recent = read_recent_files(files.recentFiles);

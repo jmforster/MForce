@@ -1,5 +1,7 @@
 mforce_module(ui_control
-  SOURCES src/banner.cpp
+  SOURCES src/audition.cpp
+          src/audition_files.cpp
+          src/banner.cpp
           src/building.cpp
           src/clipboard.cpp
           src/copies.cpp
@@ -11,8 +13,10 @@ mforce_module(ui_control
           src/level.cpp
           src/listening.cpp
           src/live_play.cpp
+          src/mapping.cpp
           src/midi.cpp
           src/pane.cpp
+          src/part_strips.cpp
           src/playing.cpp
           src/selecting.cpp
           src/shape_edits.cpp
@@ -58,4 +62,7 @@ mforce_tests(ui_control
           tests/window_parts_tests.cpp
           tests/gesture_rule_tests.cpp
           tests/table_tests.cpp
-          tests/shape_tests.cpp)
+          tests/shape_tests.cpp
+          tests/part_strip_tests.cpp
+          tests/mapping_tests.cpp
+          tests/audition_tests.cpp)

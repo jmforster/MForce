@@ -49,6 +49,7 @@ void take(Session& s, OpenPatch next) {
   s.popOuts.clear();
   replace_take(s, Take{});
   s.runningPlain = nullptr;
+  s.audition.playing = false;                     // an audition's variant ends, and nothing follows it
   s.audio.play(AudioAdapter::Line::Playback, nullptr);
   ++s.opened;
   s.status.clear();

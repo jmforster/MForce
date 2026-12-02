@@ -97,6 +97,15 @@ void run_shaper_shape_window_tests();
 void run_shaper_preset_tests();
 void run_pulse_and_limit_tests();
 void run_shape_trace_tests();
+void run_part_strips_tests();
+void run_scrub_tests();
+void run_pane_order_tests();
+void run_part_cache_tests();
+void run_mapping_tests();
+void run_audition_transport_tests();
+void run_audition_played_out_tests();
+void run_audition_save_tests();
+void run_audition_retire_tests();
 namespace {
 constexpr mforce::testing::Test kTests[] = {
   {"run_control_edit_tests", run_control_edit_tests},
@@ -194,6 +203,15 @@ constexpr mforce::testing::Test kTests[] = {
   {"run_shaper_preset_tests", run_shaper_preset_tests},
   {"run_pulse_and_limit_tests", run_pulse_and_limit_tests},
   {"run_shape_trace_tests", run_shape_trace_tests},
+  {"run_part_strips_tests", run_part_strips_tests},
+  {"run_scrub_tests", run_scrub_tests},
+  {"run_pane_order_tests", run_pane_order_tests},
+  {"run_part_cache_tests", run_part_cache_tests},
+  {"run_mapping_tests", run_mapping_tests},
+  {"run_audition_transport_tests", run_audition_transport_tests},
+  {"run_audition_played_out_tests", run_audition_played_out_tests},
+  {"run_audition_save_tests", run_audition_save_tests},
+  {"run_audition_retire_tests", run_audition_retire_tests},
 };
 }  // namespace
 

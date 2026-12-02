@@ -87,4 +87,6 @@ void set_columns(WaveView& v, int columns) { v.columns = std::clamp(columns, 1, 
 
 void show_envelopes(WaveView& v, bool shown) { v.envelopes = shown; }
 
+void set_scrub(WaveView& v, float at) { v.scrub = at > 0.0f ? std::min(at, 1.0f) : 0.0f; }   // no number: 0
+
 }  // namespace mforce::ui

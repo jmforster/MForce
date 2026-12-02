@@ -6,6 +6,7 @@
 #include <vector>
 #include "mforce/ui_audio/audio_adapter.h"
 #include "mforce/ui_audio/midi_in.h"
+#include "mforce/ui_control/audition.h"
 #include "mforce/ui_control/keyboard.h"
 #include "mforce/ui_control/live_play.h"
 #include "mforce/ui_control/pane.h"
@@ -32,7 +33,7 @@ struct LastNote {
 // change it only through the functions of edits.h, selecting.h, building.h,
 // grouping.h, clipboard.h, wiring.h, files.h, unsaved.h, playing.h,
 // generating.h, waveforms.h, listening.h, watchdog.h, pane.h, midi.h,
-// banner.h, tables.h and shapes.h. Made with no device and no MIDI port: main calls audio.open()
+// banner.h, tables.h, shapes.h, mapping.h and audition.h. Made with no device and no MIDI port: main calls audio.open()
 // and open_first_midi, and fills the build stamp.
 struct Session {
   OpenPatch    open;
@@ -81,6 +82,8 @@ struct Session {
   // panning is not counted.
   int          changes{0};
   ShapeView    shape;        // the shape editor window; closed when its node is empty
+  Audition     audition;     // the Audition window: its folders, the variant playing, its two boxes
+  bool         mappingOpen{false};   // the Parameter mapping window is shown
   std::set<std::pair<std::string, std::string>> offered;   // (node, setting): a pin shown on a node with nothing feeding it; not saved
   std::mt19937 seeds;        // where a new node's seed comes from: main seeds it from std::random_device, a test with a constant
 };
