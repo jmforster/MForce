@@ -165,6 +165,7 @@ void rename(Session& s, std::string_view nodeOrFace, std::string to) {
     if (id == nodeOrFace) id = to;
   for (auto& p : s.popOuts)
     if (p.node == nodeOrFace) p.node = to;
+  if (s.shape.node == nodeOrFace) s.shape.node = to;   // the shape window follows its node
   std::set<std::pair<std::string, std::string>> offered;
   for (const auto& [node, setting] : s.offered) offered.insert({node == nodeOrFace ? to : node, setting});
   s.offered = std::move(offered);
@@ -239,7 +240,8 @@ void withdraw_setting_pin(Session& s, std::string_view node, std::string_view se
 void end_gesture(Session& s) {
   const bool value = s.gesture.rfind("value:", 0) == 0;
   s.gesture.clear();
-  if (value) plain_follows(s);
+  if (s.soundBehind) catch_up(s);
+  else if (value) plain_follows(s);
 }
 
 void fit_canvas(Session& s, Vec2 canvasSize) {

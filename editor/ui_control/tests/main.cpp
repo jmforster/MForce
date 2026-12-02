@@ -82,6 +82,21 @@ void run_midi_stop_tests();
 void run_midi_close_tests();
 void run_title_stamp_tests();
 void run_window_parts_tests();
+void run_cell_gesture_tests();
+void run_gesture_left_open_tests();
+void run_undo_in_drag_tests();
+void run_change_count_tests();
+void run_cell_tests();
+void run_row_tests();
+void run_curve_rows_tests();
+void run_segment_rows_tests();
+void run_shaper_rows_tests();
+void run_shape_window_tests();
+void run_shape_point_tests();
+void run_shaper_shape_window_tests();
+void run_shaper_preset_tests();
+void run_pulse_and_limit_tests();
+void run_shape_trace_tests();
 namespace {
 constexpr mforce::testing::Test kTests[] = {
   {"run_control_edit_tests", run_control_edit_tests},
@@ -164,6 +179,21 @@ constexpr mforce::testing::Test kTests[] = {
   {"run_midi_close_tests", run_midi_close_tests},
   {"run_title_stamp_tests", run_title_stamp_tests},
   {"run_window_parts_tests", run_window_parts_tests},
+  {"run_cell_gesture_tests", run_cell_gesture_tests},
+  {"run_gesture_left_open_tests", run_gesture_left_open_tests},
+  {"run_undo_in_drag_tests", run_undo_in_drag_tests},
+  {"run_change_count_tests", run_change_count_tests},
+  {"run_cell_tests", run_cell_tests},
+  {"run_row_tests", run_row_tests},
+  {"run_curve_rows_tests", run_curve_rows_tests},
+  {"run_segment_rows_tests", run_segment_rows_tests},
+  {"run_shaper_rows_tests", run_shaper_rows_tests},
+  {"run_shape_window_tests", run_shape_window_tests},
+  {"run_shape_point_tests", run_shape_point_tests},
+  {"run_shaper_shape_window_tests", run_shaper_shape_window_tests},
+  {"run_shaper_preset_tests", run_shaper_preset_tests},
+  {"run_pulse_and_limit_tests", run_pulse_and_limit_tests},
+  {"run_shape_trace_tests", run_shape_trace_tests},
 };
 }  // namespace
 

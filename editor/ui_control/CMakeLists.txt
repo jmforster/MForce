@@ -15,9 +15,15 @@ mforce_module(ui_control
           src/pane.cpp
           src/playing.cpp
           src/selecting.cpp
+          src/shape_edits.cpp
+          src/shape_support.cpp
+          src/shape_traces.cpp
+          src/shapes.cpp
           src/sounds.cpp
           src/spectrum.cpp
           src/stepping.cpp
+          src/table_rows.cpp
+          src/tables.cpp
           src/transport_files.cpp
           src/undo_redo.cpp
           src/unsaved.cpp
@@ -49,4 +55,7 @@ mforce_tests(ui_control
           tests/clipboard_tests.cpp
           tests/midi_tests.cpp
           tests/banner_tests.cpp
-          tests/window_parts_tests.cpp)
+          tests/window_parts_tests.cpp
+          tests/gesture_rule_tests.cpp
+          tests/table_tests.cpp
+          tests/shape_tests.cpp)

@@ -18,6 +18,7 @@
 #include "mforce/ui_control/session.h"
 #include "mforce/ui_control/sounds.h"
 #include "fault_line.h"
+#include "stepping.h"
 
 namespace mforce::ui {
 
@@ -175,6 +176,7 @@ void run_requested(Session& s) {
 }
 
 void generate(Session& s) {
+  stepping::catch_up(s);                          // a drag held the keys' player back: it follows first
   s.runningPlain = nullptr;
   s.audio.play(Line::Playback, nullptr);
   replace_take(s, Take{});

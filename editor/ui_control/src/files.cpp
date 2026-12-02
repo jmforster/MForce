@@ -27,7 +27,8 @@ std::string rate_note(const Session& s) {
 }
 
 // `next` becomes the open patch, as one that was never edited: nothing
-// selected, offered, waiting, listened to or in a drag; no strip popped out;
+// selected, offered, waiting, listened to or in a drag; no strip popped out
+// and no shape window open;
 // the take dropped and its playback stopped; the views told; the sound follows.
 void take(Session& s, OpenPatch next) {
   (void)gather_note_faces(next.patch);
@@ -40,6 +41,9 @@ void take(Session& s, OpenPatch next) {
   s.levelPanning = Vec2{};
   s.offered.clear();
   s.gesture.clear();
+  s.soundBehind = false;                          // the sound follows the new patch below
+  ++s.changes;
+  s.shape = ShapeView{};
   s.unsaved = Unsaved{};
   s.listening.clear();
   s.popOuts.clear();

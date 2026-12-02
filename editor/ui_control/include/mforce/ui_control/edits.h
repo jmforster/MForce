@@ -17,7 +17,9 @@ struct Session;
 // A pin's constant: the sounding player follows it, or the sound follows
 // the patch as sound_follows says (playing.h).
 void edit_value   (Session& s, std::string_view node, std::string_view pin, float v);
-// A scalar or a string setting: then the sound follows the patch.
+// A scalar or a string setting: then the sound follows the patch. An
+// ExplicitPartials' evolve turned off copies its mult1 and ampl1 into mult2
+// and ampl2 in the same step (tables.h keeps them mirrored while it is off).
 void edit_setting (Session& s, std::string_view node, std::string_view name, float v);
 void edit_string  (Session& s, std::string_view node, std::string_view name, std::string v);
 // Where a node, a face (by its label) or a group (by its name), or the

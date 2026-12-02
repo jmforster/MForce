@@ -20,18 +20,23 @@ bool sound_differs(const Patch& a, const Patch& b) {
 // move changed what the build reads, so undoing a move of a node does not
 // cut the notes that sound; with no player (a patch that does not sound),
 // sound_follows says why again.
+// A sound held back by a drag (session.soundBehind) follows here too.
 void travel(Session& s, bool (*move)(History&, Patch&), const char* nothing) {
   s.gesture.clear();
   const std::optional<Vec2> panning = s.open.patch.layout.panning;
   const Patch before = s.open.patch;
   if (!move(s.open.history, s.open.patch)) {
+    stepping::catch_up(s);
     s.status = nothing;
     return;
   }
+  const bool behind = s.soundBehind;
+  s.soundBehind = false;
+  ++s.changes;
   s.open.patch.layout.panning = panning;
   s.status.clear();
   const bool listeningEnded = stepping::forget_what_went(s);
-  if (sound_differs(before, s.open.patch) || !s.live.player() || listeningEnded) sound_follows(s);
+  if (behind || sound_differs(before, s.open.patch) || !s.live.player() || listeningEnded) sound_follows(s);
 }
 
 }  // namespace

@@ -13,6 +13,15 @@
 // The one way the control changes the patch, shared by the control's files.
 namespace mforce::ui::stepping {
 
+// True for a gesture whose steps hold the sound back until it ends: a cell
+// or a point dragged ("cell:", "shape:").
+inline bool holds_sound_back(const std::string& gesture) {
+  return gesture.rfind("cell:", 0) == 0 || gesture.rfind("shape:", 0) == 0;
+}
+// When the sound is held back (session.soundBehind), it follows the patch
+// now (sound_follows) and is no longer behind; otherwise nothing.
+void catch_up(Session& s);
+
 // Runs `edit` (any callable taking Patch& and returning a Change: a template
 // parameter, as a C# method takes a Func<Patch, Change>) on the open patch as
 // one step of `gesture`. A refusal's sentence goes to status and nothing
@@ -26,13 +35,23 @@ namespace mforce::ui::stepping {
 // engine edits uses an empty gesture. Otherwise a copy is taken first, and
 // the patch is put back when a later part of `edit` throws after an earlier
 // part applied: several engine edits in one step are one undo, all or nothing.
+//
+// A gesture whose name begins "cell:" or "shape:" holds the sound back: its
+// steps leave the keys' player as it is and mark session.soundBehind, and
+// end_gesture makes the sound follow once. A step of any other gesture, or
+// of none, makes a held-back sound follow first (catch_up), so the player
+// is never left behind the record once no such gesture is open. Every step
+// that changes the patch counts one in session.changes.
 template <class Edit>
 std::optional<Change> step(Session& s, const std::string& gesture, Edit edit) {
+  if (gesture.empty() || gesture != s.gesture) catch_up(s);
   Patch& patch = s.open.patch;
   if (!gesture.empty() && gesture == s.gesture) {
     try {
       const Change kind = edit(patch);
       s.status.clear();
+      ++s.changes;
+      if (holds_sound_back(gesture)) s.soundBehind = true;
       return kind;
     } catch (const std::exception& e) {
       s.status = e.what();
@@ -53,6 +72,8 @@ std::optional<Change> step(Session& s, const std::string& gesture, Edit edit) {
   remember(s.open.history, before);
   s.gesture = gesture;
   s.status.clear();
+  ++s.changes;
+  if (holds_sound_back(gesture)) s.soundBehind = true;
   return kind;
 }
 
@@ -74,8 +95,14 @@ constexpr const char* kWormholePaired = "wormhole pair linked — span hidden; h
 // that went go, listening ends when its node went, the path is cut where it
 // stops naming a level (level::follow_path), and then each selected name the
 // level does not show (shown_at) leaves the selection: what is selected is
-// always what the canvas shows selected. True when listening ended: the
-// caller has the sound follow.
+// always what the canvas shows selected; the shape window closes when its
+// node went (keep_shape_view). True when listening ended: the caller has the
+// sound follow.
 bool forget_what_went(Session& s);
+
+// The shape window closes when its node is gone or is no longer a Curve, a
+// Segment or a Shaper; a held point or bend outside the shape is let go.
+// (shapes.cpp)
+void keep_shape_view(Session& s);
 
 }  // namespace mforce::ui::stepping
