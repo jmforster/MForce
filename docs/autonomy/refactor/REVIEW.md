@@ -19,111 +19,6 @@ given.
 
 ## Awaiting
 
-**R32 — the editor, slice 4: see** (2026-11-24, commits `593f559`,
-`0439168`, fix wave `50b5aa9`; page `docs/architecture/editor-slice4.md`,
-signed 2026-11-24 (R31), its section 7 the forty rulings made while
-building; report
-`docs/autonomy/refactor/reports/2026-11-24-editor-slice4.md`). YOUR THREE
-NOTES OF 2026-12-01 (the lines marked MATT below) ARE BUILT (commit
-`c9c2edc5`), each answered under it; the page's rulings 41 to 43 and the
-report's section 10 have them. Rebuild (`cmake --build build --config Release --parallel`) and
-start the editor again to see them. Every gate
-passes; no engine file changed. Unlike slices 1 to 3 when they reached
-you, every gesture below runs under a test that moves the mouse or
-presses the key, and seven were switched off to see their tests fail.
-What no test reaches is the sound card: that part of this list is the
-slice's only proof.
-- **Start it** from the repo root:
-  `build\editor\ui_app\Release\mforce_editor.exe patches\library\winds\oboe1.json`
-- **The pane.** Under the canvas: Waveforms, Spectrum, Keyboard. The
-  arrow at its top-right corner collapses it and restores it. Q still
-  plays with any tab shown.
-- **Strips.** Generate: an Output strip, then a strip a node, envelopes
-  in yellow. Uncheck Envelopes. Set Columns to 2, 3, 4. About three rows
-  show at once at one column; the pane scrolls.
-- **Moving about.** The two zoom arrows, Fit, the slider. Over the
-  strips: the wheel scrolls, Ctrl and the wheel zooms, a left drag
-  scrolls; Left and Right, Shift with them for a page, Home, End, `=`,
-  `-`, `0`.
-- **One job per key.** With the mouse over the strips `=` and `0` zoom
-  and fit and play no note; with it over the canvas they are notes
-  again.
-- **Pop a strip out** with the arrow at its right end: a window of its
-  own with its own zoom. Generate again: it follows. Pop out a second
-  and close the first: the second stays where it is.
-MATT: Envelope strips aren't scaling, so drive_env in oboe1 is a very
-flat line between 6 and 8 (due to min/max values). They should scale
-to fill window (and not have the negative space / zero line like waveforms).
-The axis labeling is also odd, -1 is labeled 0.
-  DONE 2026-12-01: an envelope's strip runs between its own least and
-  greatest value (Drive_env: 0.680 at the bottom, 0.750 at the top), with
-  no zero line and no empty half. On every strip the margin's two figures
-  are now the values at the plot's top and bottom: a waveform's read
-  0.266 and -0.266, where the lower one had shown the least sample or 0.
-  Only envelopes fill: a Curve's strip (Breath_curve, a flat 0.017) is
-  still drawn about zero, as a waveform (CLEANUP 207 if you want those to
-  fill too).
-- **A shorter render.** Zoom in, press End, set Duration to 0.1 and
-  Generate: the strips show the short note (the review found them blank
-  here; mended).
-- **Spectrum.** The tab after a Generate: move the mouse over the plot
-  for the frequency and level under it.
-- **Listen.** Right-click a node mid-chain, "Listen here": the keys play
-  that node, which wears a green mark; Generate and Play still give the
-  whole patch. "Stop listening here" ends it. On a node that gives no
-  signal the status line says why not.
-- **Restart audio.** Edit > Restart audio, or Ctrl+Shift+A: the status
-  line says "Audio stream restarted (by hand)".
-- **At the sound card, which no test can try:**
-  - Play a video in the browser, come back to the editor after a few
-    seconds with nothing sounding, and press a key: it should sound (the
-    stream is restarted quietly on the return).
-  - Change the default output device while the editor is open, come
-    back: the keys should follow to the new one.
-  - If the sound ever dies while you are in the window, the status line
-    should say the stream was reopened, within a few seconds.
-- **Decided without you, each reversible** (the report's section 6): the
-  pane spans the window's width at the old 28 percent; a strip is at
-  least three lines of text high, so fewer show at once than before; the
-  old strips stay on screen until the new render replaces them; a
-  touchpad's partial wheel notch scrolls; Shift with Left or Right does
-  not pan the canvas while the mouse is over the strips; a strip drag
-  must begin on the strips; pop-outs open cascaded; a failed restart
-  changes nothing and is said once.
-- **Yours to say:**
-  1. What is wrong or missing at the window, in any words.
-  2. **Coming back to the window while something is sounding.** The page
-     you signed said the return would never restart a healthy stream. Its
-     premise left out why the old editor always did: after another
-     program reconfigures the device, a stream can go on running while
-     nothing is heard, and nothing inside the program can tell. So now
-     the return restarts the stream whenever nothing is sounding, and
-     leaves it alone when something is (a restart would cut it). In that
-     one case a silent stream stays silent until Ctrl+Shift+A. Leave it
-     so, or restart on every return as the old editor did?
-MATT: Restart on every return.
-  DONE 2026-12-01: every return after two seconds or more away restarts
-  the stream, as the old editor did. A note or a Play that is sounding
-  when you come back is cut.
-  3. The pane's height is fixed. The old one could be dragged taller.
-     Say if you want an edge to drag.
-MATT: Yes, if you mean waveform/spectrum/piano pane, allow drag resize.
-Ditto for transport pane and settings pane (horizontal drag).
-  DONE 2026-12-01: three edges drag. The pane's upper edge and the
-  transport's lower edge go up and down; the settings panel's left edge
-  goes left and right. Over an edge the mouse shows the resize arrows and
-  the edge lights. Each stops where a neighbour reaches its least size. A
-  collapsed pane has no edge and opens again at the height you left it.
-  The sizes are not kept between launches (the old editor's were not).
-  My reading of "horizontal drag": the settings panel's width. The
-  transport spans the window, so what drags there is its lower edge. Say
-  if you meant another edge.
-  4. Lines to strike from or add to the parity list
-     (`docs/architecture/editor-parity.md`). Slice 4's 19 lines were each
-     checked against the code (A8).
-  5. Slice 5 (Arrange: groups, wormholes, the clipboard, several nodes
-     selected, MIDI in) is built too: R34, below.
-
 **R34 — the editor, slice 5: arrange** (2026-11-24, commits `ba975cae`,
 `550b3216`, `0bf3a0c4`, `6a3bdab5`, fix wave `843992d8`; page
 `docs/architecture/editor-slice5.md`, signed 2026-11-24 (R33), its section
@@ -131,8 +26,8 @@ Ditto for transport pane and settings pane (horizontal drag).
 `docs/autonomy/refactor/reports/2026-11-24-editor-slice5.md`). Every gate
 passes (17,276 checks); nothing that renders changed. Every gesture
 below runs under a test that moves the mouse or presses the key, except
-where the list says not. It sits on top of slice 4 (R32), which you have
-not tried yet either: one run of the editor shows both.
+where the list says not. It sits on top of slice 4, which you have tried
+(R32, under Resolved).
 - **Start it** from the repo root:
   `build\editor\ui_app\Release\mforce_editor.exe patches\library\winds\oboe1.json`
   Press F first: the file's saved view frames its groups partly off
@@ -196,53 +91,7 @@ not tried yet either: one run of the editor shows both.
   5. Slice 6 (Shape: tables, the Envelope, Curve, Segment and Shaper
      editors, the shape editor window, partials and formants with the
      scrubber, the mapping table, audition, the crash log) is the last.
-     Its page awaits your signature: R35, below.
-
-**R35 — slice 6's page: shape** (2026-11-24;
-`docs/architecture/editor-slice6.md`, PROPOSED, for your signature). No
-slice 6 code exists and none is written before you sign. It is the last
-slice: tables in the panel, the Envelope, Curve, Segment and Shaper
-editors, the shape editor window, the partials and formant strips with
-the scrubber, the mapping table, audition, the crash log (about 40 lines
-of the parity list, about 2,810 lines of the old editor). It was written
-from a line-by-line read of the old code
-(`renders/scratch/ed6/old_read.md`).
-- **What a signature accepts** is the page's section 4: fifteen rulings.
-  The five that change what you see, hear or keep most:
-  1. **A table or a shape you drag is heard when you let go**: the plot
-     follows your hand, and at the release the keys' player is rebuilt
-     once (a sounding note is cut, as after any structural edit today).
-     In the old editor you heard it at the next note. Hearing it while
-     dragging would be engine work this slice does not do.
-  2. **A preview shows what renders**: every plot asks the engine object
-     built from the node. Four old previews did not (the Shaper's ignored
-     its curved segments and morph; six piano curves that start at x = 0
-     were never drawn and so could not open the shape editor).
-  3. **The Shaper's curve is point rows in the panel.** The old panel
-     showed one flat list of numbers, and removing one turned every later
-     x into a y.
-  4. **Audition never deletes a file.** The old Delete removed a saved
-     patch from disk for good. Your rule for the patches tree is that a
-     rejected patch is moved to `patches/old/`, so Delete then Enter
-     moves it there. The old default target folder is gone; Save waits
-     until you choose one.
-  5. **The crash log goes to `%APPDATA%\MForce\`**, not the
-     repository's root.
-- **One question the page puts to you** (its ruling 11): the mapping
-  table's old rule lists every pin whose signal comes from the note
-  through anything, up to six nodes back: 19 rows on the oboe, about half
-  through nodes that are not curves. It is restored as it was. Say if it
-  should list only what a note's field drives through curves.
-- **It changes the engine**: one edit for a shape as pairs of numbers, a
-  new node's starting rows (a new ExplicitPartials shows "0 rows" today
-  while its build plays sixteen), and five functions that ask the engine
-  what a node's shape is. Nothing that renders changes.
-- **A verdict decides:** signed, the slice is built as slice 5 was (a
-  read-only first step, then the record, the control, the panel, the
-  shape editor, the strips and windows, the crash log; one review; one
-  fix wave; the parity check; a report). When it is on your desk nothing
-  of the old editor is left to restore, and by your words of 2026-11-23
-  the pause for outside eyes on the code follows.
+     Its page is signed (R35, under Resolved) and its build is under way.
 
 **R24 — Part 8: build** (2026-11-23, commits `5df7dee`, `270bfaa`,
 `97e24ad`, `e5b0760`, `6445a39`, `4f99fab`, fix wave `3ba6354`; design
@@ -713,6 +562,10 @@ answer any time), and the consequences of the two deletions are named.
 - Refuter: byte-identity upheld with the refuter's own A/B (the eleven rewritten scope files and three controls 14/14, eight synthetics of its own 8/8, five archived copies through the tool); no Critical; two Majors, both in the editor's new Preset Apply (the cached `sustainLevel` — 0 on every two- or three-stage node — pushed over a fresh ADSR's four slots, and that push outside the audio lock); three Minors (the tool carried keys a class never read into a form that reads them, seven archived files would have moved; the refusal test pinned one knob of eleven; the whole-corpus roundtrip gate permanently red since 3.2); two Flags. The wave (`b1d0222`) fixed all but the standing Flag — Apply re-pulls under the lock through one function with a headless `--apply-preset` twin that proved it on `bassoon1` and `reed_test`; the tool drops the dead keys by name; the gate's known set is the backlog-79 six and the run is green. Re-review: closeable, nothing introduced, four Flags — two one-line fixes taken (an upper-case preset name; an ASCII note), one coverage correction accepted (the three in-scope `as` nodes are dead in the render, so `as` is render-pinned by the synthetic sets and the tests, not by the scope — CLEANUP 30), one stale scratch label.
 
 ## Resolved
+
+**R35 — slice 6's page: shape** — SIGNED 2026-12-02 (Matt): "Yes, curves only. All fixes confirmed, and slice 6 signed. Proceed if this session still has "room", otherwise start in new session." Fourteen of the page's fifteen rulings as written (`docs/architecture/editor-slice6.md`), and the eleventh changed by him: the mapping table lists only what a note's field drives directly or through curves, where the page had kept the old rule (every pin downstream of the note, 19 rows on the oboe) and asked. He spoke to none of the five put first (a drag is heard at the release; a preview shows what renders; the Shaper's curve as point rows; audition never deletes a file; the crash log in `%APPDATA%\MForce\`): read as accepted with the signature, and that reading is the session's. The build began the same day, in session XXIX, from the read kept at `renders/scratch/ed6/old_read.md`.
+
+**R32 — the editor, slice 4: see** — TRIED BY HAND, his three notes built and CONFIRMED 2026-12-02 (Matt): "All fixes confirmed". His notes of 2026-12-01, typed into this file: "Envelope strips aren't scaling, so drive_env in oboe1 is a very flat line between 6 and 8 (due to min/max values). They should scale to fill window (and not have the negative space / zero line like waveforms). The axis labeling is also odd, -1 is labeled 0."; "Restart on every return."; "Yes, if you mean waveform/spectrum/piano pane, allow drag resize. Ditto for transport pane and settings pane (horizontal drag)." Built that day (commit `c9c2edc5`; the page's rulings 41 to 43, `docs/architecture/editor-slice4.md`; the report's section 10, `docs/autonomy/refactor/reports/2026-11-24-editor-slice4.md`): an envelope's strip runs between its own least and greatest, every strip's two margin figures are the values at the plot's top and bottom, every return to the window restarts the stream, and the pane's upper edge, the transport's lower and the settings panel's left drag. "(horizontal drag)" was read as the panel's width and stands with his confirmation. He named nothing else wrong at the window and did not speak to the rest of the sound-card list (a changed default device, a stream that dies) or to the parity lines; those stay his to raise. Commits `593f559`, `0439168`, fix wave `50b5aa9`, `c9c2edc5`.
 
 **R33 — slice 5's page: arrange** — SIGNED 2026-11-24 (Matt): "Go ahead.", after he named the session's list of selected things (`selections`: "I would put an S on it"). Read as accepting the page's seventeen rulings as written (`docs/architecture/editor-slice5.md`); he spoke to none of the four put first (one clipboard, so Cut is new on it; a copy carries its seed; Delete and Cut on a group take what is in it; a dead group member refuses the file), and that reading is the session's, not his words. The build began the same day, from the read of the old code kept at `renders/scratch/ed5/old_read.md`.
 

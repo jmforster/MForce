@@ -509,6 +509,15 @@ editor); my reading of "(horizontal drag)" as the panel's width; R34
 code); R24 and R23. AT A SESSION'S START, DIFF THE REVIEW FILES: his
 answers arrive there. main is ahead of origin by this session's commits,
 unpushed.
+ON 2026-12-02, THE SAME SESSION, MATT CONFIRMED THE THREE R32 FIXES AND
+SIGNED SLICE 6'S PAGE: "Yes, curves only. All fixes confirmed, and slice 6
+signed. Proceed if this session still has "room", otherwise start in new
+session." R32 AND R35 ARE UNDER RESOLVED. RULING 11 IS CHANGED BY HIM: the
+mapping table lists only what a note's field drives directly or through
+curves. The session was at 38 percent of its context (weekly Fable 5
+percent), so SLICE 6'S BUILD BEGAN IN IT, by the order written above;
+`renders/scratch/ed6/rulings.md` and the reports under
+`renders/scratch/ed6/s<N>/` say how far it has come.
 Everything below this
 block predates the reset and is history.
 

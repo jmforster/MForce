@@ -1,7 +1,9 @@
 # The editor, slice 6: shape
 
-Status: **PROPOSED 2026-11-24, for Matt's signature (REVIEW R35). No code
-exists and none is written before the signature.**
+Status: **SIGNED by Matt 2026-12-02 ("Yes, curves only. ... slice 6
+signed."): the fifteen rulings of section 4, the eleventh changed by him
+(the mapping table lists only what a note's field drives directly or
+through curves). The build began the same day.**
 Parent: `editor.md` (signed 2026-11-23; its three rules, five modules and
 limits hold here unchanged). This is the last slice. What it must restore
 is row 6 of `editor-parity.md`, A1: about 40 lines of the list, about
@@ -285,12 +287,16 @@ The first five change what you see, hear or keep most.
 10. **Revert goes; Undo does its work.** The old one-step Revert existed
     because, in its own words, the editor had no undo stack. The presets,
     Clear overrides and Clear to identity stay, with their confirm boxes.
-11. **The mapping table keeps its old rule**, which lists every pin whose
-    signal comes from a field of the note through anything, up to six
-    nodes back. Run again on today's files by the reader, that rule gives
-    508 rows over the measured patches, 19 on the oboe, about half of
-    them through a node that is not a curve. Say if it should list only
-    what a note's field drives through curves.
+11. **The mapping table lists only what a note's field drives directly
+    or through curves** (Matt, 2026-12-02: "Yes, curves only."). A pin is
+    a row when what feeds it is a field of the note, with nothing between
+    them or with Curve nodes alone between them; a setting's pin by the
+    same rule. The page as proposed kept the old rule and asked. That
+    rule listed every pin whose signal came from the note through
+    anything, up to six nodes back: run again on today's files by the
+    reader it gave 508 rows over the measured patches, 19 on the oboe,
+    about half of them through a node that is not a curve, which says
+    only that a pin is somewhere downstream of the note.
 12. **Audition plays a WAV at its own rate** (the old one played every
     file at the sound card's), on the line Play uses: the transport's
     Stop or Play ends the audition (in the old one, as its code reads, it

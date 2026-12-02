@@ -79,13 +79,16 @@ Replicate legacy functionality of node-based UI to:
     (4) the editor in slices, the first being open, play, tweak, hear, save
     (slices 1 to 3 BUILT by 11-24 and tried by Matt's hand that day:
     REVIEW R30 resolved, "Working as designed. Ok to proceed."; slice 4,
-    `docs/architecture/editor-slice4.md`, SIGNED and BUILT 11-24 and on
-    his desk, REVIEW R32, his three notes of 12-01 built that day; slice 5,
+    `docs/architecture/editor-slice4.md`, SIGNED and BUILT 11-24, tried by
+    his hand, his three notes of 12-01 built that day and confirmed 12-02,
+    "All fixes confirmed", REVIEW R32 resolved; slice 5,
     `docs/architecture/editor-slice5.md`, SIGNED ("Go ahead.") and BUILT
     11-24 and on his desk, REVIEW R34; slice 6, the last:
-    `docs/architecture/editor-slice6.md`, PROPOSED 11-24, REVIEW R35, not
-    signed, no code; each slice gets a page of interfaces for his
-    signature before its code).
+    `docs/architecture/editor-slice6.md`, SIGNED 12-02 with its ruling 11
+    changed by him ("Yes, curves only": the mapping table lists only what
+    a note's field drives directly or through curves), REVIEW R35
+    resolved, its build under way; each slice gets a page of interfaces
+    for his signature before its code).
   + WHEN THE REFACTOR IS DONE (Matt 2026-11-23): "I want the refactor to
     be entirely done before we resume adding features." Done means "when
     all the capability that existed previously is restored": every slice
