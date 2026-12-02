@@ -85,11 +85,11 @@ fs::path copy_variant(const Audition& a, const std::string& name, bool overwrite
 }
 
 // `file`'s own name in `folder`, or the first of <stem>_2, <stem>_3 ... that
-// is free.
-fs::path free_name(const fs::path& folder, const fs::path& file) {
-  std::error_code ec;
+// is free. A name whose look fails is not free: the search stops there with
+// `ec` set, and that name is returned for the words.
+fs::path free_name(const fs::path& folder, const fs::path& file, std::error_code& ec) {
   fs::path to = folder / file;
-  for (int n = 2; fs::exists(to, ec); ++n)
+  for (int n = 2; fs::exists(to, ec) && !ec; ++n)
     to = folder / (file.stem().string() + "_" + std::to_string(n) + file.extension().string());
   return to;
 }
@@ -144,8 +144,8 @@ void retire_saved(Session& s, const std::string& file) {
     s.status = "Could not move " + file + ": the folder " + a.retired + " cannot be made (" + ec.message() + "); nothing moved";
     return;
   }
-  const fs::path to = free_name(a.retired, fs::path(file).filename());
-  fs::rename(from, to, ec);
+  const fs::path to = free_name(a.retired, fs::path(file).filename(), ec);
+  if (!ec) fs::rename(from, to, ec);              // never over a file: only onto a name seen free
   if (ec) s.status = "Could not move " + file + " to " + to.string() + ": " + ec.message() + "; nothing moved";
   else s.status = "Moved " + file + " to " + to.string();
   scan_target(a);

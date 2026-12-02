@@ -65,7 +65,7 @@ public:
   Clipboard& clipboard();           // the views' clipboard: a string, never the system's
   // A key down for a frame and up, with Shift or Ctrl held through it: "Left",
   // "Right", "Up", "Down", "Home", "End", "=", "-", "0", "Keypad+", "Keypad-",
-  // "Delete", "Space", "Enter", or a letter "A" to "Z".
+  // "Delete", "Space", "Enter", "Escape", "Tab", or a letter "A" to "Z".
   void press_key(const std::string& key, bool shift = false, bool ctrl = false);
   void type_text(const std::string& text);   // the characters typed, as into a field that has the keys, then a frame
   void advance_clock(double seconds) { clock_ += seconds; }   // the clock the frames watch the sound card by

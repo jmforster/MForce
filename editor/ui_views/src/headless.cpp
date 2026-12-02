@@ -70,7 +70,8 @@ ImGuiKey key_named(const std::string& key) {
       {"Left", ImGuiKey_LeftArrow}, {"Right", ImGuiKey_RightArrow}, {"Up", ImGuiKey_UpArrow},
       {"Down", ImGuiKey_DownArrow}, {"Home", ImGuiKey_Home}, {"End", ImGuiKey_End}, {"=", ImGuiKey_Equal},
       {"-", ImGuiKey_Minus}, {"0", ImGuiKey_0}, {"Keypad+", ImGuiKey_KeypadAdd}, {"Keypad-", ImGuiKey_KeypadSubtract},
-      {"Delete", ImGuiKey_Delete}, {"Space", ImGuiKey_Space}, {"Enter", ImGuiKey_Enter}};
+      {"Delete", ImGuiKey_Delete}, {"Space", ImGuiKey_Space}, {"Enter", ImGuiKey_Enter},
+      {"Escape", ImGuiKey_Escape}, {"Tab", ImGuiKey_Tab}};
   for (const auto& k : kKeys)
     if (key == k.name) return k.key;
   if (key.size() == 1 && key[0] >= 'A' && key[0] <= 'Z') return static_cast<ImGuiKey>(ImGuiKey_A + (key[0] - 'A'));

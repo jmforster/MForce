@@ -45,6 +45,14 @@ void run_banner_gesture_tests();
 void run_edge_drag_tests();
 void run_edge_limit_tests();
 void run_edge_collapsed_tests();
+void run_panel_column_tests();
+void run_panel_table_tests();
+void run_panel_evolve_tests();
+void run_panel_envelope_tests();
+void run_panel_curve_tests();
+void run_panel_expression_tests();
+void run_panel_segment_tests();
+void run_panel_shaper_tests();
 namespace {
 constexpr mforce::testing::Test kTests[] = {
   {"run_headless_census_tests", run_headless_census_tests},
@@ -90,6 +98,14 @@ constexpr mforce::testing::Test kTests[] = {
   {"run_edge_drag_tests", run_edge_drag_tests},
   {"run_edge_limit_tests", run_edge_limit_tests},
   {"run_edge_collapsed_tests", run_edge_collapsed_tests},
+  {"run_panel_column_tests", run_panel_column_tests},
+  {"run_panel_table_tests", run_panel_table_tests},
+  {"run_panel_evolve_tests", run_panel_evolve_tests},
+  {"run_panel_envelope_tests", run_panel_envelope_tests},
+  {"run_panel_curve_tests", run_panel_curve_tests},
+  {"run_panel_expression_tests", run_panel_expression_tests},
+  {"run_panel_segment_tests", run_panel_segment_tests},
+  {"run_panel_shaper_tests", run_panel_shaper_tests},
 };
 }  // namespace
 

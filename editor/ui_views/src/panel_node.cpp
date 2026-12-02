@@ -1,5 +1,6 @@
 // The properties panel for a node: its name, its type, its pins with their
-// hints, its settings with their offer marks, its arrays' sizes.
+// hints, its settings with their offer marks, then its own editor's blocks
+// and its arrays.
 #include <algorithm>
 #include <cmath>
 #include <string>
@@ -8,6 +9,7 @@
 #include "mforce/ui_control/edits.h"
 #include "mforce/ui_views/properties_panel.h"
 #include "canvas_look.h"
+#include "panel_parts.h"
 
 namespace mforce::ui {
 
@@ -43,11 +45,19 @@ void PropertiesPanel::node_panel(Session& s, const Node& n) {
   }
   ImGui::PushID(n.id.c_str());
   pins(s, n, *d);
-  settings(s, n, *d);
-  for (const auto& a : d->arrays) {
-    const auto held = n.arrays.find(a.name);
-    ImGui::TextDisabled("%s: %zu rows", a.name.c_str(), held == n.arrays.end() ? size_t(0) : held->second.size());
+  if (n.type == "CurveNode") {                      // its own editor in place of its settings and arrays
+    curve(s, n);
+    ImGui::PopID();
+    return;
   }
+  settings(s, n, *d);
+  if (n.type == "SegmentSource") segment_preview(s, n);
+  if (n.type == "Shaper") shaper_preview(s, n);
+  if (n.type == "SegmentSource" || n.type == "Shaper") panel_parts::heading_rule();
+  if (n.type == "SegmentSource") segment_rows(s, n);
+  if (n.type == "Shaper") shaper_rows(s, n);
+  arrays(s, n, *d);
+  if (n.type == "Envelope") envelope(s, n);
   ImGui::PopID();
 }
 
@@ -113,9 +123,16 @@ void PropertiesPanel::offer_mark(Session& s, const Node& n, const TypeDeclaratio
 void PropertiesPanel::settings(Session& s, const Node& n, const TypeDeclarations& d) {
   for (const auto& st : d.settings) {
     offer_mark(s, n, st);
+    if (n.type == "Envelope" && st.name == "sustainLevel") {   // a view of the stage table: no number of its own
+      ImGui::TextDisabled("%s: the stage table's", st.name.c_str());
+      if (auto pin = n.dynamicPins.find(st.name); pin != n.dynamicPins.end())
+        ImGui::TextDisabled("    set per note by %s", pin->second.c_str());
+      continue;
+    }
     ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x * 0.45f);   // room for the name to its right
     if (st.type == SettingType::String) {
       string_setting(s, n, st);
+      places_.note_item("setting:" + st.name);
       continue;
     }
     const auto held = n.settings.find(st.name);
@@ -134,6 +151,7 @@ void PropertiesPanel::settings(Session& s, const Node& n, const TypeDeclarations
     } else {
       number_setting(s, n, st, v);
     }
+    places_.note_item("setting:" + st.name);
     if (auto pin = n.dynamicPins.find(st.name); pin != n.dynamicPins.end())
       ImGui::TextDisabled("    set per note by %s", pin->second.c_str());
   }

@@ -17,8 +17,13 @@ mforce_module(ui_views
           src/node_canvas.cpp
           src/places.cpp
           src/spectrum_view.cpp
+          src/panel_curve.cpp
+          src/panel_envelope.cpp
           src/panel_instrument.cpp
           src/panel_node.cpp
+          src/panel_parts.cpp
+          src/panel_shapes.cpp
+          src/panel_tables.cpp
           src/properties_panel.cpp
           src/status_line.cpp
           src/transport_fields.cpp
@@ -47,4 +52,6 @@ mforce_tests(ui_views
           tests/clipboard_gesture_tests.cpp
           tests/wormhole_gesture_tests.cpp
           tests/midi_banner_tests.cpp
-          tests/edge_gesture_tests.cpp)
+          tests/edge_gesture_tests.cpp
+          tests/panel_table_gesture_tests.cpp
+          tests/panel_shape_gesture_tests.cpp)
