@@ -1,7 +1,7 @@
 #pragma once
 // What the panel's table and shape blocks share: the grey heading, the "x"
 // and "+" buttons noted by name, and a plot that opens the shape editor on
-// a double-click. Included only by .cpp files of ui_views, which may use
+// a double-click; and where a window of its own has its close button. Included only by .cpp files of ui_views, which may use
 // ImGui.
 #include <cstddef>
 #include <string>
@@ -26,5 +26,8 @@ void padded_range(const std::vector<float>& ys, float& lo, float& hi);
 // shape editor" and a double-click answers true.
 bool plot(const std::string& place, const std::vector<float>& ys, float lo, float hi, float height,
           const std::string& overlay, bool opens, Places& places);
+// Where ImGui puts the current window's close button: the title bar's right
+// end, a font's size square, in from the frame's padding.
+Area close_button();
 
 }  // namespace mforce::ui::panel_parts

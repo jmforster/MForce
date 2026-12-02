@@ -97,6 +97,7 @@ void run_shaper_shape_window_tests();
 void run_shaper_preset_tests();
 void run_pulse_and_limit_tests();
 void run_shape_trace_tests();
+void run_shape_window_state_tests();
 void run_part_strips_tests();
 void run_scrub_tests();
 void run_pane_order_tests();
@@ -203,6 +204,7 @@ constexpr mforce::testing::Test kTests[] = {
   {"run_shaper_preset_tests", run_shaper_preset_tests},
   {"run_pulse_and_limit_tests", run_pulse_and_limit_tests},
   {"run_shape_trace_tests", run_shape_trace_tests},
+  {"run_shape_window_state_tests", run_shape_window_state_tests},
   {"run_part_strips_tests", run_part_strips_tests},
   {"run_scrub_tests", run_scrub_tests},
   {"run_pane_order_tests", run_pane_order_tests},

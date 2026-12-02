@@ -11,6 +11,7 @@
 #include "mforce/ui_views/node_canvas.h"
 #include "mforce/ui_views/places.h"
 #include "mforce/ui_views/properties_panel.h"
+#include "mforce/ui_views/shape_window.h"
 #include "mforce/ui_views/status_line.h"
 #include "mforce/ui_views/transport_view.h"
 #include "mforce/ui_views/unsaved_prompt.h"
@@ -24,7 +25,7 @@ namespace mforce::ui {
 // rest, under the breadcrumb while the patch has a group; between them the
 // three edges a hand drags (the transport's lower, the panel's left, the
 // pane's upper); the strips popped out, each a window of its own over them;
-// and the stale banner at the top while the program is older than a source
+// the shape editor, a window of its own while one is open; and the stale banner at the top while the program is older than a source
 // of its own.
 class EditorViews {
 public:
@@ -45,8 +46,10 @@ public:
   // pane keeps (BottomPane::area), the parts as placed ("part:transport",
   // "part:canvas", "part:panel", "part:pane") and the edges between them
   // ("edge:transport", "edge:panel", "edge:pane", the last not drawn while
-  // the pane is collapsed).
+  // the pane is collapsed), and every name the shape editor keeps
+  // (ShapeWindow::places).
   std::optional<Area> area(const std::string& name) const;
+  void open_shape_generator() { shape_.open_generator(); }   // the shape editor's generator opened, for a picture
   const std::string& spectrum_readout() const { return pane_.spectrum_readout(); }
   const std::string& canvas_tooltip() const { return canvas_.tooltip(); }   // NodeCanvas::tooltip
 
@@ -61,6 +64,7 @@ private:
   BottomPane pane_;
   StatusLine status_;
   BuildBanner banner_;
+  ShapeWindow shape_;
   UnsavedPrompt prompt_;
   Places parts_;                     // the parts and the edges, as placed this frame
 };

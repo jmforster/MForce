@@ -2,13 +2,14 @@
 //
 //   mforce_editor [patch.json] [--frames N] [--shot FILE] [--select NAME[,NAME...]] [--tab NAME]
 //                 [--generate] [--pane NAME] [--columns N] [--popout NAME] [--collapse] [--listen NAME]
-//                 [--group NAME]
+//                 [--group NAME] [--shape NODE] [--shape-b] [--shape-generator]
 //
 // Run from the repository root. A patch named is opened at start; with none,
 // a new patch is shown, as File > New gives. --group NAME goes into that
 // group, --select NAME,... selects those things before the first frame,
 // and --tab NAME (note, passage, chords, drums) is the transport tab shown
-// (all for pictures); the rest set up the pane for a picture (options.h). --frames N
+// (all for pictures); the rest set up the pane and the shape editor for a
+// picture (options.h). --frames N
 // draws N frames and exits with 0, writing nothing but the --shot picture of
 // the last frame. The first MIDI port is opened at start when there is one.
 // A failure is shown in a message box ("could not start" before the window
@@ -59,6 +60,7 @@ int main(int argc, char** argv) {
     Win32FileDialogs dialogs(folders);
     SystemClipboard clipboard;
     EditorViews views(dialogs, clipboard);
+    if (options.shapeGenerator) views.open_shape_generator();
     run(window, session, views, options);
     if (!files.recentFiles.empty()) write_recent_files(session.recent, files.recentFiles);
     if (!files.folders.empty()) write_folder_memory(folders, files.folders);

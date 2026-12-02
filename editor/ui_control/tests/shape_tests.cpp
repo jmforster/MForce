@@ -201,3 +201,47 @@ void run_shape_trace_tests() {
   s.shape.showVariance = false;
   CHECK(segment_traces(s, 64).passes.size() == 1);
 }
+
+void run_shape_window_state_tests() {
+  Session s;
+  Patch p = shapes_patch();
+  (void)set_value(p, "seg", "valVarPct", 0.3f);
+  (void)set_value(p, "seg", "amplitude", 2.0f);
+  start(s, p);
+  open_shape(s, "seg");
+  const std::size_t before = s.open.history.past.size();
+  const int changes = s.changes;
+  hold_point(s, 1);
+  CHECK(s.shape.held == 1);
+  hold_point(s, 2);                                   // the shape has two points: nothing
+  CHECK(s.shape.held == 1);
+  hold_bend(s, 0);                                    // a Segment has no bends
+  CHECK(s.shape.heldBend == -1);
+  let_go_shape(s);
+  CHECK(s.shape.held == -1 && s.shape.heldBend == -1);
+  set_shape_log_x(s, true);
+  CHECK(s.shape.logX && s.shape.x0 == 1e-3f);         // fitted from 0, so moved off it
+  set_shape_log_x(s, false);
+  CHECK(!s.shape.logX && s.shape.x0 == 1e-3f);
+  PulseTrain train;
+  train.pulses = 3;
+  set_pulse_train(s, train);
+  show_variance(s, false);
+  CHECK(s.shape.pulse.pulses == 3 && !s.shape.showVariance);
+  CHECK(s.open.history.past.size() == before && s.changes == changes);   // none of it a step
+  show_variance(s, true);
+  const SegmentTraces t = segment_traces(s, 32);
+  CHECK(t.lengths.size() == 4 && t.lengths[0] == t.length && t.seconds);
+  CHECK(t.passes[0] == segment_shape(s.open.patch, "seg", 32, 0, {{"amplitude", 1.0f}}).values);   // over the points
+  make_pulse_train_new_seed(s, train);
+  CHECK(s.open.history.past.size() == before + 1 && s.shape.pulse.seed <= 0x7fffffffu);
+  const std::vector<Point> made = shape_points(s), want = pulse_train_points(s.shape.pulse);
+  CHECK(made.size() == want.size() && made.back().x == want.back().x && made.back().y == want.back().y);
+  CHECK(!segment_traces(s, 32).seconds);              // the train's time mode: samples
+  open_shape(s, "sh");
+  hold_bend(s, 0);
+  CHECK(s.shape.heldBend == 0);
+  hold_bend(s, 1);                                    // the identity has one segment
+  CHECK(s.shape.heldBend == 0);
+  holds(s);
+}

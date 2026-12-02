@@ -5,6 +5,7 @@
 #include <vector>
 #include <imgui.h>
 #include "mforce/ui_views/waveforms_view.h"
+#include "panel_parts.h"
 #include "wave_strip.h"
 
 namespace mforce::ui {
@@ -14,16 +15,6 @@ namespace {
 constexpr ImVec2 kFirstSize(720, 260);
 constexpr float kFirstCorner = 80.0f, kCascade = 30.0f;   // where a new one first opens, each a little further on
 constexpr int kCascadeSteps = 10;
-
-// Where ImGui puts a window's close button: the title bar's right end, a
-// font's size square, in from the frame's padding.
-Area close_button() {
-  const ImVec2 pos = ImGui::GetWindowPos(), size = ImGui::GetWindowSize();
-  const ImGuiStyle& style = ImGui::GetStyle();
-  const float side = ImGui::GetFontSize();
-  const Vec2 lo{pos.x + size.x - style.FramePadding.x - side, pos.y + style.FramePadding.y};
-  return Area{lo, Vec2{lo.x + side, lo.y + side}};
-}
 
 }  // namespace
 
@@ -38,7 +29,7 @@ bool WaveformsView::pop_out(Session& s, PopOut& p, int order) {
   ImGui::SetNextWindowSize(kFirstSize, ImGuiCond_FirstUseEver);
   bool open = true;
   if (ImGui::Begin(title.c_str(), &open, ImGuiWindowFlags_NoScrollWithMouse | ImGuiWindowFlags_NoScrollbar)) {
-    places_.note(name + ":close", close_button());
+    places_.note(name + ":close", panel_parts::close_button());
     const int total = int(strip.samples.size());
     ImGui::TextUnformatted("Zoom");
     ImGui::SameLine();

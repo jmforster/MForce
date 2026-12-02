@@ -8,6 +8,7 @@ namespace mforce::ui {
 
 // The command line: mforce_editor [patch.json] [--frames N] [--shot FILE] [--select NAME] [--tab NAME]
 //   [--generate] [--pane NAME] [--columns N] [--popout NAME] [--collapse] [--listen NAME] [--group NAME]
+//   [--shape NODE] [--shape-b] [--shape-generator]
 struct Options {
   std::string patch;         // opened at start; empty for none
   int frames{-1};            // frames to draw before exiting; -1: until the window is closed
@@ -22,6 +23,9 @@ struct Options {
   bool collapse{false};      // the pane collapsed
   std::string listen;        // the node listened to
   std::string group;         // the group gone into, from the level it is shown at
+  std::string shape;         // the node whose shape editor is open
+  bool shapeB{false};        // a morphing Shaper's curve B shown in it
+  bool shapeGenerator{false};   // a Segment's pulse-train generator opened in it
 };
 
 // Throws std::runtime_error with the usage on a command line it cannot read.
@@ -32,7 +36,7 @@ Transport with_tab(Transport t, const std::string& tab);
 
 // The picture options applied to the session, each a call of ui_control, in
 // the order the program would take them: the group gone into, listen,
-// generate, then the pane.
+// generate, then the pane, then the shape editor.
 void apply_picture_options(Session& s, const Options& o);
 
 // The names --select gives, joined by commas, each its own.

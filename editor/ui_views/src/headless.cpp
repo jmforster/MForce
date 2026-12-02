@@ -219,29 +219,44 @@ void HeadlessEditor::mouse_up() {
   frames(2);
 }
 
-void HeadlessEditor::drag(Vec2 from, Vec2 to, bool ctrl) {
+void HeadlessEditor::drag_button(Vec2 from, Vec2 to, int button) {
   constexpr int kSteps = 4;
-  if (ctrl) ImGui::GetIO().AddKeyEvent(ImGuiMod_Ctrl, true);
-  mouse_down_at(from);
+  ImGuiIO& io = ImGui::GetIO();
+  hover(from);
+  io.AddMouseButtonEvent(button, true);
+  frames(1);
   for (int k = 1; k <= kSteps; ++k) {
     const float t = float(k) / float(kSteps);
-    ImGui::GetIO().AddMousePosEvent(from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t);
+    io.AddMousePosEvent(from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t);
     frames(1);
   }
-  mouse_up();
-  if (ctrl) {
-    ImGui::GetIO().AddKeyEvent(ImGuiMod_Ctrl, false);
-    frames(1);
-  }
+  io.AddMouseButtonEvent(button, false);
+  frames(2);
 }
 
-void HeadlessEditor::wheel_at(Vec2 at, float notches, bool ctrl) {
+void HeadlessEditor::drag(Vec2 from, Vec2 to, bool ctrl, bool shift) {
+  ImGuiIO& io = ImGui::GetIO();
+  if (ctrl) io.AddKeyEvent(ImGuiMod_Ctrl, true);
+  if (shift) io.AddKeyEvent(ImGuiMod_Shift, true);
+  drag_button(from, to, ImGuiMouseButton_Left);
+  if (ctrl) io.AddKeyEvent(ImGuiMod_Ctrl, false);
+  if (shift) io.AddKeyEvent(ImGuiMod_Shift, false);
+  if (ctrl || shift) frames(1);
+}
+
+void HeadlessEditor::right_drag(Vec2 from, Vec2 to) { drag_button(from, to, ImGuiMouseButton_Right); }
+
+void HeadlessEditor::middle_drag(Vec2 from, Vec2 to) { drag_button(from, to, ImGuiMouseButton_Middle); }
+
+void HeadlessEditor::wheel_at(Vec2 at, float notches, bool ctrl, bool shift) {
   hover(at);
   ImGuiIO& io = ImGui::GetIO();
   if (ctrl) io.AddKeyEvent(ImGuiMod_Ctrl, true);
+  if (shift) io.AddKeyEvent(ImGuiMod_Shift, true);
   io.AddMouseWheelEvent(0.0f, notches);
   frames(1);
   if (ctrl) io.AddKeyEvent(ImGuiMod_Ctrl, false);
+  if (shift) io.AddKeyEvent(ImGuiMod_Shift, false);
   frames(1);
 }
 

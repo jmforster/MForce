@@ -86,6 +86,17 @@ void delete_point(Session& s, int point);
 void zoom_shape(Session& s, float notches, bool vertical, Point about);
 void pan_shape (Session& s, Vec2 pixels, Vec2 canvas);
 void fit_shape (Session& s);
+// The "log x" box: the axis in log or not, as it is, unfitted; a log axis
+// never starts at or below 0 (then at 0.001).
+void set_shape_log_x(Session& s, bool on);
+
+// What the hand holds, with nothing written: a point pressed (held, as a
+// drag of it begins), a segment's bend pressed (heldBend). A point or a
+// segment the shape has not: nothing. let_go_shape lets go of both; the
+// window calls end_gesture beside it when the button goes up.
+void hold_point  (Session& s, int point);
+void hold_bend   (Session& s, int segment);
+void let_go_shape(Session& s);
 
 // A Shaper's own. A segment's signed curvature: 0 straight or not bent,
 // above 0 InverseExpo, below Expo, power 2^|c|. bend_segment sets it, held
@@ -110,7 +121,14 @@ void answer_shape_confirm(Session& s, bool yes);
 // The Segment's own: the train's points replace the shape and its time mode
 // becomes samples, in one step.
 void make_pulse_train(Session& s, const PulseTrain& train);
+// The same with a new seed drawn from session.seeds (kept in the train's
+// fields, as "Reuse seed" then reuses it).
+void make_pulse_train_new_seed(Session& s, PulseTrain train);
 std::vector<Point> pulse_train_points(const PulseTrain& train);
+// The generator's fields as typed, and the "Show variance" box: the window's
+// own, nothing written.
+void set_pulse_train(Session& s, const PulseTrain& train);
+void show_variance  (Session& s, bool on);
 
 // What the window draws beside the points, asked of the engine: values at
 // the xs the window gives, or empty with the reason in words.
@@ -121,11 +139,16 @@ struct ShapeTrace {
 ShapeTrace shape_curve(const Session& s, std::span<const float> xs);   // the curve shown
 ShapeTrace other_curve(const Session& s, std::span<const float> xs);   // a morphing Shaper's other, its ghost
 ShapeTrace blend_curve(const Session& s, std::span<const float> xs);   // at the morph pin, when above 0.001
-// A Segment's passes over `points` times: the pass itself, and while Show
-// variance is on and a varPct pin holds a number above 0, three other draws.
+// A Segment's passes over `points` times, at an amplitude of 1 so they lie
+// over its points: the pass itself, and while Show variance is on and a
+// varPct pin holds a number above 0, three other draws.
+// `length` is the first pass's length, `lengths` each pass's, in the unit
+// its rows are in: seconds when `seconds`, else samples.
 struct SegmentTraces {
   std::vector<std::vector<float>> passes;
   float length{0};
+  std::vector<float> lengths;
+  bool seconds{false};
   std::string why;
 };
 SegmentTraces segment_traces(const Session& s, int points);

@@ -50,9 +50,13 @@ public:
   void mouse_down_at(Vec2 at);      // the left button down, and kept down
   void mouse_up();                  // the left button let go where the mouse is
   // The left button down at `from`, the mouse moved in steps to `to`, let
-  // go; with `ctrl`, Ctrl held through it.
-  void drag(Vec2 from, Vec2 to, bool ctrl = false);
-  void wheel_at(Vec2 at, float notches, bool ctrl = false);   // the wheel turned, a positive number away from the hand
+  // go; with `ctrl` Ctrl, with `shift` Shift, held through it.
+  void drag(Vec2 from, Vec2 to, bool ctrl = false, bool shift = false);
+  void right_drag(Vec2 from, Vec2 to);   // the same with the right button
+  void middle_drag(Vec2 from, Vec2 to);  // and with the middle one
+  // The wheel turned, a positive number away from the hand; with `ctrl` Ctrl,
+  // with `shift` Shift, held through it.
+  void wheel_at(Vec2 at, float notches, bool ctrl = false, bool shift = false);
   void hover(Vec2 at);              // the mouse moved there, then two frames
   // Where the thing of this name was drawn last frame (EditorViews::area);
   // a click or a hover at its centre, false when it was not drawn.
@@ -78,6 +82,7 @@ public:
 private:
   void press(int key);              // an ImGuiKey, as its number: no ImGui type in this header
   void click_button(int button);    // an ImGuiMouseButton, as its number, down and up
+  void drag_button(Vec2 from, Vec2 to, int button);   // that button down at `from`, moved in steps, let go at `to`
   struct Parts;                     // the contexts and the views, in the .cpp
   std::unique_ptr<Parts> parts_;
   Session& session_;

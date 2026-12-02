@@ -25,6 +25,10 @@ mforce_module(ui_views
           src/panel_shapes.cpp
           src/panel_tables.cpp
           src/properties_panel.cpp
+          src/shape_canvas.cpp
+          src/shape_gestures.cpp
+          src/shape_generator.cpp
+          src/shape_window.cpp
           src/status_line.cpp
           src/transport_fields.cpp
           src/transport_view.cpp
@@ -54,4 +58,7 @@ mforce_tests(ui_views
           tests/midi_banner_tests.cpp
           tests/edge_gesture_tests.cpp
           tests/panel_table_gesture_tests.cpp
-          tests/panel_shape_gesture_tests.cpp)
+          tests/panel_shape_gesture_tests.cpp
+          tests/shape_point_gesture_tests.cpp
+          tests/shape_view_gesture_tests.cpp
+          tests/shape_shaper_gesture_tests.cpp)

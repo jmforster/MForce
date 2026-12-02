@@ -134,6 +134,25 @@ void fit_shape(Session& s) {
   if (v.logX && v.x0 <= 0.0f) v.x0 = 1e-3f;
 }
 
+void set_shape_log_x(Session& s, bool on) {
+  s.shape.logX = on;
+  if (on && s.shape.x0 <= 0.0f) s.shape.x0 = 1e-3f;
+}
+
+void hold_point(Session& s, int point) {
+  if (point >= 0 && std::size_t(point) < shape_points(s).size()) s.shape.held = point;
+}
+
+void hold_bend(Session& s, int segment) {
+  if (s.shape.which == "shaper" && segment >= 0 && std::size_t(segment) + 1 < shape_points(s).size())
+    s.shape.heldBend = segment;
+}
+
+void let_go_shape(Session& s) {
+  s.shape.held = -1;
+  s.shape.heldBend = -1;
+}
+
 void show_curve(Session& s, bool curveB) {
   const Node* n = shape_node(s);
   s.shape.showB = curveB && n && s.shape.which == "shaper" && !shaper_shape(s.open.patch, n->id).b.empty();

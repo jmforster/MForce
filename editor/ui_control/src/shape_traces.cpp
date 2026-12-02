@@ -2,7 +2,9 @@
 // points, each asked of the engine's previews.
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <string>
+#include <utility>
 #include <vector>
 #include "mforce/core/randomizer.h"
 #include "mforce/patch/preview.h"
@@ -23,6 +25,9 @@ namespace {
 constexpr float kLeastMorph = 0.001f;
 // A Segment's ghosts: three other draws.
 constexpr int kGhosts = 3;
+// A Segment's passes are drawn over its points, so at an amplitude of 1: the
+// pin scales the whole pass, which the shape's own y does not show.
+Pins unit_amplitude() { return Pins{{"amplitude", 1.0f}}; }
 
 // The words for a thing not drawn because a wire feeds the pin it needs.
 std::string wired_words(const char* pin) {
@@ -109,9 +114,11 @@ SegmentTraces segment_traces(const Session& s, int points) {
   const Node* n = shape_node(s);
   SegmentTraces t;
   if (!n || s.shape.which != "values") return t;
-  const SegmentPass pass = segment_shape(s.open.patch, n->id, points);
+  const SegmentPass pass = segment_shape(s.open.patch, n->id, points, 0, unit_amplitude());
   t.passes.push_back(pass.values);
   t.length = pass.length;
+  t.lengths.push_back(pass.length);
+  t.seconds = pass.seconds;
   if (!s.shape.showVariance) return t;
   for (const char* pin : {"widthVarPct", "valVarPct"})
     if (wired(*n, pin)) {
@@ -119,8 +126,21 @@ SegmentTraces segment_traces(const Session& s, int points) {
       return t;
     }
   if (constant_of(*n, "widthVarPct") <= 0.0f && constant_of(*n, "valVarPct") <= 0.0f) return t;
-  for (int k = 1; k <= kGhosts; ++k) t.passes.push_back(segment_shape(s.open.patch, n->id, points, k).values);
+  for (int k = 1; k <= kGhosts; ++k) {
+    SegmentPass ghost = segment_shape(s.open.patch, n->id, points, k, unit_amplitude());
+    t.passes.push_back(std::move(ghost.values));
+    t.lengths.push_back(ghost.length);
+  }
   return t;
 }
+
+void make_pulse_train_new_seed(Session& s, PulseTrain train) {
+  train.seed = std::uint32_t(s.seeds()) & 0x7fffffffu;   // a seed of 31 bits, as the field shows it
+  make_pulse_train(s, train);
+}
+
+void set_pulse_train(Session& s, const PulseTrain& train) { s.shape.pulse = train; }
+
+void show_variance(Session& s, bool on) { s.shape.showVariance = on; }
 
 }  // namespace mforce::ui

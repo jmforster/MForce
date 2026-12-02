@@ -7,6 +7,7 @@
 #include "mforce/ui_control/grouping.h"
 #include "mforce/ui_control/listening.h"
 #include "mforce/ui_control/pane.h"
+#include "mforce/ui_control/shapes.h"
 #include "mforce/ui_control/waveforms.h"
 
 namespace mforce::ui {
@@ -16,7 +17,7 @@ namespace {
 const char* const kUsage =
     "usage: mforce_editor [patch.json] [--frames N] [--shot FILE] [--select NAME] [--tab note|passage|chords|drums]"
     " [--generate] [--pane waveforms|spectrum|keyboard] [--columns N] [--popout NAME] [--collapse] [--listen NAME]"
-    " [--group NAME]";
+    " [--group NAME] [--shape NODE] [--shape-b] [--shape-generator]";
 
 int frame_count(const std::string& text) {
   try {
@@ -45,6 +46,9 @@ Options read_options(int argc, char** argv) {
     else if (arg == "--collapse") o.collapse = true;
     else if (arg == "--listen" && hasValue) o.listen = argv[++i];
     else if (arg == "--group" && hasValue) o.group = argv[++i];
+    else if (arg == "--shape" && hasValue) o.shape = argv[++i];
+    else if (arg == "--shape-b") o.shapeB = true;
+    else if (arg == "--shape-generator") o.shapeGenerator = true;
     else if (!arg.empty() && arg[0] != '-' && o.patch.empty()) o.patch = arg;
     else throw std::runtime_error(kUsage);
   }
@@ -77,6 +81,8 @@ void apply_picture_options(Session& s, const Options& o) {
   if (o.columns > 0) set_columns(s.waves, o.columns);
   if (!o.popout.empty()) open_pop_out(s, o.popout == "Output" ? std::string() : o.popout);
   if (o.collapse) collapse_pane(s, true);
+  if (!o.shape.empty()) open_shape(s, o.shape);
+  if (o.shapeB) show_curve(s, true);
 }
 
 Transport with_tab(Transport t, const std::string& tab) {

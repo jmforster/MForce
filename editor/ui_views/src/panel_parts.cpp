@@ -60,4 +60,12 @@ bool plot(const std::string& place, const std::vector<float>& ys, float lo, floa
   return ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left);
 }
 
+Area close_button() {
+  const ImVec2 pos = ImGui::GetWindowPos(), size = ImGui::GetWindowSize();
+  const ImGuiStyle& style = ImGui::GetStyle();
+  const float side = ImGui::GetFontSize();
+  const Vec2 lo{pos.x + size.x - style.FramePadding.x - side, pos.y + style.FramePadding.y};
+  return Area{lo, Vec2{lo.x + side, lo.y + side}};
+}
+
 }  // namespace mforce::ui::panel_parts

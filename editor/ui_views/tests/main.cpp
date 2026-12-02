@@ -53,6 +53,18 @@ void run_panel_curve_tests();
 void run_panel_expression_tests();
 void run_panel_segment_tests();
 void run_panel_shaper_tests();
+void run_shape_open_tests();
+void run_shape_click_tests();
+void run_shape_drag_tests();
+void run_shape_shift_drag_tests();
+void run_shape_right_click_tests();
+void run_shape_view_tests();
+void run_shape_dense_tests();
+void run_shape_toolbar_view_tests();
+void run_shape_bend_tests();
+void run_shape_preset_tests();
+void run_shape_morph_tests();
+void run_shape_generator_tests();
 namespace {
 constexpr mforce::testing::Test kTests[] = {
   {"run_headless_census_tests", run_headless_census_tests},
@@ -106,6 +118,18 @@ constexpr mforce::testing::Test kTests[] = {
   {"run_panel_expression_tests", run_panel_expression_tests},
   {"run_panel_segment_tests", run_panel_segment_tests},
   {"run_panel_shaper_tests", run_panel_shaper_tests},
+  {"run_shape_open_tests", run_shape_open_tests},
+  {"run_shape_click_tests", run_shape_click_tests},
+  {"run_shape_drag_tests", run_shape_drag_tests},
+  {"run_shape_shift_drag_tests", run_shape_shift_drag_tests},
+  {"run_shape_right_click_tests", run_shape_right_click_tests},
+  {"run_shape_view_tests", run_shape_view_tests},
+  {"run_shape_dense_tests", run_shape_dense_tests},
+  {"run_shape_toolbar_view_tests", run_shape_toolbar_view_tests},
+  {"run_shape_bend_tests", run_shape_bend_tests},
+  {"run_shape_preset_tests", run_shape_preset_tests},
+  {"run_shape_morph_tests", run_shape_morph_tests},
+  {"run_shape_generator_tests", run_shape_generator_tests},
 };
 }  // namespace
 
