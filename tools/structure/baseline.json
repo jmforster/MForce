@@ -60,7 +60,7 @@
 {"file": "engine/shelved/tests/melody_profile_tests.cpp", "key": "run_walk3_tests()", "rule": "function_lines", "value": 273},
 {"file": "engine/shelved/tests/melody_shaping_tests.cpp", "key": "run_walk1_tests()", "rule": "function_lines", "value": 208},
 {"file": "engine/shelved/tests/passage_melody_tests.cpp", "key": "run_passage_melody_tests()", "rule": "function_lines", "value": 133},
-{"file": "engine/source/include/mforce/source/additive/partials.h", "key": "mforce::Partials::partial_value_impl( float amplitude , float frequency , float phaseDiff , int index , Formant * formant , float fmtWt , float fmtFloor)", "rule": "function_lines", "value": 124},
+{"file": "engine/source/include/mforce/source/additive/partials.h", "key": "mforce::Partials::partial_value_impl( float amplitude , float frequency , float phaseDiff , int index , Formant * formant , float fmtWt , float fmtFloor)", "rule": "function_lines", "value": 122},
 {"file": "engine/source/include/mforce/source/additive/partials.h", "key": "", "rule": "const_cast", "value": 1},
 {"file": "engine/source/include/mforce/source/envelope/envelope.h", "key": "", "rule": "file_lines", "value": 652},
 {"file": "engine/source/include/mforce/source/noise/murmuration_noise_source.h", "key": "mforce::MurmurationNoiseSource::compute()", "rule": "function_lines", "value": 87},

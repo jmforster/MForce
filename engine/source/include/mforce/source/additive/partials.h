@@ -355,9 +355,7 @@ private:
     // Fade out partials near cutoff (within 1000 Hz), as Partials.cs line 216
     float fade = (pfreq < CUTOFF - 1000.0f) ? 1.0f : (CUTOFF - pfreq) / 1000.0f;
 
-    float pampl = amplitude *
-        (layout_.ampl1[index] + (layout_.ampl2[index] - layout_.ampl1[index]) * sAmplE_) *
-        rolloff * fmtFactor * fade;
+    float pampl = amplitude * weight_at(index, sAmplE_) * rolloff * fmtFactor * fade;
 
     // Per-partial exponential decay (piano): one multiply by the running
     // gain advanced in next(). Inert at decayRate == 0.
@@ -432,17 +430,12 @@ private:
     if (partialCacheValid_ && sMultE_ == cachedMultE_ && sRoE_ == cachedRoE_)
       return;
     const int n = int(layout_.mult1.size());
-    const float ro = rolloff1.value + (rolloff2.value - rolloff1.value) * sRoE_;
+    const float ro = rolloff_at(sRoE_);
     const bool scale = (motionScale.value != 0.0f);
-    const bool inharm = (inharmonicity.value != 0.0f);
     for (int i = 0; i < n; ++i) {
-      float pmult = layout_.mult1[i] + (layout_.mult2[i] - layout_.mult1[i]) * sMultE_;
-      // Stiff-string stretch: m -> m*sqrt(1 + B*m^2). Applied to the
-      // effective multiplier so frequency, rolloff and the decay law all see
-      // the stretched partial. Branch keeps B == 0 bit-exact.
-      if (inharm) pmult *= std::sqrt(1.0f + inharmonicity.value * pmult * pmult);
+      const float pmult = multiplier_at(i, sMultE_);
       pmultCache_[i]   = pmult;
-      rolloffCache_[i] = (ro == 0.0f) ? 1.0f : (1.0f / std::pow(pmult, ro));
+      rolloffCache_[i] = rolloff_gain(pmult, ro);
       if (scale) moScaleCache_[i] = std::pow(pmult, motionScale.value);
       if (decayActive_) decay_.set_gain(i, pmult, decayRate.value, decayExp.value, rate_);
     }
@@ -451,7 +444,33 @@ private:
     partialCacheValid_ = true;
   }
 
+  // The arithmetic of a partial's multiplier and level, written once: the
+  // cache above, the sum and partial_level all call these.
+  float rolloff_at(float roE) const { return rolloff1.value + (rolloff2.value - rolloff1.value) * roE; }
+  // The multiplier between mult1 and mult2 at multE, with the stiff-string
+  // stretch m -> m*sqrt(1 + B*m^2) when inharmonicity B is set, so
+  // frequency, rolloff and the decay law all see the stretched partial (the
+  // branch keeps B == 0 bit-exact).
+  float multiplier_at(int i, float multE) const {
+    float pmult = layout_.mult1[i] + (layout_.mult2[i] - layout_.mult1[i]) * multE;
+    if (inharmonicity.value != 0.0f) pmult *= std::sqrt(1.0f + inharmonicity.value * pmult * pmult);
+    return pmult;
+  }
+  static float rolloff_gain(float pmult, float ro) { return (ro == 0.0f) ? 1.0f : (1.0f / std::pow(pmult, ro)); }
+  float weight_at(int i, float amplE) const { return layout_.ampl1[i] + (layout_.ampl2[i] - layout_.ampl1[i]) * amplE; }
+
 public:
+  // Partial i's multiplier, and its level before the formant, the fade, the
+  // decay and the note's amplitude, with multEnv, amplEnv and roEnv standing
+  // at the values given: what the render's cache and sum make of it. The
+  // arrays as the set holds them now (after a prepare, the note's expansion
+  // aside); i from 0 to below partial_count().
+  struct Level { float multiplier, level; };
+  Level partial_level(int i, float multE, float amplE, float roE) const {
+    const float m = multiplier_at(i, multE);
+    return {m, weight_at(i, amplE) * rolloff_gain(m, rolloff_at(roE))};
+  }
+
   // Read-only access to the live partial arrays. Subclasses (FullPartials,
   // SequencePartials) populate these via init_arrays(). ExplicitPartials
   // overrides to prefer the user's Array values. Used by the UI's

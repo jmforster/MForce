@@ -49,7 +49,10 @@ Change set_panning(Patch&, Vec2 pos);
 // A node of `type` under `id` at `pos`, holding what a file's node with only
 // an id, a type and a seed is read as: every Param and setting at its type's
 // declared default. An Envelope starts with the four stages of an ADSR (0.05,
-// 0.1, 0.7, 0.2) and a CurveNode with the two knots (0,0) and (1,1). Refused
+// 0.1, 0.7, 0.2) and a CurveNode with the two knots (0,0) and (1,1); every
+// other type with each declared array its engine object starts with rows in,
+// as prototype(type)'s get_array gives them (a Shaper's identity curve, an
+// ExplicitPartials' sixteen partials). Refused
 // on a position that is not finite, and as check() refuses an unregistered
 // type and an id that is empty or taken.
 Change add_node(Patch&, std::string_view type, std::string_view id, std::uint32_t seed, Vec2 pos);

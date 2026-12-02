@@ -52,6 +52,18 @@ void run_replace_edit_tests();
 void run_edit_rebuild_proof_tests();
 void run_edit_removal_proof_tests();
 void run_edit_round_trip_tests();
+void run_points_tests();
+void run_points_measured_tests();
+void run_shaper_shape_tests();
+void run_shaper_refusal_tests();
+void run_envelope_preset_tests();
+void run_starting_rows_tests();
+void run_preview_curve_tests();
+void run_preview_envelope_tests();
+void run_preview_segment_tests();
+void run_preview_partial_tests();
+void run_preview_formant_tests();
+void run_preview_empty_tests();
 
 namespace {
 constexpr mforce::testing::Test kTests[] = {
@@ -106,6 +118,18 @@ constexpr mforce::testing::Test kTests[] = {
   {"run_edit_rebuild_proof_tests", run_edit_rebuild_proof_tests},
   {"run_edit_removal_proof_tests", run_edit_removal_proof_tests},
   {"run_edit_round_trip_tests", run_edit_round_trip_tests},
+  {"run_points_tests", run_points_tests},
+  {"run_points_measured_tests", run_points_measured_tests},
+  {"run_shaper_shape_tests", run_shaper_shape_tests},
+  {"run_shaper_refusal_tests", run_shaper_refusal_tests},
+  {"run_envelope_preset_tests", run_envelope_preset_tests},
+  {"run_starting_rows_tests", run_starting_rows_tests},
+  {"run_preview_curve_tests", run_preview_curve_tests},
+  {"run_preview_envelope_tests", run_preview_envelope_tests},
+  {"run_preview_segment_tests", run_preview_segment_tests},
+  {"run_preview_partial_tests", run_preview_partial_tests},
+  {"run_preview_formant_tests", run_preview_formant_tests},
+  {"run_preview_empty_tests", run_preview_empty_tests},
 };
 }  // namespace
 

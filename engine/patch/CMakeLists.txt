@@ -6,12 +6,15 @@ mforce_module(patch JSON
           src/edit_groups.cpp
           src/edit_nodes.cpp
           src/edit_replace.cpp
+          src/edit_shapes.cpp
           src/edit_support.cpp
           src/edit_wires.cpp
           src/fragment_text.cpp
+          src/node_fill.cpp
           src/node_json.cpp
           src/patch.cpp
           src/patch_json.cpp
+          src/preview.cpp
           src/retired_spellings.cpp
           src/table_rule.cpp
           src/type_declarations.cpp
@@ -30,6 +33,8 @@ mforce_tests(patch
           tests/fragment_edit_tests.cpp
           tests/replace_edit_tests.cpp
           tests/edit_proof_tests.cpp
+          tests/shape_edit_tests.cpp
+          tests/preview_tests.cpp
           tests/envelope_form_tests.cpp
           tests/graph_build_tests.cpp
           tests/patch_check_tests.cpp

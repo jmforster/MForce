@@ -1,12 +1,12 @@
 #include "mforce/patch/build_graph.h"
 #include "mforce/core/source_registry.h"
-#include "mforce/patch/table_rule.h"
 #include "mforce/patch/type_declarations.h"
 #include "mforce/source/combiner/multiplex_source.h"
 #include "mforce/source/modulator/name_gate.h"
 #include "mforce/source/modulator/perform_node.h"
 #include "float_text.h"
 #include "graph_cycles.h"
+#include "node_fill.h"
 #include "sentence.h"
 #include <algorithm>
 #include <cstdint>
@@ -22,9 +22,7 @@ namespace mforce {
 
 namespace {
 
-std::string opening(const std::string& id, std::string_view type) {
-  return "node " + in_quotes(id) + " (" + std::string(type) + "): ";
-}
+using node_fill::opening;
 
 // A tap's placeholder and the id it reads, bound once every node is built.
 struct TapBind {
@@ -107,17 +105,6 @@ std::vector<size_t> build_order(const Build& b) {
 // ---------------------------------------------------------------------------
 // Step 2: each node created and filled through the by-name doors.
 
-// A wire the node will not take: a pin it does not have, or a part of the
-// wrong kind for a slot.
-[[noreturn]] void reject_wire(const Component& node, const std::string& id, std::string_view pin,
-                              const Component& part, bool isSignal) {
-  std::string takes;
-  for (const auto& d : node.input_descriptors())
-    if (d.slot && d.hint && pin == d.name) takes = "; '" + std::string(pin) + "' takes " + d.hint;
-  throw std::runtime_error(opening(id, node.type_name()) + "'" + std::string(pin) + "' does not accept a " +
-                           part.type_name() + (isSignal ? "" : ", a part, not a signal") + takes);
-}
-
 // The node a feed reads; a tap is a placeholder, bound after the last node.
 // `isSignal` says whether what it returns is a signal.
 std::shared_ptr<Component> resolve(Build& b, const Wire& w, bool& isSignal) {
@@ -133,30 +120,25 @@ std::shared_ptr<Component> resolve(Build& b, const Wire& w, bool& isSignal) {
   return it->second;
 }
 
-void wire(Component& c, const std::string& id, const char* pin, const std::shared_ptr<Component>& part, bool add,
-          bool isSignal) {
-  if (!(add ? c.add_param(pin, part) : c.set_param(pin, part))) reject_wire(c, id, pin, *part, isSignal);
-}
-
 // One feed wired: set_param, or add_param on a list.
 void wire_feed(Build& b, Component& c, const std::string& id, const char* pin, const Wire& w, bool add) {
   bool isSignal = true;
   const auto part = resolve(b, w, isSignal);
-  wire(c, id, pin, part, add, isSignal);
+  node_fill::wire(c, id, pin, part, add, isSignal);
 }
 
-// A number wired to a pin as a ConstantSource, listed among the constants.
-void wire_constant(Build& b, Component& c, const Node& n, const char* pin, float v) {
-  auto constant = std::make_shared<ConstantSource>(v);
-  wire(c, n.id, pin, constant, false, true);
-  b.out.constants.push_back({n.id, pin, nullptr, std::move(constant)});
+// A pin's number put as the build puts it (node_fill::put_number), listed
+// among the constants.
+void put_constant(Build& b, Component& c, const Node& n, const char* pin, float v, bool isParam) {
+  node_fill::HeldNumber held = node_fill::put_number(c, n.id, pin, v, isParam);
+  b.out.constants.push_back({n.id, pin, held.param, std::move(held.source)});
 }
 
 // Inputs: a number is a ConstantSource wired in; a list pin is cleared and
 // each feed added in order; any other pin takes its feed through set_param.
 void fill_inputs(Build& b, Component& c, const Node& n) {
   for (const auto& d : c.input_descriptors()) {
-    if (auto v = n.values.find(d.name); v != n.values.end()) wire_constant(b, c, n, d.name, v->second);
+    if (auto v = n.values.find(d.name); v != n.values.end()) put_constant(b, c, n, d.name, v->second, false);
     auto w = n.wires.find(d.name);
     if (w == n.wires.end()) continue;
     if (d.multi) c.clear_param(d.name);
@@ -168,36 +150,10 @@ void fill_inputs(Build& b, Component& c, const Node& n) {
 // wired through set_param.
 void fill_params(Build& b, Component& c, const Node& n) {
   for (const auto& d : c.param_descriptors()) {
-    if (auto v = n.values.find(d.name); v != n.values.end()) {
-      if (Param* p = c.param(d.name)) {
-        p->constant = v->second;
-        b.out.constants.push_back({n.id, d.name, p, nullptr});
-      } else {
-        wire_constant(b, c, n, d.name, v->second);
-      }
-    }
+    if (auto v = n.values.find(d.name); v != n.values.end()) put_constant(b, c, n, d.name, v->second, true);
     if (auto w = n.wires.find(d.name); w != n.wires.end())
       for (const auto& feed : w->second) wire_feed(b, c, n.id, d.name, feed, false);
   }
-}
-
-// Settings in declaration order, a string through set_string; then arrays;
-// then the table rule over the arrays the node now holds from the record.
-void fill_settings_and_arrays(Component& c, const Node& n) {
-  for (const auto& d : c.setting_descriptors()) {
-    if (d.type == SettingType::String) {
-      if (auto s = n.strings.find(d.name); s != n.strings.end()) c.set_string(d.name, s->second);
-      continue;
-    }
-    if (auto s = n.settings.find(d.name); s != n.settings.end()) c.set_setting(d.name, s->second);
-  }
-  for (const auto& d : c.array_descriptors())
-    if (auto a = n.arrays.find(d.name); a != n.arrays.end()) c.set_array(d.name, a->second);
-  const std::string ragged = ragged_table_refusal(c, [&](const char* column) {
-    auto it = n.arrays.find(column);
-    return it == n.arrays.end() ? -1 : int(it->second.size());
-  });
-  if (!ragged.empty()) throw std::runtime_error(opening(n.id, c.type_name()) + ragged);
 }
 
 // A PerformNode creates nothing: its id is the note's signal its field names.
@@ -326,7 +282,7 @@ void create_node(Build& b, const Node& n) {
   std::shared_ptr<Component> c = SourceRegistry::instance().create(n.type, n.seed);
   fill_inputs(b, *c, n);
   fill_params(b, *c, n);
-  fill_settings_and_arrays(*c, n);
+  node_fill::fill_settings_and_arrays(*c, n);
   if (n.type == "NameGate") resolve_name(b, named_as<NameGate>(c, n), n);
   if (n.type == "MultiplexSource") give_template(b, named_as<MultiplexSource>(c, n), n);
   b.out.nodes[n.id] = c;

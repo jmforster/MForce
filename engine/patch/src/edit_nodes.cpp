@@ -7,6 +7,7 @@
 #include <string>
 #include <utility>
 #include <vector>
+#include "mforce/core/component.h"
 #include "mforce/patch/type_declarations.h"
 #include "mforce/source/envelope/envelope.h"
 #include "edit_support.h"
@@ -35,7 +36,7 @@ Columns adsr_stages(const TypeDeclarations& d) {
 // A CurveNode's two knots, (0,0) and (1,1): 0..1 mapped to itself.
 Columns two_knots(const TypeDeclarations&) { return {{"x", {0.0f, 1.0f}}, {"y", {0.0f, 1.0f}}}; }
 
-// The types a new node of which starts with arrays, and what it starts with.
+// The types a new node of which starts with a shape of its own, and what it is.
 // A pointer to a function is the C# `Func<TypeDeclarations, Columns>`.
 struct StartingShape {
   const char* type;
@@ -45,6 +46,20 @@ constexpr StartingShape kStartingShapes[] = {
   {"Envelope", adsr_stages},
   {"CurveNode", two_knots},
 };
+
+// The rows a new node of the type starts with: its starting shape when it has
+// one; otherwise each declared array its engine object starts with rows in,
+// as that object's get_array gives them.
+Columns starting_rows(const TypeDeclarations& d) {
+  for (const auto& shape : kStartingShapes)
+    if (d.type == shape.type) return shape.columns(d);
+  Columns columns;
+  const Component* proto = prototype(d.type);
+  if (!proto) return columns;
+  for (const auto& a : d.arrays)
+    if (std::vector<float> rows = proto->get_array(a.name); !rows.empty()) columns[a.name] = std::move(rows);
+  return columns;
+}
 
 // The types a new node's id is not the type's own name for.
 struct ShownName {
@@ -101,8 +116,7 @@ Change add_node(Patch& p, std::string_view type, std::string_view id, std::uint3
   require_finite(pos, node_opening(n) + "its position");
   if (const TypeDeclarations* d = type_declarations(n.type)) {
     complete(n, *d);
-    for (const auto& shape : kStartingShapes)
-      if (n.type == shape.type) n.arrays = shape.columns(*d);
+    n.arrays = starting_rows(*d);
   }
   Patch copy = p;
   copy.layout.positions[n.id] = pos;
