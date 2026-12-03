@@ -45,8 +45,10 @@ struct ShaperShape {
 };
 // A Shaper's shape as the record holds it; empty for a node that is no Shaper.
 ShaperShape shaper_shape(const Patch&, std::string_view node);
-// Writes a Shaper's shape whole: each curve in order of x (stable); curve A
-// at least two points; curve B empty or exactly as many points as A; a
+// Writes a Shaper's shape whole. Each curve is given in order of x (each x
+// at or above the one before) and refused otherwise, in words that name the
+// curve and the point: nothing is reordered, so a bend stays on its segment
+// and a point of A on its partner in B. Curve A at least two points; curve B empty or exactly as many points as A; a
 // curve's bends one per segment or none, and written as none when none is
 // bent (as the engine keeps them); a curve B with no points has no bends.
 // Where both curves have bends, each segment bends alike on both, but for

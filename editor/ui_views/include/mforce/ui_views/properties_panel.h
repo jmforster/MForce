@@ -49,8 +49,9 @@ public:
   // a row's delete "delete:<table>.<row>", a table's add "add:<table>",
   // a combo "combo:<name>" (a row's "combo:<column>.<row>") and while it is
   // open each of its items "item:<words>", "button:Apply", and the plots
-  // "plot:envelope", "plot:curve", "plot:segment", "plot:shaper"; a
-  // setting's field "setting:<name>".
+  // "plot:envelope", "plot:curve", "plot:segment", "plot:shaper", and
+  // under the last two, while a pin they stand at its default is wired, the
+  // words "words:segment", "words:shaper"; a setting's field "setting:<name>".
   const Places& places() const { return places_; }
 
 private:

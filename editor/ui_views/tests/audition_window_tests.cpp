@@ -72,3 +72,19 @@ void run_audition_transport_end_tests() {
   b.e.frames(2);
   CHECK(!b.s.audition.playing && b.s.audition.at == 2 && b.s.takes > b.takes);
 }
+
+void run_audition_reopen_scan_tests() {
+  std::printf("audition: the window opened a second time lists a file added to the Target since\n");
+  Bench b;
+  REQUIRE(b.open_window());
+  CHECK(b.e.click_on("audition:Browse target") && b.s.audition.saved.size() == 4);
+  b.e.frames(2);
+  CHECK(b.e.area("audition:saved:a.json").has_value() && !b.e.area("audition:saved:e.json").has_value());
+  CHECK(b.e.click_on("audition:close") && !b.s.audition.open);
+  write_text(fs::path(b.f.target) / "e.json", "e");
+  b.e.settle();
+  REQUIRE(b.open_window());
+  CHECK(b.s.audition.open && b.s.audition.saved.size() == 5);
+  CHECK(b.e.area("audition:saved:e.json").has_value());
+  b.holds();
+}

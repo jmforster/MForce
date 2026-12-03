@@ -21,12 +21,16 @@ using namespace canvas_look;   // the canvas's colours and conversions by their 
 namespace {
 
 // A family's items as a submenu; the type chosen, or none.
-const CreateItem* family_menu(const CreateFamily& f) {
+const CreateItem* family_menu(const CreateFamily& f, Places& places) {
   const CreateItem* chosen = nullptr;
   if (f.separatorBefore) ImGui::Separator();
-  if (!ImGui::BeginMenu(f.name.c_str())) return nullptr;
-  for (const auto& item : f.items)
+  const bool open = ImGui::BeginMenu(f.name.c_str());
+  places.note_item("menu:" + f.name);
+  if (!open) return nullptr;
+  for (const auto& item : f.items) {
     if (ImGui::MenuItem(item.label.c_str())) chosen = &item;
+    places.note_item("menu:" + item.label);
+  }
   ImGui::EndMenu();
   return chosen;
 }
@@ -35,10 +39,10 @@ const CreateItem* family_menu(const CreateFamily& f) {
 
 namespace canvas_popups {
 
-const CreateItem* families_menu(const std::vector<CreateFamily>& families) {
+const CreateItem* families_menu(const std::vector<CreateFamily>& families, Places& places) {
   const CreateItem* chosen = nullptr;
   for (const auto& f : families)
-    if (const CreateItem* c = family_menu(f)) chosen = c;
+    if (const CreateItem* c = family_menu(f, places)) chosen = c;
   return chosen;
 }
 
@@ -88,11 +92,11 @@ void NodeCanvas::create_items(Session& s) {
     places_.note_item("menu:" + item.label);
   }
   ImGui::Separator();
-  if (const CreateItem* c = canvas_popups::families_menu(menu_.main)) chosen = c;
+  if (const CreateItem* c = canvas_popups::families_menu(menu_.main, places_)) chosen = c;
   if (!menu_.experimental.empty()) {
     ImGui::Separator();
     if (ImGui::BeginMenu("Experimental")) {
-      if (const CreateItem* c = canvas_popups::families_menu(menu_.experimental)) chosen = c;
+      if (const CreateItem* c = canvas_popups::families_menu(menu_.experimental, places_)) chosen = c;
       ImGui::EndMenu();
     }
   }

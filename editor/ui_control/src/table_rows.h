@@ -40,8 +40,10 @@ Columns expression_rows_in_order(const Node& n, const std::vector<float>& exprX)
 Columns first_expression_row();
 // A Curve's knots or a Segment's rows held as the panel holds them: a
 // Curve's x at kLeastLogX or more while its interp is logx or loglog; a
-// Segment's width at 0 or more and its value to -10..10.
-std::vector<Point> points_held(const Node& n, std::vector<Point> points);
+// Segment's width at 0 or more and its value to -10..10. Only a point that
+// differs from the one at its index in `was` (what the record holds) is
+// held: a row not touched stays as the file has it.
+std::vector<Point> points_held(const Node& n, const std::vector<Point>& was, std::vector<Point> points);
 // Point `row` of a Shaper's curve moved to `to`: held to -2..2 and between
 // its neighbours' x.
 Point shaper_point_held(const std::vector<Point>& curve, std::size_t row, Point to);

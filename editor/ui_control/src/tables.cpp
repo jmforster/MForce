@@ -72,7 +72,7 @@ void edit_points(Session& s, std::string_view node, std::string_view which, cons
   const std::string gesture = "cell:" + std::string(node) + "." + std::string(which);
   (void)step(s, gesture, [&](Patch& p) {
     const Node& n = node_or_refuse(p, node, which);
-    return set_points(p, node, which, points_held(n, points));
+    return set_points(p, node, which, points_held(n, points_of(p, node, which), points));
   });
 }
 

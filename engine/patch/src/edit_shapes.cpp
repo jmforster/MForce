@@ -125,10 +125,17 @@ std::vector<Bend> decoded_bends(const std::vector<float>& flat) {
   return bends;
 }
 
-// One curve's points and bends against the rules; `name` is "curve A" or "curve B".
+// One curve's points and bends against the rules, its points in order of x
+// (each x at or above the one before; nothing is reordered, so each bend
+// stays on its segment); `name` is "curve A" or "curve B".
 void check_curve(const std::vector<Point>& points, const std::vector<Bend>& bends, const std::string& opening,
                  const std::string& name) {
   require_finite_points(points, opening + name);
+  for (std::size_t i = 1; i < points.size(); ++i)
+    if (points[i].x < points[i - 1].x)
+      throw std::runtime_error(opening + name + " point " + std::to_string(i) + " is " + point_text(points[i]) +
+                               ", left of point " + std::to_string(i - 1) + " " + point_text(points[i - 1]) +
+                               ": a Shaper's curve is in order of x");
   for (std::size_t i = 0; i < bends.size(); ++i) {
     if (!std::isfinite(bends[i].power))
       throw std::runtime_error(opening + name + " bend " + std::to_string(i) + " has power " +
@@ -171,8 +178,8 @@ void write_shaper(Node& n, const ShaperShape& s, const std::string& opening) {
   check_curve(s.b, s.bendsB, opening, "curve B");
   const std::vector<float> segsA = encoded_bends(s.bendsA), segsB = encoded_bends(s.bendsB);
   check_bends_agree(segsA, segsB, opening);
-  n.arrays["values"] = flat_of(in_order_of_x(s.a));
-  put_column(n, "values2", flat_of(in_order_of_x(s.b)));
+  n.arrays["values"] = flat_of(s.a);
+  put_column(n, "values2", flat_of(s.b));
   put_column(n, "segs", segsA);
   put_column(n, "segs2", segsB);
 }

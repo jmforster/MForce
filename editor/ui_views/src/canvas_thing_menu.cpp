@@ -53,11 +53,11 @@ std::string replace_menu(const CreateMenu& menu, Places& places) {
     places.note_item("menu:" + item.label);
   }
   ImGui::Separator();
-  if (const CreateItem* c = canvas_popups::families_menu(menu.main)) type = c->type;
+  if (const CreateItem* c = canvas_popups::families_menu(menu.main, places)) type = c->type;
   if (!menu.experimental.empty()) {
     ImGui::Separator();
     if (ImGui::BeginMenu("Experimental")) {
-      if (const CreateItem* c = canvas_popups::families_menu(menu.experimental)) type = c->type;
+      if (const CreateItem* c = canvas_popups::families_menu(menu.experimental, places)) type = c->type;
       ImGui::EndMenu();
     }
   }

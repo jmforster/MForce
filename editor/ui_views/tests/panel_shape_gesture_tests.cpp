@@ -6,7 +6,9 @@
 #include <cstdio>
 #include <string>
 #include <vector>
+#include "mforce/ui_control/shapes.h"
 #include "mforce/ui_control/tables.h"
+#include "mforce/ui_model/open_patch.h"
 #include "panel_bench.h"
 
 using namespace panel_bench;
@@ -106,4 +108,33 @@ void run_panel_shaper_tests() {
   REQUIRE(b.shown("plot:shaper"));
   REQUIRE(b.e.double_click_on("plot:shaper"));
   CHECK(b.s.shape.node == "sh");
+}
+
+void run_panel_expression_form_tests() {
+  std::printf("panel: an expression row's form box, \"a*x^p\" picked by the mouse\n");
+  Bench b("c");
+  REQUIRE(b.choose("combo:mode", "expressions"));
+  b.e.frames(2);
+  const std::size_t before = steps(b.s);
+  CHECK(column(b.s, "c", "exprForm") == (std::vector<float>{0.0f}));
+  REQUIRE(b.choose("combo:exprForm.0", "a*x^p"));
+  CHECK(column(b.s, "c", "exprForm") == (std::vector<float>{1.0f}) && steps(b.s) == before + 1 && holds(b.s));
+  CHECK(column(b.s, "c", "exprX").size() == 1 && column(b.s, "c", "exprA").size() == 1 && column(b.s, "c", "exprB").size() == 1);
+}
+
+void run_panel_wired_words_tests() {
+  std::printf("panel: the Segment preview of piano_seg's Hammer says its wired width stands at its default\n");
+  {
+    OpenPatch o = open_patch("patches/library/keys/acoustic_piano/piano_seg.json");
+    REQUIRE(o.patch.graph.nodes.size() > 0);
+    Bench b("Hammer", o.patch);
+    REQUIRE(node_of(b.s, "Hammer") && node_of(b.s, "Hammer")->wires.count("width"));
+    REQUIRE(b.shown("plot:segment"));
+    b.e.frames(2);
+    CHECK(b.e.area("words:segment").has_value());
+    CHECK(wired_default_words(*node_of(b.s, "Hammer"), {"width", "gap"}).find("drawn with 'width' at its default") == 0);
+  }                                                                  // one headless editor at a time
+  Bench plain("seg");
+  REQUIRE(plain.shown("plot:segment"));
+  CHECK(!plain.e.area("words:segment").has_value());
 }

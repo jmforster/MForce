@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <optional>
 #include <stdexcept>
+#include "crash_handler.h"
 #include "mforce/ui_control/audition.h"
 #include "mforce/ui_control/generating.h"
 #include "mforce/ui_control/grouping.h"
@@ -20,8 +21,8 @@ const char* const kUsage =
     "usage: mforce_editor [patch.json] [--frames N] [--shot FILE] [--select NAME] [--tab note|passage|chords|drums]"
     " [--generate] [--pane waveforms|spectrum|keyboard] [--columns N] [--popout NAME] [--collapse] [--listen NAME]"
     " [--group NAME] [--shape NODE] [--shape-b] [--shape-generator] [--scrub X] [--mapping] [--audition FOLDER]"
-    " [--crash-log FILE]"
-    " [--crash-test fault|thread|throw|refusal]";
+    " [--crash-test fault|thread|throw|refusal]"
+    " (the crash log goes to the file the environment variable MFORCE_EDITOR_CRASH_LOG names, when it is set)";
 
 int frame_count(const std::string& text) {
   try {
@@ -65,7 +66,6 @@ Options read_options(int argc, char** argv) {
     else if (arg == "--scrub" && hasValue) o.scrub = scrub_place(argv[++i]);
     else if (arg == "--mapping") o.mapping = true;
     else if (arg == "--audition" && hasValue) o.audition = argv[++i];
-    else if (arg == "--crash-log" && hasValue) o.crashLog = argv[++i];
     else if (arg == "--crash-test" && hasValue) o.crashTest = argv[++i];
     else if (!arg.empty() && arg[0] != '-' && o.patch.empty()) o.patch = arg;
     else throw std::runtime_error(kUsage);
@@ -76,8 +76,9 @@ Options read_options(int argc, char** argv) {
   if (!o.crashTest.empty() && o.crashTest != "fault" && o.crashTest != "thread" && o.crashTest != "throw" &&
       o.crashTest != "refusal")
     throw std::runtime_error(std::string(kUsage) + ": --crash-test names fault, thread, throw or refusal");
-  if (!o.crashTest.empty() && o.crashLog.empty())
-    throw std::runtime_error(std::string(kUsage) + ": --crash-test needs --crash-log");
+  if (!o.crashTest.empty() && crash_log_variable().empty())
+    throw std::runtime_error(std::string(kUsage) +
+                             ": --crash-test needs MFORCE_EDITOR_CRASH_LOG set to the file its log goes to");
   return o;
 }
 

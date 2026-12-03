@@ -20,9 +20,13 @@ bool sound_differs(const Patch& a, const Patch& b) {
 // move changed what the build reads, so undoing a move of a node does not
 // cut the notes that sound; with no player (a patch that does not sound),
 // sound_follows says why again.
-// A sound held back by a drag (session.soundBehind) follows here too.
+// A sound held back by a drag (session.soundBehind) follows here too. The
+// shape window lets go of its point and its bend: after the move an index
+// may name another point, which the hand still down would drag.
 void travel(Session& s, bool (*move)(History&, Patch&), const char* nothing) {
   s.gesture.clear();
+  s.shape.held = -1;
+  s.shape.heldBend = -1;
   const std::optional<Vec2> panning = s.open.patch.layout.panning;
   const Patch before = s.open.patch;
   if (!move(s.open.history, s.open.patch)) {

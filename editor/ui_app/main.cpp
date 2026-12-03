@@ -4,7 +4,7 @@
 //                 [--generate] [--pane NAME] [--columns N] [--popout NAME] [--collapse] [--listen NAME]
 //                 [--group NAME] [--shape NODE] [--shape-b] [--shape-generator] [--scrub X] [--mapping]
 //                 [--audition FOLDER]
-//                 [--crash-log FILE] [--crash-test fault|thread|throw|refusal]
+//                 [--crash-test fault|thread|throw|refusal]
 //
 // Run from the repository root. A patch named is opened at start; with none,
 // a new patch is shown, as File > New gives. --group NAME goes into that
@@ -16,8 +16,10 @@
 // the last frame. The first MIDI port is opened at start when there is one.
 // A failure is shown in a message box ("could not start" before the window
 // is up, "stopped" after) and the exit code is 1. A fault, or a throw nobody
-// catches, is logged to %APPDATA%\MForce\mforce_editor_crash.log;
-// --crash-log FILE and --crash-test prove that log (crash_handler.h).
+// catches, is logged to %APPDATA%\MForce\mforce_editor_crash.log, or to
+// the file the environment variable MFORCE_EDITOR_CRASH_LOG names when it is
+// set; --crash-test proves that log, and is refused unless the variable is
+// set, so a proof never writes under %APPDATA% (crash_handler.h).
 #include <random>
 #include <stdexcept>
 #include <string>
@@ -93,18 +95,19 @@ int run_editor(void* arg) {
 
 }  // namespace
 
-// The crash log is installed first (not under --frames, unless for its own
-// proof), then the run goes inside the guard that logs a throw nobody below
-// catches; the catch here still shows its box (not in a proof run).
+// Under --frames with no --crash-test no log is installed and the run is
+// called plainly; otherwise the log is installed first and the run goes
+// inside the guard that logs a throw nobody below catches. The catch here
+// still shows its box (not in a proof run).
 int main(int argc, char** argv) {
   Run run;
   bool proof = false;
   try {
     const Options options = read_options(argc, argv);
     proof = !options.crashTest.empty();
-    const bool logged = options.frames < 0 || proof;
-    install_crash_log(!logged ? std::string() : !options.crashLog.empty() ? options.crashLog : crash_log_path(), proof);
     run.options = &options;
+    if (options.frames >= 0 && !proof) return run_editor(&run);
+    install_crash_log(proof);
     return run_logged(run_editor, &run);
   } catch (const std::exception& e) {
     if (!proof) show_error_box(run.windowUp ? "MForce stopped" : "MForce could not start", e.what());

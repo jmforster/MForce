@@ -90,6 +90,24 @@ class MeasureTests(unittest.TestCase):
         self.assertEqual(len(blocks), 1)
         self.assertGreaterEqual(blocks[0][0], 10)
 
+    def test_token_duplicates_over_more_paths_than_a_command_line_holds(self):
+        # Windows refuses a command line over 32,767 characters: 1,200 paths of
+        # about 60 characters each are twice that.
+        body = "\n".join(f"    int v{i} = a{i} * 2 + b{i};" for i in range(14))
+        src = ("void f1(int a0, int b0) {\n" + body + "\n}\n"
+               "void f2(int a0, int b0) {\n" + body.replace("v", "w") + "\n}\n")
+        with tempfile.TemporaryDirectory() as d:
+            names = [f"a_file_named_long_enough_to_fill_the_command_line_{i:04d}.h" for i in range(1200)]
+            for name in names:
+                (Path(d) / name).write_text("int x;\n", encoding="utf-8")
+            (Path(d) / "dup.cpp").write_text(src, encoding="utf-8")
+            paths = names + ["dup.cpp"]
+            self.assertGreater(sum(len(p) + 1 for p in paths), 32767)
+            blocks = measure.token_duplicates(paths, d)
+            self.assertEqual(len(blocks), 1)
+            self.assertEqual({place[0] for place in blocks[0][1]}, {"dup.cpp"})
+            self.assertGreaterEqual(blocks[0][0], 10)
+
 
 class RulesAndReportTests(unittest.TestCase):
     def test_include_violations_and_file_allowed(self):

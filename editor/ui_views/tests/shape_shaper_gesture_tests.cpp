@@ -137,3 +137,27 @@ void run_shape_generator_tests() {
   CHECK(b.s.shape.showVariance && shape_holds(b.s, 1.0f));
   CHECK(undo_holds(b, 1.0f) && undo_holds(b, 0.0f) && shape_points(b.s).size() == 2);
 }
+
+void run_shape_generator_fields_tests() {
+  std::printf("shape window: the pulse train's fields typed into, then Reuse seed\n");
+  ShapeBench b("seg");
+  const std::size_t before = steps(b.s);
+  REQUIRE(b.e.click_on("shape:Generate"));
+  b.e.frames(2);
+  REQUIRE(b.e.ctrl_click_on("shape:pulse:pulses"));                // Ctrl and a click: the field takes typing
+  b.e.press_key("A", false, true);
+  b.e.type_text("3");
+  b.e.press_key("Enter");
+  b.e.settle();
+  REQUIRE(b.e.ctrl_click_on("shape:pulse:width"));
+  b.e.press_key("A", false, true);
+  b.e.type_text("25");
+  b.e.press_key("Enter");
+  CHECK(b.s.shape.pulse.pulses == 3 && b.s.shape.pulse.width == 25.0f && steps(b.s) == before);   // the fields write nothing
+  b.e.settle();
+  REQUIRE(b.e.click_on("shape:Reuse seed"));
+  const std::vector<Point> made = shape_points(b.s);
+  CHECK(made.size() == 8 && same(made, pulse_train_points(b.s.shape.pulse)));   // 2 for the first pulse, 3 for each after
+  CHECK(made.size() == 8 && made[0].x >= 22.5f && made[0].x <= 27.5f);         // the first side: 25, jittered by 10%
+  CHECK(steps(b.s) == before + 1 && shape_holds(b.s, 1.0f));
+}

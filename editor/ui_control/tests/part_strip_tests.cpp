@@ -9,6 +9,7 @@
 #include <filesystem>
 #include <string>
 #include <vector>
+#include "mforce/patch/edit.h"
 #include "mforce/patch/preview.h"
 #include "mforce/testing/check.h"
 #include "mforce/ui_control/edits.h"
@@ -211,4 +212,27 @@ void run_part_cache_tests() {
   CHECK(v.waves.scrub == 1.0f);
   set_scrub(v.waves, -1.0f);
   CHECK(v.waves.scrub == 0.0f && cache.at_scrub(v, 200).empty());
+}
+
+// A FormantBands whose startFreq or freqIncrement a wire feeds is drawn with
+// that pin at its default, and its label says so.
+void run_formant_wired_tests() {
+  std::printf("part strips: a FormantBands with a wired pin its gains read says so in its label\n");
+  std::string path, id;
+  REQUIRE(first_with("FormantBands", path, id));
+  Session s;
+  s.open = open_patch(path);
+  (void)add_node(s.open.patch, "Envelope", "feed", 11, Vec2{});
+  (void)connect(s.open.patch, id, "startFreq", "feed", false);
+  auto strips = part_strips(s, 100);
+  auto at = std::find_if(strips.begin(), strips.end(), [&](const PartStrip& x) { return x.node == id; });
+  REQUIRE(at != strips.end());
+  CHECK(at->label == id + "  (shown at its default startFreq: its startFreq is wired)");
+  CHECK(at->gains == formant_gains(s.open.patch, id, at->hz));
+  (void)connect(s.open.patch, id, "freqIncrement", "feed", false);
+  strips = part_strips(s, 100);
+  at = std::find_if(strips.begin(), strips.end(), [&](const PartStrip& x) { return x.node == id; });
+  REQUIRE(at != strips.end());
+  CHECK(at->label == id + "  (shown at its default startFreq: its startFreq is wired)"
+                          "  (shown at its default freqIncrement: its freqIncrement is wired)");
 }

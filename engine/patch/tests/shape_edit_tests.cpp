@@ -166,7 +166,7 @@ void run_shaper_refusal_tests() {
   std::printf("shape edits: a Shaper's refusals; bends written as the engine keeps them\n");
   Patch p = with_node(node("sh", "Shaper"));
   ShaperShape s;
-  s.a = {{1, 1}, {-1, -1}};
+  s.a = {{-1, -1}, {1, 1}};
   s.bendsA = {Bend{}};
   CHECK(set_shaper_shape(p, "sh", s) == Change::Structure);
   CHECK(at(p, "sh").arrays["values"] == (std::vector<float>{-1, -1, 1, 1}));
@@ -180,6 +180,10 @@ void run_shaper_refusal_tests() {
   const auto refused = [&](const char* name, ShaperShape bad, const std::string& part) {
     expect_refused(name, p, [=](Patch& q) { (void)set_shaper_shape(q, "sh", bad); }, part);
   };
+  refused("A out of order", ShaperShape{{{1, 1}, {-1, -1}}, {}, {Bend{true, BendRamp::Expo, 3.0f}}, {}},
+          "node 'sh' (Shaper): curve A point 1 is (-1, -1), left of point 0 (1, 1): a Shaper's curve is in order of x");
+  refused("B out of order", ShaperShape{{{0, 0}, {0.5f, 0}, {1, 1}}, {{0, 0}, {1, 0}, {0.5f, 1}}, {}, {}},
+          "node 'sh' (Shaper): curve B point 2 is (0.5, 1), left of point 1 (1, 0): a Shaper's curve is in order of x");
   refused("one point", ShaperShape{{{0, 0}}, {}, {}, {}},
           "node 'sh' (Shaper): curve A has 1 points: a Shaper's curve has at least two");
   refused("B short", ShaperShape{{{0, 0}, {1, 1}}, {{0, 0}}, {}, {}},

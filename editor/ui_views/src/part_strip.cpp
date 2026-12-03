@@ -36,12 +36,13 @@ ImU32 faded(ImU32 c) {
   return IM_COL32(r * 6 / 10, g * 6 / 10, b * 6 / 10, 255);
 }
 
-// The scale's top, its figure in the top-left corner: a scale under 0.0001 is 1.
-float scale_top(const Plot& p, ImDrawList* dl, Area a, float most) {
+// The scale's top, its figure on the line under the label, as a signal
+// strip's top value is: a scale under 0.0001 is 1.
+float scale_top(ImDrawList* dl, Area a, float most) {
   if (most < 1e-4f) most = 1.0f;
   char text[16];
   std::snprintf(text, sizeof text, "%.2f", double(most));
-  dl->AddText(ImVec2(a.lo.x + 2, p.y0 - 2), kTick, text);
+  dl->AddText(ImVec2(a.lo.x + 2, a.lo.y + 2 + ImGui::GetTextLineHeight()), kTick, text);
   return most;
 }
 
@@ -119,7 +120,7 @@ std::string partials(ImDrawList* dl, const PartStrip& strip, const PartStrip* at
   for (const auto& l : strip.levels) most = std::max(most, std::fabs(l.level));
   if (evolves)
     for (const auto& l : strip.evolved) most = std::max(most, std::fabs(l.level));
-  const float top = scale_top(p, dl, a, most);
+  const float top = scale_top(dl, a, most);
   const auto y_of = [&](float level) { return p.y1 - std::clamp(level / top, 0.0f, 1.0f) * (p.y1 - p.y0); };
   dl->AddLine(ImVec2(p.x0, p.y1), ImVec2(p.x1, p.y1), kBorder);
   const float pitch = n <= 1 ? (p.x1 - p.x0) * 0.5f : (p.x1 - p.x0) / float(n);
@@ -169,7 +170,7 @@ std::string formant(ImDrawList* dl, const PartStrip& strip, Area a, bool hovered
   float most = 0.0f;
   for (const float g : strip.gains) most = std::max(most, g);
   formant_grid(dl, p);
-  const float top = scale_top(p, dl, a, most);
+  const float top = scale_top(dl, a, most);
   const auto x_of = [&](std::size_t i) { return p.x0 + float(i) / float(n - 1) * (p.x1 - p.x0); };
   const auto y_of = [&](float g) { return p.y1 - std::clamp(g / top, 0.0f, 1.0f) * (p.y1 - p.y0); };
   const ImU32 fill = (kTeal & ~IM_COL32_A_MASK) | (40u << IM_COL32_A_SHIFT);

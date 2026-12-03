@@ -70,8 +70,18 @@ fs::path copy_variant(const Audition& a, const std::string& name, bool overwrite
     why = "Name is empty.";
     return {};
   }
-  fs::create_directories(a.target, ec);
+  // A name such as "C:take" carries a drive of its own, and `/` then gives
+  // back the name alone, outside the Target.
   const fs::path to = fs::path(a.target) / file;
+  if (to.parent_path() != (fs::path(a.target) / "x").parent_path()) {
+    why = "That name would leave the Target folder.";
+    return {};
+  }
+  if (file.find(':') != std::string::npos) {
+    why = "A name cannot hold ':'.";
+    return {};
+  }
+  fs::create_directories(a.target, ec);
   if (fs::exists(to, ec) && !overwrite) {
     why = "A patch with that name already exists. Tick 'Overwrite' to replace it.";
     return {};

@@ -245,3 +245,57 @@ void run_shape_window_state_tests() {
   CHECK(s.shape.heldBend == 0);
   holds(s);
 }
+
+// An Undo or a Redo lets go of the held point and bend: an index kept across
+// it may name another point.
+void run_shape_undo_lets_go_tests() {
+  Session s;
+  start(s, shapes_patch());
+  open_shape(s, "seg");
+  insert_point(s, Point{0.6f, 0.5f});                 // the button still down: held
+  CHECK(s.shape.held == 1 && shape_points(s).size() == 3);
+  undo(s);
+  CHECK(s.shape.held == -1 && s.shape.heldBend == -1 && shape_points(s).size() == 2);
+  hold_point(s, 1);
+  redo(s);
+  CHECK(s.shape.held == -1 && shape_points(s).size() == 3);
+  holds(s);
+  open_shape(s, "sh");
+  bend_segment(s, 0, 10.0f);
+  CHECK(s.shape.heldBend == 0);
+  undo(s);
+  CHECK(s.shape.heldBend == -1 && s.shape.held == -1);
+  holds(s);
+}
+
+// Every drawing that stands a wired pin at its default says so: the
+// Segment's width and gap, the Shaper's morph and smoothness.
+void run_shape_wired_words_tests() {
+  Session s;
+  Patch p = shapes_patch();
+  (void)set_value(p, "seg", "valVarPct", 0.3f);
+  start(s, p);
+  const auto words = [](const char* pin) {
+    return std::string("drawn with '") + pin + "' at its default: '" + pin + "' is fed by a wire: its value is known only in a render";
+  };
+  open_shape(s, "seg");
+  CHECK(segment_traces(s, 32).why.empty() && wired_default_words(*node_of(s, "seg"), {"width", "gap"}).empty());
+  wire(s, PinEnd{PinEnd::Kind::Output, "env", {}}, PinEnd{PinEnd::Kind::Input, "seg", "width"});
+  CHECK(segment_traces(s, 32).why == words("width"));
+  CHECK(segment_traces(s, 32).passes.size() == 4);          // the ghosts still drawn: their pins hold numbers
+  wire(s, PinEnd{PinEnd::Kind::Output, "env", {}}, PinEnd{PinEnd::Kind::Input, "seg", "gap"});
+  CHECK(segment_traces(s, 32).why == words("width") + "\n" + words("gap"));
+  CHECK(wired_default_words(*node_of(s, "seg"), {"width", "gap"}) == words("width") + "\n" + words("gap"));
+  wire(s, PinEnd{PinEnd::Kind::Output, "env", {}}, PinEnd{PinEnd::Kind::Input, "seg", "valVarPct"});
+  CHECK(segment_traces(s, 32).why == words("width") + "\n" + words("gap") +
+                                         "\nthe variance is not drawn: 'valVarPct' is fed by a wire: its value is known only in a render");
+  const Node& sh = *node_of(s, "sh");
+  CHECK(wired_default_words(sh, {"morph", "smoothness"}).empty());
+  wire(s, PinEnd{PinEnd::Kind::Output, "env", {}}, PinEnd{PinEnd::Kind::Input, "sh", "morph"});
+  CHECK(wired_default_words(*node_of(s, "sh"), {"morph", "smoothness"}) == words("morph"));
+  wire(s, PinEnd{PinEnd::Kind::Output, "env", {}}, PinEnd{PinEnd::Kind::Input, "sh", "smoothness"});
+  CHECK(wired_default_words(*node_of(s, "sh"), {"morph", "smoothness"}) == words("morph") + "\n" + words("smoothness"));
+  open_shape(s, "sh");
+  const std::vector<float> xs = {-0.5f, 0.5f};
+  CHECK(shape_curve(s, xs).why == words("smoothness"));
+}

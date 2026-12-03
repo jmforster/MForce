@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <string>
 #include <vector>
+#include "mforce/ui_views/create_menu.h"
 #include "panel_bench.h"
 
 using namespace panel_bench;
@@ -105,4 +106,37 @@ void run_panel_envelope_tests() {
   CHECK(column(b.s, "env", "percent").size() == 2 && steps(b.s) == before + 4 && holds(b.s));
   b.e.frames(2);
   CHECK(b.e.area("plot:envelope") && !b.e.area("cell:percent.2"));
+}
+
+void run_create_starting_rows_tests() {
+  std::printf("panel: an ExplicitPartials made from the create menu shows its sixteen rows\n");
+  Patch p;
+  (void)set_instrument(p, InstrumentBlock{});
+  (void)add_node(p, "SineSource", "osc", 2, Vec2{0, 0});
+  (void)set_output(p, "osc");
+  Bench b("osc", p);
+  const CreateMenu menu = create_menu();
+  std::string family, label;
+  for (const auto& f : menu.main)
+    for (const auto& item : f.items)
+      if (item.type == "ExplicitPartials") {
+        family = f.name;
+        label = item.label;
+      }
+  REQUIRE(!family.empty());
+  const Area canvas = *b.e.area("part:canvas");
+  b.e.right_click_at(Vec2{canvas.lo.x + 30.0f, canvas.hi.y - 30.0f});   // empty canvas, clear of the mini-map
+  REQUIRE(b.e.popup_open());
+  b.e.frames(2);
+  REQUIRE(b.e.click_on("menu:" + family));
+  b.e.frames(2);
+  const std::size_t before = steps(b.s);
+  REQUIRE(b.e.click_on("menu:" + label));
+  b.e.frames(2);
+  REQUIRE(b.s.selections.size() == 1);
+  const Node* made = node_of(b.s, b.s.selections.front());
+  REQUIRE(made && made->type == "ExplicitPartials" && steps(b.s) == before + 1);
+  CHECK(column(b.s, made->id, "mult1").size() == 16 && holds(b.s));
+  REQUIRE(b.shown("cell:mult1.15"));
+  CHECK(!b.e.area("cell:mult1.16").has_value());
 }

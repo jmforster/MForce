@@ -21,9 +21,7 @@ namespace mforce::ui {
 
 namespace {
 
-// The log's path lives in the process's environment: a filter Windows calls
-// is handed nothing else, and the program keeps no variable of its own.
-constexpr char kLogVariable[] = "MFORCE_EDITOR_CRASH_LOG";
+constexpr char kLogVariable[] = "MFORCE_EDITOR_CRASH_LOG";   // crash_log_variable's name
 constexpr DWORD kCppException = 0xE06D7363;        // what MSVC raises for every C++ throw
 constexpr int kMostFrames = 40;
 
@@ -142,14 +140,13 @@ CrashRecord record_of(const EXCEPTION_POINTERS& p) {
   return r;
 }
 
-// The record appended when a log is installed. Nothing escapes: a log that
-// cannot be made is given up on.
+// The record appended to the log, its path worked out now (crash_log_file).
+// Nothing escapes: a log that cannot be found or made is given up on.
 void write_record(const EXCEPTION_POINTERS* p) {
-  char path[2 * MAX_PATH];
-  const DWORD n = GetEnvironmentVariableA(kLogVariable, path, sizeof(path));
-  if (n == 0 || n >= sizeof(path) || !p) return;
+  if (!p) return;
   try {
-    (void)append_crash(record_of(*p), now(), path);
+    const std::string path = crash_log_file();
+    if (!path.empty()) (void)append_crash(record_of(*p), now(), path);
   } catch (...) {                                  // out of memory while filling the record
   }
 }
@@ -175,9 +172,18 @@ std::string crash_log_path() {
   return (std::filesystem::path(recent).parent_path() / "mforce_editor_crash.log").string();
 }
 
-void install_crash_log(const std::string& path, bool quiet) {
-  SetEnvironmentVariableA(kLogVariable, path.empty() ? nullptr : path.c_str());
-  if (path.empty()) return;
+std::string crash_log_variable() {
+  char path[2 * MAX_PATH];
+  const DWORD n = GetEnvironmentVariableA(kLogVariable, path, sizeof(path));
+  return n == 0 || n >= sizeof(path) ? std::string() : std::string(path, n);
+}
+
+std::string crash_log_file() {
+  const std::string named = crash_log_variable();
+  return named.empty() ? crash_log_path() : named;
+}
+
+void install_crash_log(bool quiet) {
   if (quiet) SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX);
   SymSetOptions(SYMOPT_LOAD_LINES | SYMOPT_DEFERRED_LOADS | SYMOPT_UNDNAME);
   SymInitialize(GetCurrentProcess(), nullptr, TRUE);

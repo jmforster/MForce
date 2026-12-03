@@ -59,6 +59,9 @@ PartStrip formant_strip(const Patch& p, const Node& n, int points) {
     pins["blend"] = 0.0f;
     strip.label += "  (shown at blend 0: its blend is wired)";
   }
+  if (n.type == "FormantBands")                  // the two pins its gains read, at their defaults when wired
+    for (const char* pin : {"startFreq", "freqIncrement"})
+      if (n.wires.count(pin)) strip.label += std::string("  (shown at its default ") + pin + ": its " + pin + " is wired)";
   strip.gains = formant_gains(p, n.id, strip.hz, pins);
   return strip;
 }

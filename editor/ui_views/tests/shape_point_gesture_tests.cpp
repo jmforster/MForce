@@ -112,3 +112,21 @@ void run_shape_right_click_tests() {
   b.e.right_click_at(b.centre("shape:point:0"));                    // a Curve's two knots: the fewest
   CHECK(shape_points(b.s).size() == 2 && steps(b.s) == before && shape_holds(b.s));
 }
+
+void run_shape_undo_in_drag_tests() {
+  std::printf("shape window: Ctrl+Z with the button still down after a click on empty canvas lets the point go\n");
+  ShapeBench b("seg");
+  const std::vector<Point> was = shape_points(b.s);                 // (0.5, 1), (0.75, 0)
+  const Vec2 at = b.pixel(Point{0.6f, 0.5f});
+  b.e.mouse_down_at(at);
+  REQUIRE(shape_points(b.s).size() == 3 && b.s.shape.held == 1);
+  b.e.press_key("Z", false, true);
+  CHECK(same(shape_points(b.s), was) && b.s.shape.held == -1);
+  b.e.hover(b.pixel(Point{0.7f, -0.5f}));                           // the hand still down moves on
+  b.e.mouse_up();
+  CHECK(same(shape_points(b.s), was) && shape_holds(b.s, 0.0f));
+  b.e.press_key("Y", false, true);
+  const std::vector<Point> back = shape_points(b.s);
+  REQUIRE(back.size() == 3);
+  CHECK(near(back[1].x, 0.6f, 0.01f) && near(back[1].y, 0.5f, 0.01f) && same({back[0], back[2]}, was) && shape_holds(b.s, 2.0f));
+}

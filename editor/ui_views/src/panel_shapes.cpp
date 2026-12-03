@@ -26,6 +26,13 @@ bool hysteresis_on(const Node& n) {
   return at != n.settings.end() && at->second != 0.0f;
 }
 
+// Under a preview, the words for a pin a wire feeds that it stands at its default.
+void wired_words_under(const std::string& words, const std::string& place, Places& places) {
+  if (words.empty()) return;
+  ImGui::TextWrapped("%s", words.c_str());
+  places.note_item(place);
+}
+
 }  // namespace
 
 // One pass as the engine makes it, with two rows or more and a width.
@@ -42,6 +49,7 @@ void PropertiesPanel::segment_preview(Session& s, const Node& n) {
   float lo = 0.0f, hi = 1.0f;
   panel_parts::padded_range(kept.values, lo, hi);
   if (panel_parts::plot("plot:segment", kept.values, lo, hi, kPreviewHeight, "", true, places_)) open_shape(s, n.id);
+  wired_words_under(wired_default_words(n, {"width", "gap"}), "words:segment", places_);
 }
 
 // The (width, value) rows: each typed and applied when committed, " x "
@@ -88,6 +96,7 @@ void PropertiesPanel::shaper_preview(Session& s, const Node& n) {
   const std::vector<float> ys = curve_values(s.open.patch, n.id, xs);
   if (panel_parts::plot("plot:shaper", ys, -kShaperYReach, kShaperYReach, kPreviewHeight, "", true, places_))
     open_shape(s, n.id);
+  wired_words_under(wired_default_words(n, {"morph", "smoothness"}), "words:shaper", places_);
 }
 
 // Curve A's points, and while it morphs curve B's under a line that names

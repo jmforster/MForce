@@ -166,9 +166,11 @@ Columns expression_rows_in_order(const Node& n, const std::vector<float>& exprX)
 
 Columns first_expression_row() { return {{"exprX", {100}}, {"exprForm", {0}}, {"exprA", {1}}, {"exprB", {0}}}; }
 
-std::vector<Point> points_held(const Node& n, std::vector<Point> points) {
+std::vector<Point> points_held(const Node& n, const std::vector<Point>& was, std::vector<Point> points) {
   const float interp = setting_of(n, "interp", 0.0f);
-  for (auto& pt : points) {
+  for (std::size_t i = 0; i < points.size(); ++i) {
+    Point& pt = points[i];
+    if (i < was.size() && pt.x == was[i].x && pt.y == was[i].y) continue;
     if (n.type == "CurveNode" && interp != 0.0f) pt.x = std::max(pt.x, kLeastLogX);
     if (n.type == "SegmentSource") {
       pt.x = std::max(pt.x, 0.0f);

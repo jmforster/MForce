@@ -91,9 +91,8 @@ ShapeTrace shape_curve(const Session& s, std::span<const float> xs) {
   const Node* n = shape_node(s);
   if (!n || s.shape.which == "values") return {};
   if (s.shape.which == "knots") return {curve_values(s.open.patch, n->id, xs), {}};
-  ShapeTrace t{curve_values(s.open.patch, n->id, xs, {{"morph", s.shape.showB ? 1.0f : 0.0f}}), {}};
-  if (wired(*n, "smoothness")) t.why = "drawn with 'smoothness' at its default: " + wired_words("smoothness");
-  return t;
+  return {curve_values(s.open.patch, n->id, xs, {{"morph", s.shape.showB ? 1.0f : 0.0f}}),
+          wired_default_words(*n, {"smoothness"})};
 }
 
 ShapeTrace other_curve(const Session& s, std::span<const float> xs) {
@@ -119,10 +118,11 @@ SegmentTraces segment_traces(const Session& s, int points) {
   t.length = pass.length;
   t.lengths.push_back(pass.length);
   t.seconds = pass.seconds;
+  t.why = wired_default_words(*n, {"width", "gap"});
   if (!s.shape.showVariance) return t;
   for (const char* pin : {"widthVarPct", "valVarPct"})
     if (wired(*n, pin)) {
-      t.why = "the variance is not drawn: " + wired_words(pin);
+      t.why += (t.why.empty() ? "" : "\n") + ("the variance is not drawn: " + wired_words(pin));
       return t;
     }
   if (constant_of(*n, "widthVarPct") <= 0.0f && constant_of(*n, "valVarPct") <= 0.0f) return t;
@@ -132,6 +132,14 @@ SegmentTraces segment_traces(const Session& s, int points) {
     t.lengths.push_back(ghost.length);
   }
   return t;
+}
+
+std::string wired_default_words(const Node& n, std::initializer_list<const char*> pins) {
+  std::string words;
+  for (const char* pin : pins)
+    if (wired(n, pin))
+      words += (words.empty() ? "" : "\n") + ("drawn with '" + std::string(pin) + "' at its default: " + wired_words(pin));
+  return words;
 }
 
 void make_pulse_train_new_seed(Session& s, PulseTrain train) {

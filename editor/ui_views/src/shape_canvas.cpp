@@ -121,17 +121,19 @@ void ShapeWindow::canvas(Session& s) {
   gestures(s, f, pts, hot, hovered);
 }
 
-// y at the five quarters, labelled at the left; x at the decades from 0.001
-// to 100000 inside the view on a log axis, else at the five quarters,
-// labelled at the bottom.
+// y at the five quarters, labelled at the left, but for a label that would
+// touch the x labels' line; x at the decades from 0.001 to 100000 inside the
+// view on a log axis, else at the five quarters, labelled at the bottom.
 void ShapeWindow::grid(const Frame& f) const {
   ImDrawList* dl = ImGui::GetWindowDrawList();
   char label[32];
   const float left = f.lo.x, right = f.lo.x + f.size.x, top = f.lo.y, bottom = f.lo.y + f.size.y;
+  const float xLabels = bottom - 16.0f, line = ImGui::GetTextLineHeight();
   for (int q = 0; q <= 4; ++q) {
     const float y = f.y0 + (f.y1 - f.y0) * float(q) / 4.0f;
     const float py = f.pixel(Point{f.x0, y}).y;
     dl->AddLine(ImVec2(left, py), ImVec2(right, py), kGrid);
+    if (py - 14.0f + line > xLabels) continue;
     std::snprintf(label, sizeof(label), "%.4g", y);
     dl->AddText(ImVec2(left + 4.0f, py - 14.0f), kLabel, label);
   }
@@ -146,7 +148,7 @@ void ShapeWindow::grid(const Frame& f) const {
     const float px = f.pixel(Point{x, f.y0}).x;
     dl->AddLine(ImVec2(px, top), ImVec2(px, bottom), kGrid);
     std::snprintf(label, sizeof(label), "%.4g", x);
-    dl->AddText(ImVec2(px + 3.0f, bottom - 16.0f), kLabel, label);
+    dl->AddText(ImVec2(px + 3.0f, xLabels), kLabel, label);
   }
 }
 

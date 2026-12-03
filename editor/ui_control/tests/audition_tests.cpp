@@ -214,6 +214,22 @@ void run_audition_save_tests() {
   CHECK(read_text(saved) == "{\"v\": 1}");
   save_variant(s, "a_b_c", true);
   CHECK(read_text(saved) == "{\"v\": 2}" && !s.audition.save.open && s.audition.at == 1 && s.audition.playing);
+  ask_save_variant(s);
+  const std::string drive = fs::path(f.target).root_name().string() == "Q:" ? "R:" : "Q:";
+  save_variant(s, drive + "take", true);              // another drive than the Target's: it would leave it
+  CHECK(s.audition.save.words == "That name would leave the Target folder." && s.audition.save.open);
+  const std::string own = fs::path(f.target).root_name().string();
+  save_variant(s, own + "take", true);                // the Target's own drive: inside it, but a ':'
+  CHECK(s.audition.save.words == "A name cannot hold ':'." && s.audition.save.open);
+  save_variant(s, "take:2", true);
+  CHECK(s.audition.save.words == "A name cannot hold ':'." && s.audition.save.open);
+  CHECK(!fs::exists(fs::path(drive + "take.json")) && !fs::exists(fs::path(own + "take.json")));
+  CHECK(!fs::exists(fs::path("take.json")) && !fs::exists(fs::path("take")));
+  CHECK((s.audition.saved == std::vector<std::string>{"a_b_c.json"}));
+  std::size_t inTarget = 0;
+  for (const auto& e : fs::directory_iterator(f.target)) inTarget += e.is_regular_file() ? 1 : 0;
+  CHECK(inTarget == 1);                               // nothing written there either
+  cancel_save_variant(s);
   stop_audition(s);
   play_variant(s, 2);
   stop_audition(s);

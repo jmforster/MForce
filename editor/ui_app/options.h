@@ -9,7 +9,7 @@ namespace mforce::ui {
 // The command line: mforce_editor [patch.json] [--frames N] [--shot FILE] [--select NAME] [--tab NAME]
 //   [--generate] [--pane NAME] [--columns N] [--popout NAME] [--collapse] [--listen NAME] [--group NAME]
 //   [--shape NODE] [--shape-b] [--shape-generator] [--scrub X] [--mapping] [--audition FOLDER]
-//   [--crash-log FILE] [--crash-test fault|thread|throw|refusal]
+//   [--crash-test fault|thread|throw|refusal]
 struct Options {
   std::string patch;         // opened at start; empty for none
   int frames{-1};            // frames to draw before exiting; -1: until the window is closed
@@ -31,8 +31,8 @@ struct Options {
   bool mapping{false};       // the Parameter mapping window open
   std::string audition;      // the Audition window open on this Source folder; empty for closed
   // For the proof of the crash log:
-  std::string crashLog;      // the log written here instead of the settings folder
-  std::string crashTest;     // after the frames: fault, thread, throw or refusal (needs crashLog)
+  std::string crashTest;     // after the frames: fault, thread, throw or refusal; refused unless the
+                             // variable MFORCE_EDITOR_CRASH_LOG names the log's file (crash_handler.h)
 };
 
 // Throws std::runtime_error with the usage on a command line it cannot read.

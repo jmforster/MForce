@@ -1,5 +1,6 @@
 #pragma once
 #include <cstdint>
+#include <initializer_list>
 #include <span>
 #include <string>
 #include <string_view>
@@ -139,9 +140,17 @@ struct ShapeTrace {
 ShapeTrace shape_curve(const Session& s, std::span<const float> xs);   // the curve shown
 ShapeTrace other_curve(const Session& s, std::span<const float> xs);   // a morphing Shaper's other, its ghost
 ShapeTrace blend_curve(const Session& s, std::span<const float> xs);   // at the morph pin, when above 0.001
+// The words under a drawing of `n` that stands each of `pins` a wire feeds
+// at the pin's default: for each such pin a line "drawn with '<pin>' at its
+// default: '<pin>' is fed by a wire: its value is known only in a render";
+// empty when none of them is wired. The shape window and the panel's
+// previews both say theirs through it.
+std::string wired_default_words(const Node& n, std::initializer_list<const char*> pins);
 // A Segment's passes over `points` times, at an amplitude of 1 so they lie
 // over its points: the pass itself, and while Show variance is on and a
-// varPct pin holds a number above 0, three other draws.
+// varPct pin holds a number above 0, three other draws. `why` says when a
+// wired `width` or `gap` stands at its default, and when a wired varPct
+// leaves the other draws out.
 // `length` is the first pass's length, `lengths` each pass's, in the unit
 // its rows are in: seconds when `seconds`, else samples.
 struct SegmentTraces {

@@ -91,8 +91,13 @@ void run_curve_rows_tests() {
   one_step(s, [&] { remove_row(s, "c", "knots", 1); });
   refused(s, [&] { remove_row(s, "c", "knots", 1); }, "node 'c' (CurveNode): a Curve keeps two knots");
   one_step(s, [&] { edit_setting(s, "c", "interp", 1.0f); });
-  one_step(s, [&] { edit_points(s, "c", "knots", {{0, 0}, {3, 1}}); });
-  CHECK(col(s, "c", "x")[0] == 0.0001f);                       // held above 0 on a log interp
+  one_step(s, [&] { edit_points(s, "c", "knots", {{-1, 0}, {3, 1}}); });
+  CHECK(col(s, "c", "x")[0] == 0.0001f);                       // a typed x held above 0 on a log interp
+  Patch atZero = s.open.patch;
+  (void)set_points(atZero, "c", "knots", {{0, 0}, {3, 1}});
+  start(s, atZero);
+  one_step(s, [&] { edit_points(s, "c", "knots", {{0, 0}, {3, 0.5f}}); });
+  CHECK(col(s, "c", "x") == (std::vector<float>{0, 3}));      // the knot not typed stays at 0
   one_step(s, [&] { set_curve_mode(s, "c", 1); });
   CHECK(col(s, "c", "exprX") == std::vector<float>{100});
   CHECK(col(s, "c", "exprA") == std::vector<float>{1});
@@ -117,6 +122,11 @@ void run_segment_rows_tests() {
   CHECK(node_of(s, "seg")->settings.at("timeMode") == 2.0f);
   one_step(s, [&] { remove_row(s, "seg", "values", 0); });
   refused(s, [&] { remove_row(s, "seg", "values", 0); }, "node 'seg' (SegmentSource): a SegmentSource keeps one row");
+  Patch twelve = shapes_patch();
+  (void)set_points(twelve, "seg", "values", {{0.5f, 12}, {0.25f, 0}});
+  start(s, twelve);
+  one_step(s, [&] { edit_points(s, "seg", "values", {{0.5f, 12}, {0.3f, 20}}); });
+  CHECK(col(s, "seg", "values") == (std::vector<float>{0.5f, 12, 0.3f, 10}));   // row 1 typed and held; row 0 as it was
 }
 
 void run_shaper_rows_tests() {

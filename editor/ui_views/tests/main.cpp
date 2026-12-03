@@ -53,11 +53,14 @@ void run_panel_curve_tests();
 void run_panel_expression_tests();
 void run_panel_segment_tests();
 void run_panel_shaper_tests();
+void run_panel_expression_form_tests();
+void run_panel_wired_words_tests();
 void run_shape_open_tests();
 void run_shape_click_tests();
 void run_shape_drag_tests();
 void run_shape_shift_drag_tests();
 void run_shape_right_click_tests();
+void run_shape_undo_in_drag_tests();
 void run_shape_view_tests();
 void run_shape_dense_tests();
 void run_shape_toolbar_view_tests();
@@ -65,10 +68,13 @@ void run_shape_bend_tests();
 void run_shape_preset_tests();
 void run_shape_morph_tests();
 void run_shape_generator_tests();
+void run_shape_generator_fields_tests();
 void run_part_strip_draw_tests();
 void run_scrub_slider_tests();
 void run_mapping_window_tests();
 void run_audition_window_tests();
+void run_audition_reopen_scan_tests();
+void run_create_starting_rows_tests();
 void run_audition_transport_end_tests();
 void run_audition_save_box_tests();
 void run_audition_retire_box_tests();
@@ -125,11 +131,14 @@ constexpr mforce::testing::Test kTests[] = {
   {"run_panel_expression_tests", run_panel_expression_tests},
   {"run_panel_segment_tests", run_panel_segment_tests},
   {"run_panel_shaper_tests", run_panel_shaper_tests},
+  {"run_panel_expression_form_tests", run_panel_expression_form_tests},
+  {"run_panel_wired_words_tests", run_panel_wired_words_tests},
   {"run_shape_open_tests", run_shape_open_tests},
   {"run_shape_click_tests", run_shape_click_tests},
   {"run_shape_drag_tests", run_shape_drag_tests},
   {"run_shape_shift_drag_tests", run_shape_shift_drag_tests},
   {"run_shape_right_click_tests", run_shape_right_click_tests},
+  {"run_shape_undo_in_drag_tests", run_shape_undo_in_drag_tests},
   {"run_shape_view_tests", run_shape_view_tests},
   {"run_shape_dense_tests", run_shape_dense_tests},
   {"run_shape_toolbar_view_tests", run_shape_toolbar_view_tests},
@@ -137,10 +146,13 @@ constexpr mforce::testing::Test kTests[] = {
   {"run_shape_preset_tests", run_shape_preset_tests},
   {"run_shape_morph_tests", run_shape_morph_tests},
   {"run_shape_generator_tests", run_shape_generator_tests},
+  {"run_shape_generator_fields_tests", run_shape_generator_fields_tests},
   {"run_part_strip_draw_tests", run_part_strip_draw_tests},
   {"run_scrub_slider_tests", run_scrub_slider_tests},
   {"run_mapping_window_tests", run_mapping_window_tests},
   {"run_audition_window_tests", run_audition_window_tests},
+  {"run_audition_reopen_scan_tests", run_audition_reopen_scan_tests},
+  {"run_create_starting_rows_tests", run_create_starting_rows_tests},
   {"run_audition_transport_end_tests", run_audition_transport_end_tests},
   {"run_audition_save_box_tests", run_audition_save_box_tests},
   {"run_audition_retire_box_tests", run_audition_retire_box_tests},

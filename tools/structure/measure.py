@@ -2,9 +2,11 @@
 call lizard (function lengths read a file; token duplicates run lizard as
 a subprocess). Every regex here is the definition of the number it feeds."""
 import functools
+import os
 import re
 import subprocess
 import sys
+import tempfile
 
 import lizard
 
@@ -144,7 +146,15 @@ def parse_duplicates(lizard_output):
 def token_duplicates(paths, root):
     """Duplicate blocks found by lizard's token-based detector over `paths`
     (relative to `root`). Token comparison catches copies that differ only
-    by renamed variables, which a line comparison misses."""
-    out = subprocess.run([sys.executable, "-m", "lizard", "-Eduplicate"] + list(paths),
-                         cwd=root, capture_output=True, text=True).stdout
+    by renamed variables, which a line comparison misses. The paths reach
+    lizard through a list file (its -f) in the system's temporary folder,
+    removed afterwards: a command line holding every path of the tree is
+    longer than Windows allows."""
+    with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8") as listing:
+        listing.write("".join(p + "\n" for p in paths))
+    try:
+        out = subprocess.run([sys.executable, "-m", "lizard", "-Eduplicate", "-f", listing.name],
+                             cwd=root, capture_output=True, text=True).stdout
+    finally:
+        os.remove(listing.name)
     return parse_duplicates(out)
