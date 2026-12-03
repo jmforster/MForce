@@ -45,7 +45,8 @@ python tools/gates.py
 
 The first runs the test programs (one for each module of the engine and
 the editor that has tests), the structure gate and the tool tests: about
-five minutes. The second adds three slower gates: every library and baseline patch renders to the same bytes as its
+five minutes. The second adds three slower gates, about four minutes
+more: every library and baseline patch renders to the same bytes as its
 recorded hash, no patch allocates memory while a note sounds, and every
 baseline template composes to the same bytes. The last of these needs a
 build with `-DMFORCE_SHELVED=ON`; without it the full run says so and

@@ -193,9 +193,10 @@ Replicate legacy functionality of node-based UI to:
   MinGW). Matt's `build/` is configured with `-DMFORCE_SHELVED=ON`; the
   default is off (Part 8, 2026-11-23).
 - Tests and gates: `python tools/gates.py --fast` (the per-module test
-  programs, the structure gate, the tool tests; about a minute and a half)
+  programs, the structure gate, the tool tests; about five minutes)
   or `python tools/gates.py` (adds the null, allocation and comp gates;
-  about four minutes). Neither builds.
+  about nine minutes). Neither builds. (Measured 2026-12-03, with the
+  editor's tests in: 285 s and 238 s more.)
 - The engine is one folder per module, `engine/<module>/{include,src,tests}`;
   a module's `CMakeLists.txt` names what it may use and the compiler
   refuses anything else. The structure limits are a gate:
