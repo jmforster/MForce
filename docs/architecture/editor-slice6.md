@@ -3,7 +3,8 @@
 Status: **SIGNED by Matt 2026-12-02 ("Yes, curves only. ... slice 6
 signed."): the fifteen rulings of section 4, the eleventh changed by him
 (the mapping table lists only what a note's field drives directly or
-through curves). The build began the same day.**
+through curves). BUILT 2026-12-02; section 7 says where the build
+differs from the text above, and it wins.**
 Parent: `editor.md` (signed 2026-11-23; its three rules, five modules and
 limits hold here unchanged). This is the last slice. What it must restore
 is row 6 of `editor-parity.md`, A1: about 40 lines of the list, about
@@ -332,3 +333,137 @@ shape, and they take and give whole pairs, so a pair cannot be split. In
 C# this is a `List<(float x, float y)>` over two `float[]`: the type
 makes the mistake impossible to write, where a comment would only ask
 you not to make it.
+
+## 7. What the build changed (2026-12-02)
+
+Step 1 read this page against the code before any brief was written and
+found twelve places where it could not be built as written and sixteen
+questions it did not answer. Each was ruled on then (1 to 33), and seven
+more at the review and the parity check (34 to 40). Ruling 4 amends
+section 4's ruling 14, rulings 5 and 34 amend section 2.1, ruling 1
+replaces section 2.2's signatures. Step 1's report is
+`renders/scratch/ed6/s1/report.md` ("S1"); the slice's report is
+`docs/autonomy/refactor/reports/2026-12-02-editor-slice6.md`.
+
+**The engine**
+
+1. **The previews live in `patch`, take the patch and the node's name,
+   and a value for any pin by name** (`patch/preview.h`; `Pins`). The
+   node is built as the build builds it, alone, with the nodes its slots
+   name. A pin stands at the value given, else at the number the record
+   holds, else (wired) at its declared default. The patch gives the rate.
+2. **`envelope_shape` is the envelope run** over a note held for the
+   seconds given, as a render has it (time mode, clamps, `timeScale`,
+   `minValue` and `maxValue`), and says how long the run is.
+3. **`segment_shape` is one pass at the patch's rate** and says how long
+   it is in the rows' unit; another draw of its randomness is the node
+   built with another seed, as a MultiplexSource changes a clone's.
+4. **The partial set answers its own level.** `Partials` gained
+   `partial_level`, a read-only query its own cache and sum are now built
+   from, so a partial's level is written once (`additive/partials.h`).
+   This is one engine file more than ruling 14 listed. The null,
+   allocation and comp gates ended where they began.
+5. **A Shaper's shape is set whole**: `shaper_shape` and
+   `set_shaper_shape` over `ShaperShape` (two curves and a bend for each
+   segment), beside `points_of` and `set_points` for a Curve's knots and
+   a Segment's rows. They are in `patch/shape_edit.h`.
+6. **`set_points` keeps** a Curve's knots in order of x, every coordinate
+   finite, a Segment's widths at 0 or more and, whenever its time mode is
+   auto, the mode written as what the rows read as before the edit (on
+   every such edit, as the old shape editor did). The fewest points are
+   the gestures' to keep, but for the Shaper's two.
+7. **A new node's rows**: an Envelope and a CurveNode keep the ADSR and
+   the two knots; every other type takes what its engine object starts
+   with (four types start with rows: Shaper, ExplicitPartials,
+   LayeredRedNoiseSource, TargetEvolution).
+8. **The Envelope's preset is one edit** (`envelope_presets`,
+   `set_envelope_preset`): the eight stage columns and the time mode.
+9. **`check()` did not change**, and no file is read or written
+   differently.
+
+**The control**
+
+10. **One gesture, one engine edit a frame, one rebuild.** A step under a
+    gesture named `cell:` or `shape:` leaves the keys' player as it is;
+    `end_gesture` rebuilds it once; any other step, Undo, Redo, an open,
+    a new patch or Generate makes a held-back sound follow first.
+    `Session::changes` counts the record's changes for a view that keeps
+    a plot or a strip.
+11. **Order is not disturbed under the hand.** A typed cell applies when
+    it is committed; a dragged point is held between its neighbours.
+12. **Expression rows are put in order of `exprX` by the control** at the
+    commit; the first switch to expressions seeds one row.
+13. **Evolve off is kept by the control.** The build does not mirror an
+    ExplicitPartials' first columns into its second (S1's probe), so the
+    editor does, in the same edit.
+14. **The mapping** (section 4's ruling 11 as signed): a Curve's own
+    input is not a row; the row of the pin it feeds names it. 210 rows
+    over the measured set, 3 on oboe1.
+15. **The scrubber**: a pin that holds a number reads as that number; a
+    wired pin reads the take's strip of its feed, held to 0..1; with no
+    such strip the set has nothing at the scrub and says so.
+16. **Part strips**: a partial set's multipliers and levels with the
+    envelopes at 0 and, when they differ, at 1; a formant's gains. No
+    strip for a CompositePartials and no pop-out, as before.
+17. **Audition**: its WAV is a take of its own; the transport's Stop,
+    Play and Generate, and an open, end it without an advance; a retired
+    patch is moved by a rename under the first free name, or not at all.
+18. **Folders remembered**: `FileDialogs` gained `pick_folder` and the
+    folder remembered for a kind.
+19. **State**: the shape window, the audition and whether the mapping
+    window is open are members of `Session`, and so is what each confirm
+    box waits on.
+
+**The views**
+
+20. **On an Envelope the panel does not draw `sustainLevel` as a
+    number.** Beside a stage table it does nothing at the build (S1's
+    probe); the panel says it is the stage table's.
+21. **The Envelope's cells keep the old drag ranges**, but in seconds
+    mode the first column is headed "Secs" and drags to 99. The preset
+    box starts on ADSR and its choice is the panel's.
+22. **The Shaper in the panel** is the point rows of curve A and, while
+    it morphs, of curve B; the bends are the shape window's.
+23. **The Curve's plot** is sampled along its own axis and drawn whatever
+    its first x.
+24. **In the shape window** a Segment's y is held to -1..1; a tail slid
+    with Shift is held to what a plain drag is held to; Clear overrides
+    clears both curves' bends.
+25. **Edit > Parameter mapping...** sits before "Restart audio".
+26. **After Save in audition** the words go to the status line.
+27. **`HeadlessEditor` takes the dialogs it is given.**
+
+**The crash log**
+
+28. **The record and its text are plain data in `ui_model`**, tested
+    there; `ui_app` holds the Windows code that fills one.
+29. **What is caught**: a fault on any thread, and a C++ exception nobody
+    caught below `main`, with the stack at the throw. Not logged: a
+    `std::terminate` and a stack overflow. Nothing is installed under
+    `--frames`.
+30. **`shobjidl.h` and `dbghelp.h` are "windows" needles** of the
+    structure meter.
+
+**While the briefs were written, and after the review**
+
+31. **A Curve's typed x is held above 0 only on a log interp** (the six
+    piano knots at x = 0 are left alone).
+32. **Auto-advance starts on** (section 2.6 showed off).
+33. **The control came in two steps.**
+34. **`set_shaper_shape` refuses a curve that is not in order of x and
+    sorts nothing**: a sort of each curve on its own left its bends on
+    other segments.
+35. **Undo and Redo let go of what the shape window holds.**
+36. **Every drawing that stands a wired pin at its default says so.**
+37. **A saved variant's name cannot hold ':' or leave the Target.**
+38. **A row typed holds that row only**: a row not touched is left as the
+    file has it (section 4's ruling 8).
+39. **Left as built** (differences from the old editor the parity check
+    found): the Curve's panel also draws its pins; a Segment's odd tail
+    is not shown and the next edit writes it away; the mapping lists a
+    node's pins before its driven settings; audition plays both
+    channels; opening a patch ends a playing audition; a throw that is no
+    `std::exception` is logged by its type's name.
+40. **The crash log keeps no state**: the handler works its path out, and
+    the environment variable `MFORCE_EDITOR_CRASH_LOG` only sends it
+    elsewhere.

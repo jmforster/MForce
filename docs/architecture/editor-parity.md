@@ -16,11 +16,12 @@ never-working things. Of the 229, slice 1 covers 65, the five slices to
 come 153, and 11 are not coming back (A2). The line counts in A1 are the
 old file's lines behind each slice's capabilities, as a measure of size.
 
-Where it stands (2026-11-24): slices 1 to 5 are built, and each was
+Where it stands (2026-12-02): all six slices are built, and each was
 then checked against the code line by line by an agent that had not
-written it (A5 to A9). Slices 1 to 3 have been tried by hand (REVIEW
-R30); slices 4 and 5 await that (R32, R34). Slice 6 remains: 40
-capabilities by the first count, plus the parts the checks moved to it.
+written it (A5 to A10). Slices 1 to 4 have been tried by hand (REVIEW
+R30, R32); slices 5 and 6 await that (R34, R36). No line of part B is
+left to restore: each reads done, changed with its ruling, deleted,
+dropped or never there, with its reason.
 
 ## A1. The slices from here
 
@@ -36,7 +37,7 @@ Generate exists.
 | 3. Generate | DONE 2026-11-24 (checked line by line: A7). the transport's four tabs (Note, Passage, Chords, Drums); Generate, Play, Stop; Save WAV; passage and chord files; the Live checkbox and holding several keys; a plain sound's sound; continuous play | 26; about 1,240 lines | the live player holds more than one line; a plain sound played live |
 | 4. See | DONE 2026-11-24 (checked line by line: A8). the waveform strips (output and every node) with zoom, scroll, columns and pop-outs; the spectrum; the Listen tap; the audio device's watchdog and restart | 15; about 790 lines | a node's signal read out of a render (exists) and out of a live voice (Listen) |
 | 5. Arrange | DONE 2026-11-24 (checked line by line: A9). groups (make, open, add to, remove from, rename, ungroup, the breadcrumb); wormholes; copy, cut, paste, duplicate, replace-with; multiple selection; MIDI in; the build-stamp banner | 31; about 1,720 lines | `Fragment` edits in `patch/edit.h` |
-| 6. Shape | tables and arrays in the panel; the Envelope, Curve, Segment and Shaper editors; the shape editor window; the partials and formant strips with the scrubber; the mapping table; audition; the crash log | 40; about 2,810 lines | none known |
+| 6. Shape | DONE 2026-12-02 (checked line by line: A10). tables and arrays in the panel; the Envelope, Curve, Segment and Shaper editors; the shape editor window; the partials and formant strips with the scrubber; the mapping table; audition; the crash log | 43 lines with the parts the checks moved to it; about 2,810 lines | the shape edits, a new node's rows and the previews in `patch`; one read-only query on `Partials` |
 
 Slice 1 took one session from signature to desk. My estimate for the rest,
 from those sizes: a session each for 2 to 5, two for 6. Each gets a
@@ -184,6 +185,21 @@ list in three places: Cut and the Edit menu's items belonged to the
 clipboard that is not coming back, a MIDI pitch bend did nothing, and a
 right click never selected a node by itself.
 
+## A10. Slice 6, checked
+
+Built 2026-12-02 (report R36). An agent that had not written it then
+checked each of the 43 lines this list gave to slice 6 against the code:
+all done, one part of one dropped by the page's ruling (the Shaper's
+one-step Revert: Undo does its work). It found seven differences from the
+old editor that no ruling had covered, each small, each left as built and
+written down as a ruling (the page's closing section, ruling 39), and four
+gestures with no test that moved the mouse or pressed a key, which the fix
+wave gave tests. Three lines changed more than their wording: the mapping
+table lists only what a note's field drives directly or through curves
+(Matt's ruling); audition's Delete moves a patch to `patches/old/`; the
+crash log is in `%APPDATA%\MForce\`. With this slice nothing of the old
+editor is left to restore.
+
 ## B. The list
 
 Line ranges are the old file's. [U] a user used it; [H] a headless or test
@@ -212,12 +228,12 @@ File menu (12499-12577):
 - [U] File > Open Recent > Clear (12531-12534) — done in slice 2 (the emptied list is written when the program closes)
 - [U] File > Save (Ctrl+S), Save As when unnamed (12560-12562, 3172-3177) — done in slice 1
 - [U] File > Save As..., overwrite prompt, remembered folder (12563-12565, 3166-3170, 1252-1267) — done in slice 1
-- [U] File > Audition... opens the Audition window (12567-12570) — slice 6
+- [U] File > Audition... opens the Audition window (12567-12570) — done in slice 6
 - [U] File > Quit through the unsaved-changes check (12572-12575) — done in slice 1 (closing asks)
 
 Edit menu (12584-12610):
 - [U] Edit > Cut / Copy / Paste on the in-process clipboard, enabled by selection / content (12586-12591) — done in slice 5, on the system's clipboard (the one kept); Cut is new on it
-- [U] Edit > Parameter mapping... (patch graph only) (12593-12595) — slice 6
+- [U] Edit > Parameter mapping... (patch graph only) (12593-12595) — done in slice 6 (after the clipboard items, before Restart audio)
 - [U] Edit > Convert to Patch graph / Convert to Node graph (12597-12601, 9608-9786) — deleted by section 10 ("the node-graph mode flag")
 - [U] Edit > Restart audio (Ctrl+Shift+A) (12603-12608) — done in slice 4
 
@@ -249,7 +265,7 @@ Node right-click menu (10409-10633): see sections 5, 7, 8, 9 below.
 - [U] Ctrl+X / Ctrl+C / Ctrl+V with the editor FOCUSED: in-process clipboard cut/copy/paste (13308-13313); both pairs fire on one press when the editor is focused and hovered (unclear: double paste) — done in slice 5 on the system's clipboard; one press is one paste
 - [U] Ctrl+Shift+A: restart the audio stream, anywhere (13315-13320) — done in slice 4 (not while a text field has the keyboard, which is what the old code did)
 - [U] Delete or Backspace with the editor focused: delete selected wires, then selected nodes (13322-13353) — done in slice 2 (the selected wires, then the selected node; several at once, and a group with everything in it: done in slice 5)
-- [U] Delete in the Audition patch list, then Enter to confirm / Esc to cancel (5265-5270, 5297-5302) — slice 6
+- [U] Delete in the Audition patch list, then Enter to confirm / Esc to cancel (5265-5270, 5297-5302) — done in slice 6, changed (the page's ruling 4): Delete then Enter moves the patch to patches/old/ and never deletes it
 - [U] QWERTY note keys, two zones (Z row + home row one octave down; Q row + number row at the octave) when PC Keyboard is on, not with Ctrl, not typing (4775-4840, 7060-7096) — done in slice 1
 - [U] Up/Down: octave -1/+1 (0..20); Left/Right: halve/double the note duration (0.05..30 s), while PC Keyboard is on (7097-7106) — done in slice 1
 - [U] Waveforms window focused or hovered: Left/Right scroll 10%, Shift = page, Home/End, +/= and keypad + zoom in, - and keypad - zoom out, 0 fit (11494-11527); these overlap the QWERTY keys =, 0 and the arrows — done in slice 4 (while the mouse is over the strips, in the pane or a pop-out; one job per key: there `=` and `0` play no note, Left and Right change no note length, and Shift with them does not pan the canvas)
@@ -288,7 +304,7 @@ Node right-click menu (10409-10633): see sections 5, 7, 8, 9 below.
 
 - [U] Add a registered node at the right-click point; it joins the open group when drilled in (9803-9821) — at the point: done in slice 2; joining the open group: done in slice 5
 - [U] A new node's id: a global counter (75-76, 342); its label (= saved id): display name ("Source" stripped; Channel/Mixer/Output/Parameter/Note/Curve) then Name2, Name3... (141-153, 610-621) — done in slice 2 (the record's id is the node's identity; the counter went)
-- [U] A new node's defaults: pin constants from param descriptors, input-only pins at 0, settings at descriptor defaults, arrays from the live object (463-536, 417-438); an Envelope is ADSR 0.05/0.1/0.7/0.2 (383-388); a Curve gets knots (0,0),(1,1) (9806-9813) — declared defaults, the Envelope's ADSR and the Curve's two knots: done in slice 2; the other table types' starting rows from the type's own: slice 6, with tables
+- [U] A new node's defaults: pin constants from param descriptors, input-only pins at 0, settings at descriptor defaults, arrays from the live object (463-536, 417-438); an Envelope is ADSR 0.05/0.1/0.7/0.2 (383-388); a Curve gets knots (0,0),(1,1) (9806-9813) — declared defaults, the Envelope's ADSR and the Curve's two knots: done in slice 2; the other table types' starting rows: done in slice 6 (what the type's engine object starts with: ruling 7)
 - [U] Seeds: a new node gets none (jsonSeed -1, 257-263); a loaded "seed" is carried verbatim and re-emitted on save (1645-1648, 2810-2815, 3053-3057) — done in slice 2: a new node is given a random seed (ruling 4); a file's seed carried since slice 1
 - [U] Delete a node (context menu, Delete/Backspace): stops streams, removes its wires, drops it from groups, unwires (not demotes) dynamic pins it drove, releases a Listen tap on it, clears selection (1100-1157, 10507-10510, 13346-13350) — done in slice 2 (a Listen tap on it: done in slice 4)
 - [U] Delete a selected wire with Delete/Backspace (13327-13345, 1159-1166) — done in slice 2
@@ -353,23 +369,23 @@ Node right-click menu (10409-10633): see sections 5, 7, 8, 9 below.
 - [U] Pins with their hint "(hz)" etc.; a connected pin shows "<-- source" (8491-8501, 8517-8529) — done (the source in slice 1, the hint in slice 2)
 - [U] Settings: bool checkbox, enum combo from labels, int with clamp, float with clamp to descriptor range; applied under the audio lock, arrays re-pulled (8551-8678) — done in slice 1
 - [U] String settings as text fields (8680-8706) — done in slice 1
-- [U] Generic arrays: standalone column with per-row x and "+ Add row" (8916-8946) — slice 6 (tables)
-- [U] Grouped arrays (a table): columns side by side, one row count, row x, "+ Add row", pushed together (8947-9025) — slice 6
-- [U] ExplicitPartials: mult2/ampl2 columns disabled while evolve is off (8839-8851, 8989-8998) — slice 6
+- [U] Generic arrays: standalone column with per-row x and "+ Add row" (8916-8946) — done in slice 6 (a typed cell applies when it is committed, as one step)
+- [U] Grouped arrays (a table): columns side by side, one row count, row x, "+ Add row", pushed together (8947-9025) — done in slice 6
+- [U] ExplicitPartials: mult2/ampl2 columns disabled while evolve is off (8839-8851, 8989-8998) — done in slice 6 (the editor keeps the second columns equal to the first while evolve is off: ruling 13)
 
 ### 11. Per-type editors in Properties
 
-- [U] Envelope: Preset combo (engine's preset list, upper-cased) + Apply, laying out the stages with defaults (9077-9108, 1009-1024) — slice 6
-- [U] Envelope: stage table Pct/Start/End/Curve/Power/Min Secs/Max Secs, drag fields, per-row x, "+ Add Stage" continuing the previous end value (9031-9213) — slice 6
-- [U] Envelope (all envelope types): a 256-point plot of the stage shape (9215-9278) — slice 6
+- [U] Envelope: Preset combo (engine's preset list, upper-cased) + Apply, laying out the stages with defaults (9077-9108, 1009-1024) — done in slice 6 (the choice is the panel's, not kept per node)
+- [U] Envelope: stage table Pct/Start/End/Curve/Power/Min Secs/Max Secs, drag fields, per-row x, "+ Add Stage" continuing the previous end value (9031-9213) — done in slice 6 (a dragged cell is one undo step and is heard at the release; in seconds mode the first column is headed Secs and drags to 99)
+- [U] Envelope (all envelope types): a 256-point plot of the stage shape (9215-9278) — done in slice 6, changed (the page's ruling 2): the plot is the envelope as it runs over a note of the keyboard's length, with its time mode, clamps, timeScale and min/max
 - [U] Envelope minValue/maxValue as real pins (475-490) — done in slice 1
-- [U] CurveNode: Properties pane IS the curve editor: "in: source", header "label -> destination" (dynamic pin "(per note)" or pin) (8464-8475, 6656-6680, 6785-6794) — slice 6
-- [U] CurveNode: mode points|expressions, interp linear|logx|loglog, with tooltips (6795-6828) — slice 6
-- [U] CurveNode points: x/y table, x re-sorted on commit, x min 0.0001, x per row (needs >2), "+ point" doubling x; log-x plot through the engine; double-click the plot opens the shape editor (6840-6928) — slice 6
-- [U] CurveNode expressions: rows x | form (a*x+b, a*x^p) | a | b/p | x, "+ point", extrapolating log-x plot an octave past the ends; switching in seeds one row (6682-6783, 6799-6806) — slice 6
-- [U] SegmentSource: shape preview through the engine's interpolator; double-click opens the shape editor (8708-8770) — slice 6
-- [U] SegmentSource values edited as point rows # | Width | Value | x, "+ point", odd tail healed (8853-8915) — slice 6
-- [U] Shaper: transfer-curve preview (-1.5..1.5) through the engine; double-click opens the shape editor (8772-8806) — slice 6
+- [U] CurveNode: Properties pane IS the curve editor: "in: source", header "label -> destination" (dynamic pin "(per note)" or pin) (8464-8475, 6656-6680, 6785-6794) — done in slice 6 (it also draws the node's pins)
+- [U] CurveNode: mode points|expressions, interp linear|logx|loglog, with tooltips (6795-6828) — done in slice 6
+- [U] CurveNode points: x/y table, x re-sorted on commit, x min 0.0001, x per row (needs >2), "+ point" doubling x; log-x plot through the engine; double-click the plot opens the shape editor (6840-6928) — done in slice 6 (the plot is drawn whatever the first x, along the curve's own axis; x held above 0 only on a log interp)
+- [U] CurveNode expressions: rows x | form (a*x+b, a*x^p) | a | b/p | x, "+ point", extrapolating log-x plot an octave past the ends; switching in seeds one row (6682-6783, 6799-6806) — done in slice 6
+- [U] SegmentSource: shape preview through the engine's interpolator; double-click opens the shape editor (8708-8770) — done in slice 6 (the engine's own pass)
+- [U] SegmentSource values edited as point rows # | Width | Value | x, "+ point", odd tail healed (8853-8915) — done in slice 6 (an odd tail is not shown and the next edit writes it away; the time mode is pinned here too)
+- [U] Shaper: transfer-curve preview (-1.5..1.5) through the engine; double-click opens the shape editor (8772-8806) — done in slice 6, changed (the page's rulings 2 and 3): the preview has the bends and the morph in it, and the curve is point rows in the panel
 - [U] Output node: polyphony drag 1..32 (9281-9294) — done in slice 2 (in the panel when nothing is selected, ruling 9)
 - [U] Output node: sustaining checkbox, onsets text (comma list), glide ms 0..100 written only once set (9296-9332, 241-255, 2864-2885) — done in slice 2 (in the panel when nothing is selected, ruling 9)
 - [U] Instrument-block keys the panel does not show (release, volume...) carried through save (638-641, 1515-1518, 2851-2856) — not applicable (checked: the block is the five keys the engine reads, all of them saved; any other key is refused at load)
@@ -377,24 +393,24 @@ Node right-click menu (10409-10633): see sections 5, 7, 8, 9 below.
 
 ### 12. Shape editor window (5375-6654, about 1,280 lines)
 
-- [U] Open by double-clicking a Curve, Segment or Shaper preview; window "Shape — <label>" (5530-5559, 5722-5788) — slice 6
-- [U] Toolbar: log x (not for Shaper), Fit, units readout "x: samples|seconds" for Segment, point count, read-only above 512 points (5790-5810, 5953-5959) — slice 6
-- [U] Canvas: grid with labels (decades on log x), engine-evaluated curve overlaid on the grey editing skeleton, points lit on hover, "(x, y)" readout (6056-6112, 6164-6272, 6344-6367) — slice 6
-- [U] Left-click empty canvas: insert a point and drag it; left-drag a point; Shift-drag slides the tail (6403-6492, 6577-6609) — slice 6
-- [U] Right-click a point: delete it (keeps at least 1 or 2) (6493-6513) — slice 6
-- [U] Wheel zooms x around the cursor, Shift+wheel zooms y; middle-drag pans; works read-only (6543-6576) — slice 6
-- [U] Shaper: right-click a segment to create a curvature override and drag it vertically; left-drag its orange dot; right-click the dot to reset; green override curves (6314-6342, 6514-6540, 6611-6637) — slice 6
-- [U] Shaper: Clear overrides (confirm) (5960-5983) — slice 6
-- [U] Shaper: Preset combo (bow, reed1, reed2, lip, jet, hard, sine, saw, triangle) and one-step Revert (5468-5522, 5899-5949) — slice 6
-- [U] Shaper: Clear to identity (confirm) (5866-5898) — slice 6
-- [U] Shaper morph: Add Morph (B = copy of A), A|B radio (Stick|Slip under hysteresis), Remove Morph keeping the active curve (confirm); B ghosted, live blend drawn from the morph pin; inserts/deletes mirrored on both curves (5811-5865, 6274-6312, 6433-6488, 6498-6510) — slice 6
-- [U] Segment: "Generate — Pulse Train" panel: pulses, width, widthRamp, spacing, spacingRamp, peakEnd, varPct, bipolar, seed; Generate (new seed), Reuse seed; forces timeMode samples (5416-5466, 5985-6035) — slice 6
-- [U] Segment: Show variance ghosts (three re-randomised traces when widthVarPct/valVarPct > 0) (6017-6021, 6114-6162) — slice 6
-- [U] Segment edits pin auto timeMode to explicit before changing values (5668-5705) — slice 6
+- [U] Open by double-clicking a Curve, Segment or Shaper preview; window "Shape — <label>" (5530-5559, 5722-5788) — done in slice 6
+- [U] Toolbar: log x (not for Shaper), Fit, units readout "x: samples|seconds" for Segment, point count, read-only above 512 points (5790-5810, 5953-5959) — done in slice 6
+- [U] Canvas: grid with labels (decades on log x), engine-evaluated curve overlaid on the grey editing skeleton, points lit on hover, "(x, y)" readout (6056-6112, 6164-6272, 6344-6367) — done in slice 6 (everything drawn beside the points is the engine's own answer)
+- [U] Left-click empty canvas: insert a point and drag it; left-drag a point; Shift-drag slides the tail (6403-6492, 6577-6609) — done in slice 6, changed (the page's ruling 9): a click on a point holds it without moving it, and nothing is written until it moves
+- [U] Right-click a point: delete it (keeps at least 1 or 2) (6493-6513) — done in slice 6
+- [U] Wheel zooms x around the cursor, Shift+wheel zooms y; middle-drag pans; works read-only (6543-6576) — done in slice 6
+- [U] Shaper: right-click a segment to create a curvature override and drag it vertically; left-drag its orange dot; right-click the dot to reset; green override curves (6314-6342, 6514-6540, 6611-6637) — done in slice 6
+- [U] Shaper: Clear overrides (confirm) (5960-5983) — done in slice 6 (both curves' bends: ruling 24)
+- [U] Shaper: Preset combo (bow, reed1, reed2, lip, jet, hard, sine, saw, triangle) and one-step Revert (5468-5522, 5899-5949) — presets done in slice 6; Revert dropped (the page's ruling 10: Undo does its work)
+- [U] Shaper: Clear to identity (confirm) (5866-5898) — done in slice 6
+- [U] Shaper morph: Add Morph (B = copy of A), A|B radio (Stick|Slip under hysteresis), Remove Morph keeping the active curve (confirm); B ghosted, live blend drawn from the morph pin; inserts/deletes mirrored on both curves (5811-5865, 6274-6312, 6433-6488, 6498-6510) — done in slice 6 (the ghost and the blend are the engine's)
+- [U] Segment: "Generate — Pulse Train" panel: pulses, width, widthRamp, spacing, spacingRamp, peakEnd, varPct, bipolar, seed; Generate (new seed), Reuse seed; forces timeMode samples (5416-5466, 5985-6035) — done in slice 6
+- [U] Segment: Show variance ghosts (three re-randomised traces when widthVarPct/valVarPct > 0) (6017-6021, 6114-6162) — done in slice 6 (the ghosts are the engine's own redraws; not drawn, with words, when a varPct pin is wired)
+- [U] Segment edits pin auto timeMode to explicit before changing values (5668-5705) — done in slice 6 (in the one edit the panel and the window share)
 
 ### 13. Parameter mapping dialog
 
-- [U] Edit > Parameter mapping...: read-only table Target | Kind (dynamic pin / fixed pin) | Driven by | Shape (curve/direct), traced back to a Note node, "Nothing in this patch is driven by the note." (6930-7028) — slice 6 ("the mapping table"; section 10 deletes "the legacy parts of the mapping dialog", which this version no longer has)
+- [U] Edit > Parameter mapping...: read-only table Target | Kind (dynamic pin / fixed pin) | Driven by | Shape (curve/direct), traced back to a Note node, "Nothing in this patch is driven by the note." (6930-7028) — done in slice 6, changed by Matt (2026-12-02, "Yes, curves only."): the table lists only what a note's field drives directly or through curves; 3 rows on the oboe where the old rule gave 19
 
 ### 14. Live play
 
@@ -448,14 +464,14 @@ Node right-click menu (10409-10633): see sections 5, 7, 8, 9 below.
 
 - [U] Waveforms tab: an "Output" strip (mono) and one strip per node with a capture, Envelope-family strips in their own colour (11314-11406) — done in slice 4 (the Output strip is the render as one line; a Note's nodes get none, as before; a node renamed after a Generate keeps its strip)
 - [U] Each strip peak-normalised with +peak/-peak in the margin, min/max columns from a 64-sample mipmap (10639-10767) — done in slice 4 (each column is exactly its own samples; a strip is at least three lines of text high); changed by ruling 42 (Matt 2026-12-01): an envelope's strip runs between its own least and greatest with no zero line, and the margin's two figures are the values at the plot's top and bottom
-- [U] Zoom arrows (1x..4096x), Fit, Columns 1..4, Envelopes on/off, horizontal scroll slider (11325-11366) — done in slice 4 (Fit has no upper limit, as before; the Scrub slider: slice 6)
+- [U] Zoom arrows (1x..4096x), Fit, Columns 1..4, Envelopes on/off, horizontal scroll slider (11325-11366) — done in slice 4 (Fit has no upper limit, as before); the Scrub slider: done in slice 6
 - [U] Wheel scrolls, Ctrl+wheel zooms, left-drag scrolls (11467-11492) — done in slice 4 (a part of a wheel notch scrolls its part; a drag begins on the strips)
 - [U] Keep the zoom and scroll across Generates; first render auto-fits (3201-3210) — done in slice 4 (the first fit uses the real width; the scroll is kept inside a shorter take)
 - [U] Pop out any time-domain strip (arrow button) into its own window with its own zoom, Fit, scroll, wheel/Ctrl+wheel (3213-3222, 11453-11460, 11533-11626) — done in slice 4 (and the pane's drag and keys; closing one moves no other)
 - [U] Spectrum tab: Hann-windowed 8192-point FFT of the middle of the last render, log-frequency 20 Hz..Nyquist, -100..+6 dB grid, hover crosshair "Hz dB" readout, "No render yet" (10769-10964) — done in slice 4 (at the render's own rate, made again after every Generate; the 0 dB line drawn)
-- [U] Partials strip (Full/Sequence/Explicit): bars per partial with rolloff applied, _1 and faded _2 side by side, x ticks, peak label, hover "p i m1 a1 m2 a2" (10979-11176) — slice 6
-- [U] Scrub slider (0..1): amber bars of the evolving partials at that point of the render from 100 envelope snapshots (3123-3134, 4129-4160, 11089-11133, 11351-11354) — slice 6
-- [U] Formant strip (Peaks/Bands/Sequence): gain vs log frequency 20 Hz-20 kHz filled, grid, peak label, hover "Hz gain" (11178-11312) — slice 6
+- [U] Partials strip (Full/Sequence/Explicit): bars per partial with rolloff applied, _1 and faded _2 side by side, x ticks, peak label, hover "p i m1 a1 m2 a2" (10979-11176) — done in slice 6
+- [U] Scrub slider (0..1): amber bars of the evolving partials at that point of the render from 100 envelope snapshots (3123-3134, 4129-4160, 11089-11133, 11351-11354) — done in slice 6 (a pin that holds a number reads as that number; the bars on a set that evolves)
+- [U] Formant strip (Peaks/Bands/Sequence): gain vs log frequency 20 Hz-20 kHz filled, grid, peak label, hover "Hz gain" (11178-11312) — done in slice 6 (a FormantSequence whose blend is wired is shown at blend 0 and says so)
 - [D] Pop-out for Partials/Formant strips: disabled, "isn't wired" (11441-11451)
 - [D] Output L and R displays: none exist (the Output strip is the mono render, 11387-11389)
 
@@ -470,9 +486,9 @@ Node right-click menu (10409-10633): see sections 5, 7, 8, 9 below.
 - [U] Save adds the file to Open Recent (3104-3112) — done in slice 2
 - [U] Playback reads a temp file %TEMP%/mforce_playback.json when the graph is dirty or a Listen tap is on (3136-3164) — internal; the live paths serialise in memory (4248-4255, 4052-4053)
 - [U] Recent files persisted in mforce_recents.json in the working directory, normalised and de-duplicated (2165-2220) — done in slice 1 (%APPDATA%, 13.8)
-- [U] Per-feature folder memory (open, save, wav, audition, passage, chords) and the curated folder in mforce_ui_settings.json in the working directory (2235-2296, 1228-1250) — a patch's open and save: done in slice 2, kept in %APPDATA%\MForce\; the other kinds with each feature's slice
+- [U] Per-feature folder memory (open, save, wav, audition, passage, chords) and the curated folder in mforce_ui_settings.json in the working directory (2235-2296, 1228-1250) — a patch's open and save: done in slice 2, kept in %APPDATA%\MForce\; the other kinds: done with their slices (wav, passage and chords in slice 3; the audition's two folders in slice 6)
 - [U] ImGui's imgui.ini in the working directory (floating window sizes; the dock layout is rebuilt each launch) (12321-12341, 12638) — done in slice 1 (%APPDATA%)
-- [U] WAV out (16-bit stereo) (7724-7749) and WAV in for audition (5006-5035) — WAV out: done in slice 3; WAV in for audition: slice 6
+- [U] WAV out (16-bit stereo) (7724-7749) and WAV in for audition (5006-5035) — WAV out: done in slice 3; WAV in for audition: done in slice 6 (both channels)
 - [U] Text files .psg/.chd/.txt for passages and chords (7773-7805) — done in slice 3
 - [D] Templates, import, export of other formats, autosave: none exist
 - [U] Unsaved-changes prompt on window close, taskbar close and File > Quit: Save / Don't Save / Cancel; a cancelled Save dialog keeps the prompt (689-695, 12309-12316, 12411-12437, 13420-13462) — done in slice 1
@@ -490,15 +506,15 @@ Node right-click menu (10409-10633): see sections 5, 7, 8, 9 below.
 
 ### 19. Audition window (4880-5373, about 495 lines)
 
-- [U] Source folder Browse (real folder picker, remembered) and its path; "Variant i of n: file" (4953-5004, 5157-5183) — slice 6
-- [U] Prev, Play/Stop, Repeat, Next, Auto-advance through the folder's WAVs; click a WAV in the list to play it (5037-5086, 5185-5231) — slice 6
-- [U] Closing the window stops its audio; opening re-scans the target list (5137-5146) — slice 6
-- [U] Save...: modal, pauses playback, name pre-filled, Overwrite if exists, copies <variant>.patch.json to the target folder, resumes on close (5088-5134, 5202-5218, 5326-5372) — slice 6
-- [U] Target folder Browse (persisted) and its patch list; select and Delete then Enter deletes the file from disk (permanent), Esc cancels (5237-5324) — slice 6
+- [U] Source folder Browse (real folder picker, remembered) and its path; "Variant i of n: file" (4953-5004, 5157-5183) — done in slice 6 (the folder itself is remembered and listed again)
+- [U] Prev, Play/Stop, Repeat, Next, Auto-advance through the folder's WAVs; click a WAV in the list to play it (5037-5086, 5185-5231) — done in slice 6 (the transport's Stop, Play and Generate end the audition; a WAV plays at its own rate)
+- [U] Closing the window stops its audio; opening re-scans the target list (5137-5146) — done in slice 6
+- [U] Save...: modal, pauses playback, name pre-filled, Overwrite if exists, copies <variant>.patch.json to the target folder, resumes on close (5088-5134, 5202-5218, 5326-5372) — done in slice 6 (the words after Save go to the status line; a name cannot leave the Target)
+- [U] Target folder Browse (persisted) and its patch list; select and Delete then Enter deletes the file from disk (permanent), Esc cancels (5237-5324) — done in slice 6, changed (the page's ruling 4): no default Target; Delete then Enter moves the patch to patches/old/
 
 ### 20. Robustness and diagnostics
 
-- [U] Crash log mforce_ui_crash.log in the working directory: SEH code, address, access-violation kind, faulting symbol, symbolic stack; C++ exceptions escaping main logged too (11632-11737, 13497-13505) — slice 6
+- [U] Crash log mforce_ui_crash.log in the working directory: SEH code, address, access-violation kind, faulting symbol, symbolic stack; C++ exceptions escaping main logged too (11632-11737, 13497-13505) — done in slice 6, changed (the page's ruling 5): %APPDATA%\MForce\mforce_editor_crash.log, with the stack at the fault or the throw
 - [U] Every playback/structural change serialised against the audio thread (one mutex), streams stopped before a node is destroyed (816-843, 1089-1098, 4583-4626) — done in slice 1 (the new adapter's design)
 
 ### 21. Graph modes

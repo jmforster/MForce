@@ -19,6 +19,84 @@ given.
 
 ## Awaiting
 
+**R36 — the editor, slice 6: shape** (2026-12-02, commits `7a0ff65a`, `6f58bb56`,
+`b22b37e6`, `dddba848`, `e6cc19e2`, `afc21f0d`, `cee51b97`, fix wave
+`96845f3d`; page `docs/architecture/editor-slice6.md`, signed 2026-12-02
+(R35), its section 7 the forty rulings made while building; report
+`docs/autonomy/refactor/reports/2026-12-02-editor-slice6.md`). The last
+slice. Every gate passes (19,284 checks); nothing that renders changed.
+Every gesture below runs under a test that moves the mouse or presses the
+key, except where the list says not. By the parity list
+(`docs/architecture/editor-parity.md`, A10) nothing of the old editor is
+left to restore.
+- **Build and start it** from the repo root:
+  `cmake --build build --config Release --parallel`, then
+  `build\editor\ui_app\Release\mforce_editor.exe patches\library\winds\oboe1.json`
+  Drag the settings panel's left edge wider first: the Envelope's stage
+  table is wider than the panel as it opens.
+- **The Envelope.** Select `Ampl_env`. The plot is the envelope as it
+  runs over a note of the keyboard's length (change Duration and it
+  follows). Drag a cell of the stage table: the plot follows your hand
+  and the keys play the new shape when you let go; one Undo takes the
+  whole drag back. " x ", " + Add Stage ", then a preset and Apply.
+- **A Curve.** Select `Breath_curve` (expressions) and, in
+  `piano_default`, `T60_curve` (points, log) and `__curve_6` (it starts
+  at x = 0: the old editor drew no plot for it). Type an x that changes
+  the order and press Enter: the rows are in order and your number is in
+  the row you typed in.
+- **A table.** `cello_full_range`, `ExplicitPartials1` and
+  `BandSpectrum1` (235 rows): type a cell, " x ", " + Add row ".
+- **The shape editor.** Double-click a preview: a Curve's, the Shaper's
+  (`Junction` on oboe1), a Segment's (`clack` in
+  `patches\library\keys\electric_piano\ep_std.json`). Click empty canvas
+  for a point, drag one (it
+  stops at its neighbours; Shift slides the later ones with it),
+  right-click one to delete, wheel and Shift+wheel to zoom, middle button
+  to pan. On the Shaper: right-click a segment's line and drag to bend
+  it, drag its orange dot, right-click the dot to reset; Add Morph, A and
+  B, a preset, Clear. On a Segment: the pulse-train generator.
+- **Strips.** `patches\library\voice\sing_alto_A.json`: a formant strip
+  and a partials strip in teal, there before any Generate.
+- **Edit > Parameter mapping...** on oboe1: three rows.
+- **File > Audition...**, which no test can try at the real folder
+  picker or by ear: Browse to a folder of WAVs from `mforce_cli
+  --explore`, click one, Prev and Next; choose a Target, Save...; select
+  a saved patch, press Delete then Enter: it should be in `patches\old\`
+  and the status line should say so.
+- **Decided without you, each reversible** (the report's section 6): a
+  new Envelope keeps its ADSR and a new Curve its two knots, every other
+  type starts with its engine object's rows; `sustainLevel` is not a
+  number on an Envelope's panel (it does nothing beside a stage table);
+  in seconds mode the stage table's first column is "Secs"; a drawing
+  that stands a wired pin at its default says so; audition plays both
+  channels and a patch opened ends it; the seven differences the parity
+  check found.
+- **Yours to say:**
+  1. What is wrong or missing at the window, in any words.
+  2. **The mapping table has 3 rows on the oboe, not the 5 I told you.**
+     "Curves only" is built as: a pin is a row when a note's field feeds
+     it directly or through curves, and a Curve's own input is not a row,
+     because the row of the pin it feeds already names it. Say if you
+     want the Curves' inputs listed too.
+  3. **The engine changed in one place the page did not list.**
+     `Partials` gained a read-only query, `partial_level`, and its own
+     cache and sum are now built from the same helpers, so a partial's
+     level is written once and the strip asks the engine for it. The
+     alternative was a copy of that arithmetic in the preview. No render
+     moved (the null, allocation and comp gates). It is an engine
+     interface, so it is yours to refuse.
+  4. **Two interfaces of the page were changed by what step 1 found**
+     (the report's section 2 shows each before and after): a Shaper's
+     shape is set whole (`set_shaper_shape`), and the previews take the
+     patch and a node's name with `Pins`. The names are yours to change.
+  5. **A drag is heard when you let go** (the page's ruling 1, as you
+     signed). Still yours to turn round once you have felt it.
+  6. Lines to strike from or add to the parity list. Slice 6's 43 lines
+     were each checked against the code (A10).
+  7. **The refactor's end.** By your words of 2026-11-23 the pause for
+     outside eyes on the code follows this slice, and features resume on
+     your word after it. R34 (slice 5) is still open beside this.
+
 **R34 — the editor, slice 5: arrange** (2026-11-24, commits `ba975cae`,
 `550b3216`, `0bf3a0c4`, `6a3bdab5`, fix wave `843992d8`; page
 `docs/architecture/editor-slice5.md`, signed 2026-11-24 (R33), its section
@@ -91,7 +169,7 @@ where the list says not. It sits on top of slice 4, which you have tried
   5. Slice 6 (Shape: tables, the Envelope, Curve, Segment and Shaper
      editors, the shape editor window, partials and formants with the
      scrubber, the mapping table, audition, the crash log) is the last.
-     Its page is signed (R35, under Resolved) and its build is under way.
+     It is built: R36, above.
 
 **R24 — Part 8: build** (2026-11-23, commits `5df7dee`, `270bfaa`,
 `97e24ad`, `e5b0760`, `6445a39`, `4f99fab`, fix wave `3ba6354`; design

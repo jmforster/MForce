@@ -518,6 +518,33 @@ curves. The session was at 38 percent of its context (weekly Fable 5
 percent), so SLICE 6'S BUILD BEGAN IN IT, by the order written above;
 `renders/scratch/ed6/rulings.md` and the reports under
 `renders/scratch/ed6/s<N>/` say how far it has come.
+SLICE 6 IS BUILT AND ON MATT'S DESK (2026-12-02, session XXIX): REVIEW
+R36 (above R34, which is still open), report
+`docs/autonomy/refactor/reports/2026-12-02-editor-slice6.md`, the page's
+section 7 (forty rulings), the parity list's A10 (all 43 lines done;
+nothing of the old editor left to restore), CLEANUP 210 to 222. Commits
+`7a0ff65a` (the engine's shape edits and previews), `6f58bb56` and
+`b22b37e6` (the control), `dddba848` (the panel), `e6cc19e2` (the shape
+window), `afc21f0d` (the crash log), `cee51b97` (the strips, the mapping
+and audition windows), fix wave `96845f3d`. Gates all pass, 19,284
+checks; no render moved. One review: no Major, three Minor mended. NEXT IS
+MATT'S: his hand on slices 5 and 6 (R34, R36), then, by his words of
+2026-11-23, the pause for outside eyes on the code; features resume on
+his word after it. NO NEW CAPABILITY IS BUILT MEANWHILE. A fault he finds
+at the window is fixed with a mouse or key test that fails without the
+fix. R36 puts five things to him: the mapping's 3 rows on the oboe (a
+Curve's own input is not listed); `Partials::partial_level` (one engine
+interface more than the page listed); the two interfaces step 1 changed
+(`set_shaper_shape`, the previews taking the patch and `Pins`); a drag
+heard at the release; the refactor's end. HOW IT RAN: step 1 read only
+(twelve contradictions, sixteen questions, two probes that ran), rulings
+in `renders/scratch/ed6/rulings.md`, a brief a step under
+`renders/scratch/ed6/briefs/`, FIVE executors in turn (an executor's own
+word on how full it is runs well ahead of the token count the coordinator
+sees: hand over on its word), each report saved by the coordinator under
+`renders/scratch/ed6/s<N>/` (a subagent cannot write a report file), the
+review and the parity check side by side, one fix wave. main is ahead of
+origin by this session's commits, unpushed.
 Everything below this
 block predates the reset and is history.
 
