@@ -545,6 +545,17 @@ sees: hand over on its word), each report saved by the coordinator under
 `renders/scratch/ed6/s<N>/` (a subagent cannot write a report file), the
 review and the parity check side by side, one fix wave. main is ahead of
 origin by this session's commits, unpushed.
+ON 2026-12-03 (session XXX) MATT CONFIRMED SLICES 5 AND 6: "All is fine
+with 36 and 34." R34 AND R36 ARE UNDER RESOLVED; each thing R36 put to him
+stands as built (the mapping's 3 rows, `Partials::partial_level`,
+`set_shaper_shape` and the previews' `Pins`, a drag heard at the release).
+ALL SIX SLICES OF THE EDITOR ARE BUILT AND CONFIRMED, and by the parity
+list every capability of the old editor is restored: BY HIS MEASURE OF
+2026-11-23 THE REFACTOR IS DONE. WHAT FOLLOWS IS THE PAUSE HE NAMED, for
+his own and outside eyes on the code. THE FREEZE HOLDS UNTIL HIS WORD: no
+feature and no new capability is built or proposed before it. Still open
+with him in REVIEW: R24 and R23. main was level with origin at `dfbbb3b8`
+when the session began.
 Everything below this
 block predates the reset and is history.
 

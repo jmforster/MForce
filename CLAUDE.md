@@ -83,14 +83,16 @@ Replicate legacy functionality of node-based UI to:
     his hand, his three notes of 12-01 built that day and confirmed 12-02,
     "All fixes confirmed", REVIEW R32 resolved; slice 5,
     `docs/architecture/editor-slice5.md`, SIGNED ("Go ahead.") and BUILT
-    11-24 and on his desk, REVIEW R34; slice 6, the last:
+    11-24; slice 6, the last:
     `docs/architecture/editor-slice6.md`, SIGNED 12-02 with its ruling 11
     changed by him ("Yes, curves only": the mapping table lists only what
-    a note's field drives directly or through curves), BUILT 12-02 and on
-    his desk, REVIEW R36; by the parity list nothing of the old editor is
-    left to restore, so what follows is his hand on slices 5 and 6 and
-    then the pause he named; each slice got a page of interfaces for his
-    signature before its code).
+    a note's field drives directly or through curves), BUILT 12-02; slices
+    5 and 6 confirmed by him 12-03, "All is fine with 36 and 34", REVIEW
+    R34 and R36 resolved; each slice got a page of interfaces for his
+    signature before its code). ALL SIX SLICES ARE BUILT AND CONFIRMED and
+    by the parity list every capability of the old editor is restored, so
+    by the measure in the next bullet THE REFACTOR IS DONE (12-03). What
+    follows is the pause he named there. THE FREEZE HOLDS UNTIL HIS WORD.
   + WHEN THE REFACTOR IS DONE (Matt 2026-11-23): "I want the refactor to
     be entirely done before we resume adding features." Done means "when
     all the capability that existed previously is restored": every slice

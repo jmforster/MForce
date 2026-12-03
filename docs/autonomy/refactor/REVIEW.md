@@ -19,158 +19,6 @@ given.
 
 ## Awaiting
 
-**R36 — the editor, slice 6: shape** (2026-12-02, commits `7a0ff65a`, `6f58bb56`,
-`b22b37e6`, `dddba848`, `e6cc19e2`, `afc21f0d`, `cee51b97`, fix wave
-`96845f3d`; page `docs/architecture/editor-slice6.md`, signed 2026-12-02
-(R35), its section 7 the forty rulings made while building; report
-`docs/autonomy/refactor/reports/2026-12-02-editor-slice6.md`). The last
-slice. Every gate passes (19,284 checks); nothing that renders changed.
-Every gesture below runs under a test that moves the mouse or presses the
-key, except where the list says not. By the parity list
-(`docs/architecture/editor-parity.md`, A10) nothing of the old editor is
-left to restore.
-- **Build and start it** from the repo root:
-  `cmake --build build --config Release --parallel`, then
-  `build\editor\ui_app\Release\mforce_editor.exe patches\library\winds\oboe1.json`
-  Drag the settings panel's left edge wider first: the Envelope's stage
-  table is wider than the panel as it opens.
-- **The Envelope.** Select `Ampl_env`. The plot is the envelope as it
-  runs over a note of the keyboard's length (change Duration and it
-  follows). Drag a cell of the stage table: the plot follows your hand
-  and the keys play the new shape when you let go; one Undo takes the
-  whole drag back. " x ", " + Add Stage ", then a preset and Apply.
-- **A Curve.** Select `Breath_curve` (expressions) and, in
-  `piano_default`, `T60_curve` (points, log) and `__curve_6` (it starts
-  at x = 0: the old editor drew no plot for it). Type an x that changes
-  the order and press Enter: the rows are in order and your number is in
-  the row you typed in.
-- **A table.** `cello_full_range`, `ExplicitPartials1` and
-  `BandSpectrum1` (235 rows): type a cell, " x ", " + Add row ".
-- **The shape editor.** Double-click a preview: a Curve's, the Shaper's
-  (`Junction` on oboe1), a Segment's (`clack` in
-  `patches\library\keys\electric_piano\ep_std.json`). Click empty canvas
-  for a point, drag one (it
-  stops at its neighbours; Shift slides the later ones with it),
-  right-click one to delete, wheel and Shift+wheel to zoom, middle button
-  to pan. On the Shaper: right-click a segment's line and drag to bend
-  it, drag its orange dot, right-click the dot to reset; Add Morph, A and
-  B, a preset, Clear. On a Segment: the pulse-train generator.
-- **Strips.** `patches\library\voice\sing_alto_A.json`: a formant strip
-  and a partials strip in teal, there before any Generate.
-- **Edit > Parameter mapping...** on oboe1: three rows.
-- **File > Audition...**, which no test can try at the real folder
-  picker or by ear: Browse to a folder of WAVs from `mforce_cli
-  --explore`, click one, Prev and Next; choose a Target, Save...; select
-  a saved patch, press Delete then Enter: it should be in `patches\old\`
-  and the status line should say so.
-- **Decided without you, each reversible** (the report's section 6): a
-  new Envelope keeps its ADSR and a new Curve its two knots, every other
-  type starts with its engine object's rows; `sustainLevel` is not a
-  number on an Envelope's panel (it does nothing beside a stage table);
-  in seconds mode the stage table's first column is "Secs"; a drawing
-  that stands a wired pin at its default says so; audition plays both
-  channels and a patch opened ends it; the seven differences the parity
-  check found.
-- **Yours to say:**
-  1. What is wrong or missing at the window, in any words.
-  2. **The mapping table has 3 rows on the oboe, not the 5 I told you.**
-     "Curves only" is built as: a pin is a row when a note's field feeds
-     it directly or through curves, and a Curve's own input is not a row,
-     because the row of the pin it feeds already names it. Say if you
-     want the Curves' inputs listed too.
-  3. **The engine changed in one place the page did not list.**
-     `Partials` gained a read-only query, `partial_level`, and its own
-     cache and sum are now built from the same helpers, so a partial's
-     level is written once and the strip asks the engine for it. The
-     alternative was a copy of that arithmetic in the preview. No render
-     moved (the null, allocation and comp gates). It is an engine
-     interface, so it is yours to refuse.
-  4. **Two interfaces of the page were changed by what step 1 found**
-     (the report's section 2 shows each before and after): a Shaper's
-     shape is set whole (`set_shaper_shape`), and the previews take the
-     patch and a node's name with `Pins`. The names are yours to change.
-  5. **A drag is heard when you let go** (the page's ruling 1, as you
-     signed). Still yours to turn round once you have felt it.
-  6. Lines to strike from or add to the parity list. Slice 6's 43 lines
-     were each checked against the code (A10).
-  7. **The refactor's end.** By your words of 2026-11-23 the pause for
-     outside eyes on the code follows this slice, and features resume on
-     your word after it. R34 (slice 5) is still open beside this.
-
-**R34 — the editor, slice 5: arrange** (2026-11-24, commits `ba975cae`,
-`550b3216`, `0bf3a0c4`, `6a3bdab5`, fix wave `843992d8`; page
-`docs/architecture/editor-slice5.md`, signed 2026-11-24 (R33), its section
-6 the thirty-five rulings made while building; report
-`docs/autonomy/refactor/reports/2026-11-24-editor-slice5.md`). Every gate
-passes (17,276 checks); nothing that renders changed. Every gesture
-below runs under a test that moves the mouse or presses the key, except
-where the list says not. It sits on top of slice 4, which you have tried
-(R32, under Resolved).
-- **Start it** from the repo root:
-  `build\editor\ui_app\Release\mforce_editor.exe patches\library\winds\oboe1.json`
-  Press F first: the file's saved view frames its groups partly off
-  screen.
-- **Groups.** The oboe has three (Breath, Drive, Delay), each one purple
-  node with a pin for each wire that crosses its edge. Double-click one
-  to go in; the breadcrumb above the canvas goes back up. Inside Drive,
-  `Drive_inputs.source1` reads "<- WhiteNoise": it is fed from outside
-  the group.
-- **Select several.** Drag a box on empty canvas; Ctrl and a click adds
-  or takes out, on a node or on one of its pins; drag any of them and
-  all move, one Undo. The panel says "N selected".
-- **Make and change groups.** Select two nodes, right-click one, "Group
-  selection (2)". Then "Add to group", "Remove from", "Ungroup" (a
-  group's menu), and a group's name in the panel (Enter applies it).
-  Select a group and press Delete: it goes with everything in it, and one
-  Undo brings it all back.
-- **Wormholes.** Right-click a wire: it now runs through two small violet
-  nodes, and the status line says so. Select one to see the span to its
-  twin; double-click to jump to the twin. The oboe has a pair already,
-  one half in Delay and one in Drive.
-- **Copy, cut, paste.** Ctrl+C, Ctrl+V, Ctrl+X, the Edit menu, "Copy (n)"
-  on a node's menu, "Paste" at the top of the create menu (it lands where
-  you clicked). Open a second editor and paste there: it goes through
-  the system's clipboard. Ctrl+V while typing in a field pastes into the
-  field.
-- **Duplicate and Replace with** on a node's menu. Replace a WhiteNoise
-  with a RedNoise: its wires stay, and the status names anything the new
-  type had no place for.
-- **Listen to a group**: "Listen here" on its menu, or the "Listen: Patch
-  | Group" switch at the breadcrumb's right while inside one.
-- **MIDI, which no test can try at a real port.** With a keyboard plugged
-  in before the start, its keys should hold notes (Live checked or not),
-  the wheel and aftertouch should reach the patch, and the transport's
-  "MIDI:" box should name it. Plugged in later: open the box and choose
-  it.
-- **The build stamp.** The window's title ends "[build MM-DD HH:MM
-  @commit]". The red banner should appear only when a source is newer
-  than the last build; if you see it now, say so.
-- **Decided without you, each reversible** (the report's section 6): a
-  new group is selected when made; F inside a group frames it at the
-  top-left rather than centring it; a pin fed from outside the level you
-  are in names its source in grey; a failed paste says "Paste failed:"
-  and why; the node list in the panel also lists groups; the stale
-  banner measures against the last build, not the program's own time
-  (the page's ruling 14, amended: a header that nothing compiles would
-  otherwise have said STALE for ever).
-- **Yours to say:**
-  1. What is wrong or missing at the window, in any words.
-  2. **Cut on a group: answered (2026-11-24, "Leave it").** Cut leaves a
-     selected group in place and says so; Delete takes it with everything
-     in it. The page you signed had said both take it; ruling 30 amended
-     that for Cut (a group cannot be copied, so a cut would destroy what
-     never reached the clipboard), and you confirmed it.
-  3. **A copy carries its seed** (the page's ruling 2, as you signed): a
-     copied or duplicated noise node plays the same noise as its
-     original. Still yours to turn round.
-  4. Lines to strike from or add to the parity list
-     (`docs/architecture/editor-parity.md`). Slice 5's 38 lines were each
-     checked against the code (A9).
-  5. Slice 6 (Shape: tables, the Envelope, Curve, Segment and Shaper
-     editors, the shape editor window, partials and formants with the
-     scrubber, the mapping table, audition, the crash log) is the last.
-     It is built: R36, above.
-
 **R24 — Part 8: build** (2026-11-23, commits `5df7dee`, `270bfaa`,
 `97e24ad`, `e5b0760`, `6445a39`, `4f99fab`, fix wave `3ba6354`; design
 `docs/architecture/part8-build.md`, signed 11-22; report
@@ -640,6 +488,10 @@ answer any time), and the consequences of the two deletions are named.
 - Refuter: byte-identity upheld with the refuter's own A/B (the eleven rewritten scope files and three controls 14/14, eight synthetics of its own 8/8, five archived copies through the tool); no Critical; two Majors, both in the editor's new Preset Apply (the cached `sustainLevel` — 0 on every two- or three-stage node — pushed over a fresh ADSR's four slots, and that push outside the audio lock); three Minors (the tool carried keys a class never read into a form that reads them, seven archived files would have moved; the refusal test pinned one knob of eleven; the whole-corpus roundtrip gate permanently red since 3.2); two Flags. The wave (`b1d0222`) fixed all but the standing Flag — Apply re-pulls under the lock through one function with a headless `--apply-preset` twin that proved it on `bassoon1` and `reed_test`; the tool drops the dead keys by name; the gate's known set is the backlog-79 six and the run is green. Re-review: closeable, nothing introduced, four Flags — two one-line fixes taken (an upper-case preset name; an ASCII note), one coverage correction accepted (the three in-scope `as` nodes are dead in the render, so `as` is render-pinned by the synthetic sets and the tests, not by the scope — CLEANUP 30), one stale scratch label.
 
 ## Resolved
+
+**R36 — the editor, slice 6: shape** — CONFIRMED 2026-12-03 (Matt): "All is fine with 36 and 34." Nothing wrong or missing at the window. He spoke to none of the things put to him one by one, so each stands as built, and that reading is the session's: the mapping table lists a pin that a note's field feeds directly or through curves, and not a Curve's own input (3 rows on the oboe); `Partials::partial_level` stays in the engine; `set_shaper_shape` and the previews taking the patch and a node's name with `Pins` keep their names; a drag is heard at the release; no line of the parity list is struck or added. With R34 this closes the editor's six slices: by `docs/architecture/editor-parity.md` (A10) every capability of the old editor is restored, which is his measure of the refactor done (2026-11-23). What follows is the pause he named for outside eyes on the code; features resume on his word after it. Commits `7a0ff65a`, `6f58bb56`, `b22b37e6`, `dddba848`, `e6cc19e2`, `afc21f0d`, `cee51b97`, fix wave `96845f3d`; page `docs/architecture/editor-slice6.md` (section 7, the forty rulings made while building); report `docs/autonomy/refactor/reports/2026-12-02-editor-slice6.md`. The list of what to try that stood here is in this file's history at `dfbbb3b8`.
+
+**R34 — the editor, slice 5: arrange** — CONFIRMED 2026-12-03 (Matt): "All is fine with 36 and 34." Nothing wrong or missing at the window. Cut on a group was answered on 2026-11-24 ("Leave it": Cut leaves a selected group in place and says so, Delete takes it with everything in it). He did not turn round the ruling that a copy carries its seed, so it stands as signed, and no line of the parity list is struck or added (that reading is the session's). Commits `ba975cae`, `550b3216`, `0bf3a0c4`, `6a3bdab5`, fix wave `843992d8`; page `docs/architecture/editor-slice5.md` (section 6, the thirty-five rulings made while building); report `docs/autonomy/refactor/reports/2026-11-24-editor-slice5.md`. The list of what to try that stood here is in this file's history at `dfbbb3b8`.
 
 **R35 — slice 6's page: shape** — SIGNED 2026-12-02 (Matt): "Yes, curves only. All fixes confirmed, and slice 6 signed. Proceed if this session still has "room", otherwise start in new session." Fourteen of the page's fifteen rulings as written (`docs/architecture/editor-slice6.md`), and the eleventh changed by him: the mapping table lists only what a note's field drives directly or through curves, where the page had kept the old rule (every pin downstream of the note, 19 rows on the oboe) and asked. He spoke to none of the five put first (a drag is heard at the release; a preview shows what renders; the Shaper's curve as point rows; audition never deletes a file; the crash log in `%APPDATA%\MForce\`): read as accepted with the signature, and that reading is the session's. The build began the same day, in session XXIX, from the read kept at `renders/scratch/ed6/old_read.md`.
 
