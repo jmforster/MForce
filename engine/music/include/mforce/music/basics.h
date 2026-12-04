@@ -113,8 +113,8 @@ struct PitchDef {
 // ===== Pitch =====
 
 struct Pitch {
-  const PitchDef* pitchDef;
-  int octave;
+  const PitchDef* pitchDef{nullptr};
+  int octave{0};
 
   float note_number() const { return float(octave * 12 + pitchDef->offset); }
 
@@ -149,8 +149,8 @@ struct ScaleDef {
 // ===== Scale =====
 
 struct Scale {
-  const PitchDef* pitchDef;
-  const ScaleDef* scaleDef;
+  const PitchDef* pitchDef{nullptr};
+  const ScaleDef* scaleDef{nullptr};
 
   int length() const { return scaleDef->length(); }
   int offset() const { return pitchDef->offset; }
@@ -230,9 +230,9 @@ struct Scale {
 // ===== Key =====
 
 struct Key {
-  const PitchDef* pitchDef;
-  KeyType type;
-  int sharps, flats;
+  const PitchDef* pitchDef{nullptr};
+  KeyType type{KeyType::Major};
+  int sharps{0}, flats{0};
   Scale scale;
 
   std::string to_string() const {
@@ -309,7 +309,7 @@ struct ChordDef {
 
 struct Chord {
   Pitch root;
-  const ChordDef* def;
+  const ChordDef* def{nullptr};
   int inversion{0};
   int spread{0};
   float dur{1.0f};

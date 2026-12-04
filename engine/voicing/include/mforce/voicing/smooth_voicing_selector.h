@@ -56,10 +56,10 @@ class SmoothVoicingSelector : public VoicingSelector {
 
     struct Candidate {
       Chord chord;
-      float vl;
-      int common;
-      float melody;
-      bool sameAsPrev; // identical voicing to the previous chord (the repeat penalty)
+      float vl{0.0f};
+      int common{0};
+      float melody{0.0f};
+      bool sameAsPrev{false}; // identical voicing to the previous chord (the repeat penalty)
     };
     std::vector<Candidate> cands;
 

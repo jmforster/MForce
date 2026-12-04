@@ -37,11 +37,11 @@ inline int note_name_to_semitone(char n) {
 
 struct AbcNote {
     std::string note_name;   // "C","D",..."B" (always uppercase)
-    int octave;              // 4 = middle octave (C4 = middle C)
-    double duration_beats;   // duration in quarter-note beats
-    bool is_rest;
-    int accidental;          // -2..-1=flats, 0=natural, +1..+2=sharps
     static constexpr int ACC_DEFAULT = -99; // use key signature default
+    int octave{4};              // 4 = middle octave (C4 = middle C)
+    double duration_beats{0.0}; // duration in quarter-note beats
+    bool is_rest{false};
+    int accidental{ACC_DEFAULT}; // -2..-1=flats, 0=natural, +1..+2=sharps
 };
 
 struct KeySignature {

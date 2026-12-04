@@ -68,6 +68,10 @@ struct ExplicitPartials final : Partials {
   }
 
 protected:
+  // The working arrays, from the user's columns. A table arrives one column
+  // at a time (a patch build sets each array in turn), so its columns differ
+  // in length until the last is in: the layout holds the rows every column
+  // has, as FormantPeaks and Envelope lay out theirs.
   void init_arrays() override {
     if (mult1.values.empty()) {
       init_arrays_defaults();
@@ -78,10 +82,12 @@ protected:
     layout_.ampl1 = ampl1.values;
     layout_.ampl2 = ampl2.values;
 
-    int n = int(layout_.mult1.size());
-    layout_.po1.resize(n);
-    layout_.po2.resize(n);
-    for (int i = 0; i < n; ++i) {
+    const size_t n = std::min({layout_.mult1.size(), layout_.mult2.size(),
+                               layout_.ampl1.size(), layout_.ampl2.size()});
+    for (auto* column : {&layout_.mult1, &layout_.mult2, &layout_.ampl1, &layout_.ampl2,
+                         &layout_.po1, &layout_.po2})
+      column->resize(n);
+    for (size_t i = 0; i < n; ++i) {
       layout_.po1[i] = std::fmod((layout_.mult1[i] - 1.0f) * unitPO1.value, 1.0f);
       layout_.po2[i] = std::fmod((layout_.mult2[i] - 1.0f) * unitPO2.value, 1.0f);
     }

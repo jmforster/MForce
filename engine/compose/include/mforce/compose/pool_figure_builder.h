@@ -14,10 +14,10 @@ namespace mforce {
 // generative weight (how often the model produced it) and drives selection.
 struct PoolAtom {
     MelodicFigure figure;
-    int     noteCount;
-    float   totalBeats;
-    Contour contour;
-    long    count;
+    int     noteCount{0};
+    float   totalBeats{0.0f};
+    Contour contour{Contour::Level};
+    long    count{0};
 };
 
 // Selects a constraint-matching atom from a tagged Markov pool, weighted by the

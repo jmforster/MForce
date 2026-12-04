@@ -38,7 +38,7 @@ const char* family_name(Family f);      // "Oscillators", "Noise", "Wavetable", 
 enum class Shelf { Main, Experimental, None };
 
 struct TypeTag {
-  Family family;
+  Family family = Family::Utility;      // every registration names its own
   const char* label = nullptr;          // null: derived_label(type_name); copied at registration
   Shelf shelf = Shelf::Main;
 };

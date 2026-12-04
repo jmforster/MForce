@@ -36,8 +36,8 @@ inline PitchCurve compile_bend_mordent(const BendMordent& bm) {
 // Slide run input: a single note that the Performer can realize (noteNumber,
 // duration in beats, and optional Slide.speed if this note carries a Slide).
 struct SlideRunNote {
-  float noteNumber;
-  float durationBeats;
+  float noteNumber{0.0f};
+  float durationBeats{0.0f};
   float slideSpeed{0.0f};  // 0 for anchor (no slide); speed value for slide notes
 };
 

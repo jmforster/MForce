@@ -325,16 +325,31 @@ void run_additive_setting_hook_tests() {
 // ExplicitPartials keeps the four user arrays equal and in step with
 // maxPartials, and mirrors _1 into _2 while evolve is off.
 void run_additive_explicit_array_tests() {
-    // The user's copies arrive in any order; mult1 last keeps each rebuild in range.
+    // The columns arrive one at a time, in the order a patch build sets them:
+    // until the last is in, the layout holds the rows every column has.
     ExplicitPartials e;
-    e.set_array("mult2", {1.0f, 2.1f, 3.2f});
-    e.set_array("ampl2", {0.5f, 0.4f, 0.3f});
-    e.set_array("ampl1", {1.0f, 0.5f, 0.25f});
     e.set_array("mult1", {1.0f, 2.0f, 3.0f});
+    CHECK(e.partial_count() == 0);                         // no row is whole yet
+    e.set_array("ampl1", {1.0f, 0.5f, 0.25f});
+    e.set_array("mult2", {1.0f, 2.1f, 3.2f});
+    CHECK(e.partial_count() == 0);
+    e.set_array("ampl2", {0.5f, 0.4f, 0.3f});
     CHECK(e.get_array("mult2") == std::vector<float>({1.0f, 2.1f, 3.2f}));
     CHECK(e.get_array("ampl1") == std::vector<float>({1.0f, 0.5f, 0.25f}));
     CHECK_NEAR(e.get_setting("maxPartials"), 3.0f, 1e-6f);
     CHECK(e.partial_count() == 3);
+    e.set_setting("rolloff1", 0.0f);                       // no rolloff: a partial's level is its weight
+    CHECK_NEAR(e.partial_level(2, 1.0f, 1.0f, 0.0f).multiplier, 3.2f, 1e-6f);   // the row's mult2, laid out
+    CHECK_NEAR(e.partial_level(2, 1.0f, 1.0f, 0.0f).level, 0.3f, 1e-6f);        // and its ampl2
+
+    // A column left short: the layout is the rows that are whole, in any order of arrival.
+    ExplicitPartials shortColumn;
+    shortColumn.set_array("mult2", {1.0f, 2.1f});
+    shortColumn.set_array("ampl2", {0.5f, 0.4f, 0.3f});
+    shortColumn.set_array("ampl1", {1.0f, 0.5f, 0.25f});
+    shortColumn.set_array("mult1", {1.0f, 2.0f, 3.0f});
+    CHECK(shortColumn.partial_count() == 2);
+    CHECK_NEAR(shortColumn.partial_level(1, 1.0f, 0.0f, 0.0f).multiplier, 2.1f, 1e-6f);
 
     e.set_setting("evolve", 0.0f);                         // turning evolve off mirrors _1 into _2
     CHECK(e.get_array("mult2") == e.get_array("mult1"));

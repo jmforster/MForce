@@ -500,7 +500,7 @@ struct PulseGenerator {
 // articulations, ornaments.
 // ---------------------------------------------------------------------------
 struct FigureUnit {
-  float duration;  // beats
+  float duration{0.0f};  // beats
   int step{0};     // movement in scale degrees from previous note (0 for first)
   bool rest{false}; // true = silence (advance time, don't sound)
   int accidental{0}; // +1=sharp, -1=flat (transient pitch shift, doesn't affect cursor)
@@ -674,7 +674,7 @@ struct ChordRealization {
 
   struct Element {
     PitchSelection selection;
-    float duration;  // beats
+    float duration{0.0f};  // beats
     int direction{DIR_ASCENDING};
     float delay{0.0f};
   };

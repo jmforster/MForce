@@ -40,21 +40,21 @@ struct DynamicMarking {
 // ===========================================================================
 
 struct Note {
-  float noteNumber;
+  float noteNumber{0.0f};
   float velocity{1.0f};
-  float durationBeats;
+  float durationBeats{0.0f};
   Articulation articulation{articulations::Default{}};
   Ornament ornament;
 };
 
 struct Hit {
-  int drumNumber;
+  int drumNumber{0};
   float velocity{1.0f};
   float durationBeats{0.1f};
 };
 
 struct Rest {
-  float durationBeats;
+  float durationBeats{0.0f};
 };
 
 // Element — a timed event in a Part
@@ -191,7 +191,7 @@ struct KeyContext {
 // ===========================================================================
 struct Section {
   std::string name;
-  float beats;          // length in beats (composed length)
+  float beats{0.0f};    // length in beats (composed length)
   Meter meter{Meter::M_4_4};
   float tempo{120.0f};  // bpm
   Scale scale;          // defaults from Piece key, overridden for modulations

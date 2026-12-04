@@ -161,9 +161,24 @@ in an ImGui context with no window, with the mouse moved and keys pressed
 by the test. No test reaches a real sound card, a real MIDI port, a native
 file dialog or the GLFW window.
 
-Not there at all: continuous integration, a sanitizer run (ASan, UBSan,
-TSan), static analysis (clang-tidy, the MSVC analyzer), fuzzing of the
-patch reader, a second compiler, a second platform.
+Run once by hand in December 2026, and repeated by no gate:
+
+- **AddressSanitizer** over the fifteen test programs, the 77 patches and
+  the 22 templates. It found one defect, a read past the end of a list in
+  `ExplicitPartials` while a patch was being built, which is fixed; after
+  the fix it reports nothing.
+- **The MSVC analyzer with the C++ Core Guidelines rules.** No defect from
+  its flow checks. About 7,600 findings from the guideline rules, 86 for
+  each 1,000 lines, and 72% of them four rules: an unchecked `[]`, a local
+  that could be `const`, a cast written `float(x)` or `(float)x`, a
+  function that could be `noexcept`. None of those has been acted on. The
+  31 members it found with no initial value now have one.
+
+Not there at all: continuous integration, any check for undefined
+behaviour beyond memory errors, for reads of uninitialized memory or for
+data races between threads (this compiler has no sanitizer for them),
+clang-tidy, fuzzing of the patch reader, a second compiler, a second
+platform.
 
 ## 7. Where the known debt is
 

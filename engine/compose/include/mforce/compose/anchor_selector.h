@@ -183,12 +183,12 @@ inline AnchorResult select_anchors(PhraseTemplate& localTmpl,
     }
 
     struct Chain {
-        int a0;
+        int a0{0};
         std::vector<int> leads;   // size F-1
         Breakdown terms;
-        double score;
-        int departures;
-        bool inBudget;
+        double score{0.0};
+        int departures{0};
+        bool inBudget{false};
     };
     std::vector<Chain> legal;
     long long r2Fail = 0, r3Fail = 0, r4Fail = 0;
