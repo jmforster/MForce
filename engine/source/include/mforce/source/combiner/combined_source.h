@@ -39,7 +39,7 @@ struct CombinedSource final : ValueSource {
     ptr_ = -1;
   }
 
-  float compute() override {
+  float compute() noexcept override {
     ++ptr_;
     const float v1 = source1.current();
     const float v2 = source2.current();

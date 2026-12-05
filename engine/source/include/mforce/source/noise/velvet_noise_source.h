@@ -25,7 +25,7 @@ struct VelvetNoiseSource final : Generator {
     recompute_gap();
   }
 
-  float compute() override {
+  float compute() noexcept override {
     const float d = density.current();
     const float a = amplitude.current();
     float out = 0.0f;
@@ -46,7 +46,7 @@ private:
   }
 
   // Per-note determinism (onsets-v2 addendum): re-anchor draws.
-  void reseed() override { rng_.reanchor(); }
+  void reseed() noexcept override { rng_.reanchor(); }
   Randomizer rng_;
   int counter_{0};
   int nextImpulse_{0};

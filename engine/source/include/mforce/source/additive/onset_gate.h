@@ -19,7 +19,7 @@ struct OnsetGate {
   void prepare(int n) { delay_.assign(size_t(n), 0.0f); }
 
   // Every note: the sample count restarts, whether or not the gate is on.
-  void reset() { sampleIdx_ = 0; }
+  void reset() noexcept { sampleIdx_ = 0; }
 
   // A note with the gate on: the delays drawn from the layer's stream, the
   // fade length fixed. Fills within the capacity prepare gave it.
@@ -37,11 +37,11 @@ struct OnsetGate {
     fadeSamples_ = std::max(1.0f, fade * rate);
   }
 
-  void advance() { ++sampleIdx_; }
+  void advance() noexcept { ++sampleIdx_; }
 
   // Silent before the delay (an assignment, not a multiply: the zero's sign
   // is the zero's), a smoothstep fade across fadeSamples, unity after.
-  float apply(int index, float pampl) const {
+  float apply(int index, float pampl) const noexcept {
     float t = (float(sampleIdx_) - delay_[size_t(index)]) / fadeSamples_;
     if (t <= 0.0f) pampl = 0.0f;
     else if (t < 1.0f) pampl *= t * t * (3.0f - 2.0f * t);

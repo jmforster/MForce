@@ -44,7 +44,7 @@ void AdditiveSource::on_start(int frames) {
   }
 }
 
-float AdditiveSource::wave() {
+float AdditiveSource::wave() noexcept {
   PartialSet* parts = partials.get();
   if (!parts) return 0.0f;
 

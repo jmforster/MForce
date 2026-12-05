@@ -104,7 +104,7 @@ void run_previous_tests() {
     struct Probe final : Generator {            // reads its target's previous() from inside the target's compute
         ValueSource* target{nullptr};
         float seen{-1.0f};
-        float compute() override { seen = target->previous(); return 0.0f; }
+        float compute() noexcept override { seen = target->previous(); return 0.0f; }
         const char* type_name() const override { return "Probe"; }
     };
     auto probe = std::make_shared<Probe>(); probe->target = mid.get();

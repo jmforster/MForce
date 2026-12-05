@@ -50,7 +50,7 @@ struct BiquadSource final : Processor {
   // from them each sample, as the inline form read them. In resonance mode
   // the two pole coefficients are derived from the pins and written back into
   // the settings, so the editor and a saved patch show them.
-  float compute() override {
+  float compute() noexcept override {
     const float x = input.current();
     if (mode.value == kResonance) {
       frequency.next();
@@ -73,7 +73,7 @@ struct BiquadSource final : Processor {
 
   // Phase delay in samples at `hz` (the coefficients' closed form), cached
   // on the frequency asked for.
-  float phase_delay_at(float hz) override {
+  float phase_delay_at(float hz) noexcept override {
     if (hz <= 0.0f) return 0.0f;
     if (hz == pdHz_) return pd_;
     dsp::BiquadCoefficients c;

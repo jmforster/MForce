@@ -12,7 +12,7 @@ struct SawSource final : WaveSource {
   const char* type_name() const override { return "SawSource"; }
 
 protected:
-  float wave() override {
+  float wave() noexcept override {
     const float val = 2.0f * currPos_ - 1.0f;
     return std::clamp(val - dsp::blep(currPos_, currPhaseIncr_), -1.0f, 1.0f);
   }

@@ -10,11 +10,11 @@ namespace mforce::dsp {
 // filter (EKS's string stiffness). The owner decides whether to run it at
 // all; a coefficient of 0 makes it a unit delay, not a bypass.
 struct TuningAllpass {
-  void set_fraction(float frac) { c_ = (1.0f - frac) / (1.0f + frac); }
-  void set_coefficient(float c) { c_ = c; }
-  float coefficient() const { return c_; }
-  void reset() { x1_ = y1_ = 0.0f; }
-  float process(float x) {
+  void set_fraction(float frac) noexcept { c_ = (1.0f - frac) / (1.0f + frac); }
+  void set_coefficient(float c) noexcept { c_ = c; }
+  float coefficient() const noexcept { return c_; }
+  void reset() noexcept { x1_ = y1_ = 0.0f; }
+  float process(float x) noexcept {
     const float y = c_ * x + x1_ - c_ * y1_;
     x1_ = x;
     y1_ = y;

@@ -71,7 +71,7 @@ struct SegmentSource final : Generator {
     pendingInit_ = true;
   }
 
-  float compute() override {
+  float compute() noexcept override {
     interp_.setSmoothness(smoothness.current());
 
     if (pendingInit_) { pendingInit_ = false; update_segments(); }
@@ -111,7 +111,7 @@ private:
     else widthIsSecs_ = !values.values.empty() && values.values[0] < 1.0f;  // auto: from the first width
   }
 
-  void update_segments() {
+  void update_segments() noexcept {
     const std::vector<float>& shape = values.values;
     float gapSamples = std::round(
         rng_.range(gap.current() * (1.0f - gapVarPct.current()),
@@ -181,7 +181,7 @@ private:
   int currSeg_{0};
   int currSegCount_{0};
   // Per-note determinism (onsets-v2 addendum): re-anchor draws.
-  void reseed() override { rng_.reanchor(); }
+  void reseed() noexcept override { rng_.reanchor(); }
   Randomizer rng_;
   SmoothnessInterpolator interp_{0.0f, false};
 };

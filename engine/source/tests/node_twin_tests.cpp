@@ -31,7 +31,7 @@ struct LineFeed final : Generator {
     int n, k{0};
     LineFeed(float a0, float b0, int n0) : a(a0), b(b0), n(n0) {}
     void on_start(int) override { k = 0; }
-    float compute() override { const float t = k < n ? float(k) / float(n) : 1.0f; ++k; return a + (b - a) * t; }
+    float compute() noexcept override { const float t = k < n ? float(k) / float(n) : 1.0f; ++k; return a + (b - a) * t; }
     const char* type_name() const override { return "LineFeed"; }
 };
 static std::shared_ptr<ValueSource> line(float a, float b) { return std::make_shared<LineFeed>(a, b, 4800); }

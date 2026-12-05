@@ -55,7 +55,7 @@ void HybridKSSource::on_start(int frames) {
   morphSamples_ = int(morphDuration.value * float(sample_rate()));
 }
 
-void HybridKSSource::fill_table() {
+void HybridKSSource::fill_table() noexcept {
   const float ratio = currFreq_ > 0.0f ? float(sample_rate()) / currFreq_ : 0.0f;
   int len = 1;
   if (ratio >= 1.0f) len = int(std::lround(ratio));
@@ -68,14 +68,14 @@ void HybridKSSource::fill_table() {
 
 }
 
-void HybridKSSource::ks_evolve(int index) {
+void HybridKSSource::ks_evolve(int index) noexcept {
   // Standard 2-sample KS averaging
   int len = int(table_.size());
   int next = (index + 1) % len;
   table_[index] = (table_[index] + table_[next]) * 0.5f;
 }
 
-void HybridKSSource::extract_partials() {
+void HybridKSSource::extract_partials() noexcept {
   // Per-harmonic DFT: extract amplitude and phase of each partial
   int N = int(table_.size());
   // partialAmpl_, partialPhase_ and startAmpl_ were sized with the targets.
@@ -110,7 +110,7 @@ void HybridKSSource::extract_partials() {
   }
 }
 
-float HybridKSSource::compute_ks() {
+float HybridKSSource::compute_ks() noexcept {
   if (ptr_ == 0) {
     fill_table();
     tablePtr_ = -1;
@@ -147,7 +147,7 @@ float HybridKSSource::compute_ks() {
   return table_[tablePtr_];
 }
 
-float HybridKSSource::compute_additive() {
+float HybridKSSource::compute_additive() noexcept {
   // Interpolate partial amplitudes from start → target
   float t = (morphSamples_ > 0)
     ? std::min(float(additiveSample_) / float(morphSamples_), 1.0f)
@@ -173,7 +173,7 @@ float HybridKSSource::compute_additive() {
   return val;
 }
 
-float HybridKSSource::wave() {
+float HybridKSSource::wave() noexcept {
   if (!inAdditive_) {
     return compute_ks();
   } else {

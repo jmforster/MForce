@@ -68,11 +68,11 @@ struct LayeredRedNoiseSource final : Generator {
     }
 
     // Per-note determinism (onsets-v2 addendum): forward to the layers.
-    void reseed() override {
+    void reseed() noexcept override {
         for (auto& l : layers_) if (l) l->reseed();
     }
 
-    float compute() override {
+    float compute() noexcept override {
         float sum = 0.0f;
         for (auto& l : layers_) if (l) sum += l->next();
         return sum;

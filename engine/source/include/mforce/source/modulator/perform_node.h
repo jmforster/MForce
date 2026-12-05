@@ -14,7 +14,7 @@ struct PerformNode final : Generator {
                                                        "duration", "onset", nullptr};
   Setting<int> field{this, "field", 0, 0, 5, kFieldLabels};
 
-  float compute() override { return 0.0f; }
+  float compute() noexcept override { return 0.0f; }
   const char* type_name() const override { return "PerformNode"; }
 };
 

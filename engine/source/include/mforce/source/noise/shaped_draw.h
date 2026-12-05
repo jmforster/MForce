@@ -8,7 +8,7 @@ namespace mforce {
 // noise share. Called only after the caller's own density decide passes.
 // Updates lastSign by reference; returns the drawn value.
 inline float shaped_draw(Randomizer& rng, float zeroCrossTendency, float boost,
-                         float continuity, float lastValue, float& lastSign) {
+                         float continuity, float lastValue, float& lastSign) noexcept {
   if (rng.decide(zeroCrossTendency)) {
     lastSign = -lastSign;
   } else {

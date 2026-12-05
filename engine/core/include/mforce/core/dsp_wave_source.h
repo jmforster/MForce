@@ -26,7 +26,7 @@ struct WaveSource : Generator {
   // As the C#: ptr starts at -1, the first compute() increments to 0.
   void on_start(int) override { ptr_ = -1; }
 
-  float compute() override {
+  float compute() noexcept override {
     ++ptr_;
 
     float f = frequency.current();
@@ -57,7 +57,7 @@ struct WaveSource : Generator {
   }
 
 protected:
-  virtual float wave() = 0;   // the subclass's value at currPos_
+  virtual float wave() noexcept = 0;   // the subclass's value at currPos_
 
   int   ptr_{-1};
   float currAmpl_{1.0f}, currFreq_{440.0f}, currPhase_{0.0f};

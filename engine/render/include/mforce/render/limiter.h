@@ -6,7 +6,7 @@ namespace mforce {
 // Narrow-knee soft clipper. Identity below THR; asymptotic to CEIL.
 // HARD is a belt-and-suspenders clamp so downstream volume scaling can't
 // leak past int16 saturation.
-inline float soft_clip(float x) {
+inline float soft_clip(float x) noexcept {
     constexpr float THR  = 0.95f;
     constexpr float CEIL = 0.99f;
     constexpr float HARD = 0.999f;

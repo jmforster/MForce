@@ -17,7 +17,7 @@ namespace mforce::dsp {
 // this fraction, so a bow at rest against it cannot run away.
 inline constexpr float kBowFrictionMax = 0.98f;
 
-inline float bow_friction(float dv, float slope, float offset, float minOut, float maxOut) {
+inline float bow_friction(float dv, float slope, float offset, float minOut, float maxOut) noexcept {
   const float s = std::fabs((dv + offset) * slope) + 0.75f;
   return std::clamp(std::pow(s, -4.0f), minOut, maxOut);
 }

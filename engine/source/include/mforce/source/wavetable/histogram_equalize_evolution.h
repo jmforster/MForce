@@ -23,11 +23,11 @@ struct HistogramEqualizeEvolution final : WaveEvolution {
     cdf_.assign(size_t(std::max(2, bins.value)), 0.0f);
     counts_.assign(size_t(std::max(2, bins.value)), 0);
   }
-  void adjust(float /*frequency*/) override {
+  void adjust(float /*frequency*/) noexcept override {
     cdf_.assign(std::max(2, bins.value), 0.0f);
   }
 
-  void evolve(std::vector<float>& values, int index) override {
+  void evolve(std::vector<float>& values, int index) noexcept override {
     const int len = int(values.size());
     if (len < 2 || bins.value < 2) return;
 
@@ -41,14 +41,14 @@ struct HistogramEqualizeEvolution final : WaveEvolution {
   }
 
 private:
-  int sample_to_bin(float v) const {
+  int sample_to_bin(float v) const noexcept {
     const float t = (std::clamp(v, -1.0f, 1.0f) + 1.0f) * 0.5f; // 0..1
     int b = int(t * float(bins.value));
     if (b >= bins.value) b = bins.value - 1;
     return b;
   }
 
-  void rebuild_cdf(const std::vector<float>& values) {
+  void rebuild_cdf(const std::vector<float>& values) noexcept {
     if (int(cdf_.size()) != bins.value) cdf_.assign(bins.value, 0.0f);
     counts_.assign(size_t(bins.value), 0);   // within the capacity prepare reserved
     for (float v : values) counts_[sample_to_bin(v)]++;

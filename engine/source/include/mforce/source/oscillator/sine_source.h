@@ -10,7 +10,7 @@ struct SineSource final : WaveSource {
   const char* type_name() const override { return "SineSource"; }
 
 protected:
-  float wave() override {
+  float wave() noexcept override {
     return std::sin(currPos_ * 2.0f * 3.14159265358979323846f);
   }
 };

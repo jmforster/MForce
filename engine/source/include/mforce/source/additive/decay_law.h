@@ -29,17 +29,17 @@ struct DecayLaw {
   // rate_i = decayRate * pmult^decayExp dB/s -> per-sample amplitude factor
   // 10^(-rate_i / (20*sr)). Double intermediates: the factor is within ~1e-7
   // of 1, where float pow quantisation would bias the long-run decay audibly.
-  void set_gain(int index, float pmult, float decayRate, float decayExp, float sampleRate) {
+  void set_gain(int index, float pmult, float decayRate, float decayExp, float sampleRate) noexcept {
     const double r = double(decayRate) * std::pow(double(pmult), double(decayExp));
     gain_[size_t(index)] = float(std::pow(10.0, -r / (20.0 * double(sampleRate))));
   }
 
-  void advance() {
+  void advance() noexcept {
     const size_t n = state_.size();
     for (size_t i = 0; i < n; ++i) state_[i] *= gain_[i];
   }
 
-  float gain(int index) const { return state_[size_t(index)]; }
+  float gain(int index) const noexcept { return state_[size_t(index)]; }
 
 private:
   std::vector<float> gain_, state_;   // the per-sample factor, the running gain

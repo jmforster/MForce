@@ -136,7 +136,7 @@ struct Mesh2DSource final : Processor {
     cur_ = 0.0f;
   }
 
-  float compute() override {
+  float compute() noexcept override {
     const float in = input.current();
     const int nx = cols.value, ny = rows.value;
     const int xi = junction(inX.current(),  nx);
@@ -193,18 +193,18 @@ private:
   static constexpr const char* kEdgeModes[] = {"stk", "chafe", "pierce", nullptr};
 
   // STK truncates the 0..1 factor to a junction index; see the header note.
-  static int junction(float f, int n) {
+  static int junction(float f, int n) noexcept {
     return std::clamp(int(std::clamp(f, 0.0f, 1.0f) * float(n - 1)), 0, n - 1);
   }
 
-  float edge_x(int i, float x) {   // filterX_ — the y = 0 face
+  float edge_x(int i, float x) noexcept {   // filterX_ — the y = 0 face
     if (edgeMode.value == 1) return edge_.process(fxAp_[i], gain_ * x);
     if (edgeMode.value == 2) return fxPc_[i].tick(gain_ * x, cNeg_, cPos_);
     const float y = kEdgeB0 * (gain_ * x) + kPole * fxState_[i];
     fxState_[i] = y;
     return y;
   }
-  float edge_y(int i, float x) {   // filterY_ — the x = 0 face
+  float edge_y(int i, float x) noexcept {   // filterY_ — the x = 0 face
     if (edgeMode.value == 1) return edge_.process(fyAp_[i], gain_ * x);
     if (edgeMode.value == 2) return fyPc_[i].tick(gain_ * x, cNeg_, cPos_);
     const float y = kEdgeB0 * (gain_ * x) + kPole * fyState_[i];
@@ -212,7 +212,7 @@ private:
     return y;
   }
 
-  float tick0(int xo, int yo) {
+  float tick0(int xo, int yo) noexcept {
     const int nx = cols.value, ny = rows.value;
     for (int x = 0; x < nx - 1; ++x)
       for (int y = 0; y < ny - 1; ++y)
@@ -241,7 +241,7 @@ private:
     return vxp_[xo][yo > 0 ? yo - 1 : 0] + vyp_[xo > 0 ? xo - 1 : 0][yo];
   }
 
-  float tick1(int xo, int yo) {
+  float tick1(int xo, int yo) noexcept {
     const int nx = cols.value, ny = rows.value;
     for (int x = 0; x < nx - 1; ++x)
       for (int y = 0; y < ny - 1; ++y)

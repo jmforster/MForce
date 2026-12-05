@@ -26,7 +26,7 @@ struct BlueNoiseSource final : Generator {
     prev_ = 0.0f;
   }
 
-  float compute() override {
+  float compute() noexcept override {
     const float p = pink_.next();
     const float out = (p - prev_) * amplitude.current();
     prev_ = p;

@@ -28,7 +28,7 @@ namespace mforce {
 // Coefficients fit by iteratively-reweighted least squares against
 // sin(2*pi*t) on a 200k-point grid over [0, 0.25].
 // ---------------------------------------------------------------------------
-inline float fast_sin_turns(float x) {
+inline float fast_sin_turns(float x) noexcept {
   // Fold the second half-turn onto the first, carrying the sign.
   // x - 0.5 is exact for x in [0.5, 1).
   float s = 1.0f;

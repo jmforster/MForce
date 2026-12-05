@@ -17,7 +17,7 @@ struct WormholeSource final : Processor {
 
   void on_start(int) override { cur_ = 0.0f; }
 
-  float compute() override { return input.current(); }
+  float compute() noexcept override { return input.current(); }
 };
 
 } // namespace mforce

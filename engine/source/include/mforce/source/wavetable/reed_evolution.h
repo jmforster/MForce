@@ -25,15 +25,15 @@ struct ReedEvolution final : WaveEvolution {
 
   const char* type_name() const override { return "ReedEvolution"; }
 
-  void adjust(float /*frequency*/) override {
+  void adjust(float /*frequency*/) noexcept override {
     lpState_ = 0.0f;
   }
 
-  void shape_excitation(std::vector<float>& values) override {
+  void shape_excitation(std::vector<float>& values) noexcept override {
     std::fill(values.begin(), values.end(), 0.0f);
   }
 
-  void evolve(std::vector<float>& values, int index) override {
+  void evolve(std::vector<float>& values, int index) noexcept override {
     int len = int(values.size());
     int next = (index + 1) % len;
 

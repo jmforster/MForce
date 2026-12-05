@@ -48,7 +48,7 @@ struct FMSource final : WaveSource {
   }
 
 protected:
-  float wave() override {
+  float wave() noexcept override {
     const float baseFreq = currFreq_;
     const float cRatio   = carrierRatio.current();
     const float mRatio   = modRatio.current();

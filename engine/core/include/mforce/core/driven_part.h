@@ -40,7 +40,7 @@ struct DrivenPart : Component {
     for (auto* pin : pins()) pin->start(frames);
     on_start(frames);
   }
-  void next() {
+  void next() noexcept {
     for (int i = 0; i < paramCount_; ++i) params_[size_t(i)]->next();
     on_next();
   }
@@ -49,7 +49,7 @@ protected:
   // The hooks: after the pins, in the same order the part would have called them.
   virtual void on_prepare(const RenderContext&) {}
   virtual void on_start(int) {}
-  virtual void on_next() {}
+  virtual void on_next() noexcept {}
 
 private:
   // The Param pins, listed at prepare in declaration order. No part declares

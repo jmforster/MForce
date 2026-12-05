@@ -37,7 +37,7 @@ struct SimpleSequence final : Sequence {
     return values[ptr_++];
   }
 
-  void reset() override { ptr_ = 0; loopCount_ = 0; }
+  void reset() noexcept override { ptr_ = 0; loopCount_ = 0; }
 
 private:
   int ptr_{0};

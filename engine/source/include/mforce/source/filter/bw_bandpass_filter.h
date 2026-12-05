@@ -31,7 +31,7 @@ struct BWBandpassFilter final : Processor {
     lastLo_ = lastHi_ = -1.0f;
   }
 
-  float compute() override {
+  float compute() noexcept override {
     float val = input.current();
     float lo = lowCutoff.current();
     float hi = highCutoff.current();

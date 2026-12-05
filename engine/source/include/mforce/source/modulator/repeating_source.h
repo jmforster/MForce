@@ -30,7 +30,7 @@ struct RepeatingSource final : Processor {
 
   void on_start(int /*frames*/) override { start_repetition(); }
 
-  float compute() override {
+  float compute() noexcept override {
     if (gapCount_ == 0) {
       // Playing source
       if (srcRemaining_ > 0) {
@@ -50,7 +50,7 @@ struct RepeatingSource final : Processor {
   }
 
 private:
-  void start_repetition() {
+  void start_repetition() noexcept {
     float d = duration.value * (1.0f + rng_.valuePN() * durVarPct.value);
     if (d < 0.001f) d = 0.001f;
     currGap_ = gapDuration.value * (1.0f + rng_.valuePN() * gapVarPct.value);

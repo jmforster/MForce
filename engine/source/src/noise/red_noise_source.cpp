@@ -11,7 +11,7 @@ RedNoiseSource::RedNoiseSource(uint32_t seed)
   // Phase is meaningless; the C# passes phase=0 via base(ampl,freq,0).
 }
 
-void RedNoiseSource::reset() {
+void RedNoiseSource::reset() noexcept {
   rampSize_ = 1;
   sampleCount_ = 0;
   lastValue_ = 0.0f;
@@ -21,7 +21,7 @@ void RedNoiseSource::reset() {
   rng_.reanchor();
 }
 
-float RedNoiseSource::wave() {
+float RedNoiseSource::wave() noexcept {
   interp_.setSmoothness(smoothness.current());
 
   // "Check if done with current ramp, due to either normal completion or significant frequency increase"

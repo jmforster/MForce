@@ -46,7 +46,7 @@ struct AdditiveSource final : WaveSource {
   void on_start(int frames) override;
 
 protected:
-  float wave() override;
+  float wave() noexcept override;
 
 private:
   // --- NoiseBed (clarinet-analysis breath bed; inert at noiseBedLevel 0) ---

@@ -30,13 +30,13 @@ struct TriangleSource final : WaveSource {
 
 protected:
   // Warp normalized leg position x in [0,1]. Identity in the neutral band.
-  static float warp_leg(float x, float p) {
+  static float warp_leg(float x, float p) noexcept {
     const float e = std::fabs(p);
     if (p > 0.0f) return std::pow(x, e);              // concave (p > 1)
     return 1.0f - std::pow(1.0f - x, e);              // convex  (p < -1)
   }
 
-  float wave() override {
+  float wave() noexcept override {
     const float b = bias.current();
     const float p = power.current();
 

@@ -37,7 +37,7 @@ struct CoherentWalk {
     vals_.assign(size_t(n), 0.0f);
   }
 
-  void advance(float evolve, float coherence) {
+  void advance(float evolve, float coherence) noexcept {
     float shared = shared_.advance(len_, evolve, sharedRng_);
     float coh = coherence;
     for (size_t i = 0; i < walks_.size(); ++i) {
@@ -46,7 +46,7 @@ struct CoherentWalk {
     }
   }
 
-  float value(int i) const { return vals_[size_t(i)]; }
+  float value(int i) const noexcept { return vals_[size_t(i)]; }
 
 private:
   dsp::SegmentWalk shared_;

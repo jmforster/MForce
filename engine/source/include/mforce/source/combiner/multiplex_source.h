@@ -70,7 +70,7 @@ struct MultiplexSource final : Processor {
         }
     }
 
-    float compute() override {
+    float compute() noexcept override {
         if (!instances_.empty()) {
             float sum = 0.0f;
             int n = int(instances_.size());

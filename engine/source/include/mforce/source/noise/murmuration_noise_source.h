@@ -42,7 +42,7 @@ struct MurmurationNoiseSource final : Generator {
     }
   }
 
-  float compute() override {
+  float compute() noexcept override {
     const int n = std::clamp(int(count.current()), 2, MAX_BIRDS);
     const float coh = cohesion.current();
     const float ali = alignment.current();
@@ -138,7 +138,7 @@ private:
   };
 
   // Per-note determinism (onsets-v2 addendum): re-anchor draws.
-  void reseed() override { rng_.reanchor(); }
+  void reseed() noexcept override { rng_.reanchor(); }
   Randomizer rng_;
   Bird birds_[MAX_BIRDS];
 };

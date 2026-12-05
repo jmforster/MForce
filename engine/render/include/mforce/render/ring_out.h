@@ -25,35 +25,35 @@ public:
   static constexpr float kFloor       = 0.001f;
   static constexpr float kMaxSeconds  = 8.0f;
 
-  RingOut(int sampleRate, int bodySamples) : RingOut(sampleRate) { set_body(bodySamples); }
+  RingOut(int sampleRate, int bodySamples) noexcept : RingOut(sampleRate) { set_body(bodySamples); }
 
   // A voice whose body length is not known yet.
-  explicit RingOut(int sampleRate)
+  explicit RingOut(int sampleRate) noexcept
       : sampleRate_(sampleRate),
         decay_(dsp::pole_for_seconds(0.05f, float(sampleRate))),
         fadeSamples_(int(0.08f * float(sampleRate))) {}
 
   // The body's length in samples, from the voice's start.
-  void set_body(int bodySamples) {
+  void set_body(int bodySamples) noexcept {
     tailEnd_ = bodySamples + int(kTailSeconds * float(sampleRate_));
     cap_ = bodySamples + int(kMaxSeconds * float(sampleRate_));
     bodyKnown_ = true;
   }
 
   // What the voice already played, shown to the follower.
-  void prime(std::span<const float> played) {
+  void prime(std::span<const float> played) noexcept {
     for (float s : played) level_ = std::max(std::fabs(s), level_ * decay_);
     seen_ += int(played.size());
   }
 
   // Whether the voice plays another sample.
-  bool more() const {
+  bool more() const noexcept {
     if (!bodyKnown_) return true;
     return seen_ < cap_ && !(seen_ >= tailEnd_ && level_ < kFloor);
   }
 
   // The next sample, shown to the follower and faded when the cap is near.
-  float shape(float sample) {
+  float shape(float sample) noexcept {
     level_ = std::max(std::fabs(sample), level_ * decay_);
     if (bodyKnown_ && seen_ >= cap_ - fadeSamples_ && level_ >= kFloor)
       sample *= float(cap_ - seen_) / float(fadeSamples_);
@@ -62,7 +62,7 @@ public:
   }
 
   // The most samples the voice can play; 0 while the body is not known.
-  int limit() const { return bodyKnown_ ? cap_ : 0; }
+  int limit() const noexcept { return bodyKnown_ ? cap_ : 0; }
 
 private:
   int   sampleRate_;

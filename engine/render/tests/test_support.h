@@ -143,7 +143,7 @@ inline PerformedNote note_at(float start, float duration, float noteNumber, floa
 namespace {
 struct Counter final : Generator {
     int computes{0};
-    float compute() override { return float(++computes); }
+    float compute() noexcept override { return float(++computes); }
     const char* type_name() const override { return "Counter"; }
 };
 // Counts how often a pin's owner prepared and advanced it.
@@ -152,7 +152,7 @@ struct PinCounter final : mforce::Generator {
   float level{1.0f};
   void on_prepare(const mforce::RenderContext& c) override { rate = c.sampleRate; ++ctxPrepares; }
   void on_start(int) override { ++starts; }
-  float compute() override { ++nexts; return level; }
+  float compute() noexcept override { ++nexts; return level; }
   const char* type_name() const override { return "PinCounter"; }
 };
 }  // namespace

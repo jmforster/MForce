@@ -94,7 +94,7 @@ struct PhasedValueSource final : Generator {
     walkStages_ = int(std::min(stages_.size(), boundaries_.size()));
   }
 
-  float compute() override {
+  float compute() noexcept override {
     if (walkStages_ == 0) return 0.0f;
     ++ptr_;
     float amp = amplitude.current();

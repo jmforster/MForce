@@ -20,7 +20,7 @@ struct FormantSequence final : Formant {
 
   const char* type_name() const override { return "FormantSequence"; }
 
-  float gain(float freq) const override {
+  float gain(float freq) const noexcept override {
     const auto& f = spectra.views;
     if (f.empty()) return 0.0f;
     int n = int(f.size());
@@ -43,7 +43,7 @@ protected:
     for (auto* f : spectra.views) f->start(frames);
   }
 
-  void on_next() override {
+  void on_next() noexcept override {
     for (auto* f : spectra.views) f->next();
 
     int n = int(spectra.views.size());

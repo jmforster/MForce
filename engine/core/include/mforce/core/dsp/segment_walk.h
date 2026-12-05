@@ -15,7 +15,7 @@ struct SegmentWalk {
   float cur{0.0f}, target{0.0f};
   int pos{0}, len{1};
 
-  static int seg_len(int baseLen, float evolve, Randomizer& rng) {
+  static int seg_len(int baseLen, float evolve, Randomizer& rng) noexcept {
     float f = (evolve <= 0.0f) ? 1.0f
                                : std::pow(1.0f + 3.0f * evolve, rng.valuePN());
     int len = int(float(baseLen) * f);
@@ -29,7 +29,7 @@ struct SegmentWalk {
     pos = int(rng.range(0.0f, float(len)));  // stagger segment phase
   }
 
-  float advance(int baseLen, float evolve, Randomizer& rng) {
+  float advance(int baseLen, float evolve, Randomizer& rng) noexcept {
     if (pos >= len) {
       cur = target;
       float amp = 1.0f + 0.7f * evolve * rng.valuePN();

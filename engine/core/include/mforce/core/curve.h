@@ -31,7 +31,7 @@ struct Curve {
   };
 
   static float eval_seg(float y0, float y1, float t, const Seg& seg,
-                        float smoothness) {
+                        float smoothness) noexcept {
     if (!seg.overridden)
       return SmoothnessInterpolator(smoothness, false).interpolate(y0, y1, t);
     Ramp r{y0, y1, seg.type, seg.power};
@@ -40,7 +40,7 @@ struct Curve {
 
   template <class PX, class PY, class SG>
   static float eval_core(size_t n, PX px, PY py, SG seg_at, Domain domain,
-                         float smoothness, float x) {
+                         float smoothness, float x) noexcept {
     if (n == 0) return x;                       // identity (both hosts)
     if (x <= px(0))     return py(0);
     if (x >= px(n - 1)) return py(n - 1);
@@ -64,21 +64,21 @@ struct Curve {
 
   static float eval(std::span<const std::pair<float, float>> pts,
                     std::span<const Seg> segs, Domain domain,
-                    float smoothness, float x) {
+                    float smoothness, float x) noexcept {
     return eval_core(pts.size(),
-        [&](size_t i) { return pts[i].first; },
-        [&](size_t i) { return pts[i].second; },
-        [&](size_t i) { return i < segs.size() ? segs[i] : Seg{}; },
+        [&](size_t i) noexcept { return pts[i].first; },
+        [&](size_t i) noexcept { return pts[i].second; },
+        [&](size_t i) noexcept { return i < segs.size() ? segs[i] : Seg{}; },
         domain, smoothness, x);
   }
 
   static float eval_flat(std::span<const float> xy,
                          std::span<const Seg> segs, Domain domain,
-                         float smoothness, float x) {
+                         float smoothness, float x) noexcept {
     return eval_core(xy.size() / 2,
-        [&](size_t i) { return xy[i * 2]; },
-        [&](size_t i) { return xy[i * 2 + 1]; },
-        [&](size_t i) { return i < segs.size() ? segs[i] : Seg{}; },
+        [&](size_t i) noexcept { return xy[i * 2]; },
+        [&](size_t i) noexcept { return xy[i * 2 + 1]; },
+        [&](size_t i) noexcept { return i < segs.size() ? segs[i] : Seg{}; },
         domain, smoothness, x);
   }
 };

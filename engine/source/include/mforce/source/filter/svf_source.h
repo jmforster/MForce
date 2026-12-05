@@ -56,7 +56,7 @@ struct SVFSource final : Processor {
     lp1_ = 0.0f;
   }
 
-  float compute() override {
+  float compute() noexcept override {
     float in  = input.current();
     float fc  = cutoffFreq.current();
     float res = resonance.current();
@@ -105,7 +105,7 @@ struct SVFSource final : Processor {
   // Uses the coefficient state actually filtering (lastFc_/lastRes_), which
   // exists only after the first next(); until then reports 0. Cached on
   // (hz, fc, res, mode) so per-sample callers pay one comparison.
-  float phase_delay_at(float hz) override {
+  float phase_delay_at(float hz) noexcept override {
     if (hz <= 0.0f || lastFc_ < 0.0f) return 0.0f;
     if (hz == pdHz_ && lastFc_ == pdFc_ && lastRes_ == pdRes_ && mode.value == pdMode_)
       return pd_;

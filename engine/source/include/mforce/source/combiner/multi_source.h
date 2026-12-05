@@ -37,7 +37,7 @@ struct MultiSource final : ValueSource {
       e.source->start(frames + e.delaySamples);
   }
 
-  float compute() override {
+  float compute() noexcept override {
     ++ptr_;
     float sum = 0.0f;
     for (auto& e : entries_) {

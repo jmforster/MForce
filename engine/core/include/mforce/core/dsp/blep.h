@@ -9,7 +9,7 @@ namespace mforce::dsp {
 // increment of the wrap, on either side, and the caller adds it with the sign
 // its own discontinuity needs (a saw subtracts, a pulse adds at one edge and
 // subtracts at the other).
-inline float blep(float pos, float phaseIncr) {
+inline float blep(float pos, float phaseIncr) noexcept {
   if (pos < phaseIncr) {
     const float t = pos / phaseIncr;
     return t + t - t * t - 1.0f;

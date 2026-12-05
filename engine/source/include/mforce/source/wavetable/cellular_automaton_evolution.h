@@ -26,18 +26,18 @@ struct CellularAutomatonEvolution final : WaveEvolution {
     state_.reserve(size_t(maxLen));
     snapshot_.reserve(size_t(maxLen));
   }
-  void adjust(float /*frequency*/) override {
+  void adjust(float /*frequency*/) noexcept override {
     sampleCtr_ = 0;
   }
 
-  void shape_excitation(std::vector<float>& values) override {
+  void shape_excitation(std::vector<float>& values) noexcept override {
     const int len = int(values.size());
     state_.assign(len, 0);
     snapshot_.assign(len, 0);
     for (int i = 0; i < len; ++i) state_[i] = (values[i] > threshold.value) ? 1 : 0;
   }
 
-  void evolve(std::vector<float>& values, int index) override {
+  void evolve(std::vector<float>& values, int index) noexcept override {
     const int len = int(values.size());
     if (len < 3) return;
 

@@ -19,14 +19,14 @@ struct RedNoiseSource final : WaveSource {
   const char* type_name() const override { return "RedNoiseSource"; }
 
   // Per-note determinism (onsets-v2 addendum): re-anchor draws.
-  void reseed() override { rng_.reanchor(); }
+  void reseed() noexcept override { rng_.reanchor(); }
 
   // Back to the constructed state: the ramp, the last values, the draw
   // stream. The per-note start() leaves all of these running on.
-  void reset();
+  void reset() noexcept;
 
 protected:
-  float wave() override;
+  float wave() noexcept override;
 
 private:
   int   rampSize_{1};

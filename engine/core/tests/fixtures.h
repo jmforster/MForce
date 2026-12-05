@@ -57,7 +57,7 @@ struct EnumTableProbe final : Generator {
     Setting<int> shape{this, "shape", 0, 0, 2, kKinds};
     Array level{this, "level", "rows", 0.0f, -10.0f, 10.0f};
     Array kind {this, "kind",  "rows", 0.0f, 0.0f,   2.0f, kKinds};
-    float compute() override { return 0.0f; }
+    float compute() noexcept override { return 0.0f; }
     const char* type_name() const override { return "EnumTableProbe"; }
 };
 }  // namespace enum_column
@@ -68,14 +68,14 @@ struct StringProbe final : Generator {
     std::vector<std::string> changed;                 // each name on_setting_changed saw, in order
     static inline std::string lastLabel;              // the label after the last change, for a load whose node the test cannot reach
     void on_setting_changed(std::string_view n) override { changed.emplace_back(n); lastLabel = label.value; }
-    float compute() override { return 0.0f; }
+    float compute() noexcept override { return 0.0f; }
     const char* type_name() const override { return "StringProbe"; }
 };
 struct ListProbe final : Generator {
     InputList feeds{this, "feeds"};
     int hooks{0};                                     // on_input_list_changed calls for "feeds"
     void on_input_list_changed(std::string_view n) override { if (n == "feeds") ++hooks; }
-    float compute() override {
+    float compute() noexcept override {
         float sum = 0.0f;
         for (const auto& f : feeds.sources) sum += f->current();
         return sum;
@@ -87,7 +87,7 @@ struct CountingFeed final : Generator {
     int prepares{0}, starts{0}, nexts{0};
     void on_prepare(const RenderContext&) override { ++prepares; }
     void on_start(int) override { ++starts; }
-    float compute() override { ++nexts; return 1.0f; }
+    float compute() noexcept override { ++nexts; return 1.0f; }
     const char* type_name() const override { return "CountingFeed"; }
 };
 // Refuses itself when `refuse` is on, or when `refuseSeeded` is on and the
@@ -108,13 +108,13 @@ struct CheckProbe final : Generator {
         if (!warn.value) return {};
         return {"probe warns once", "probe warns twice"};
     }
-    float compute() override { return 0.0f; }
+    float compute() noexcept override { return 0.0f; }
     const char* type_name() const override { return "CheckProbe"; }
 };
 // Refuses itself as built, whatever the file gives it.
 struct RefusingProbe final : Generator {
     std::string validate() const override { return "probe refuses as built"; }
-    float compute() override { return 0.0f; }
+    float compute() noexcept override { return 0.0f; }
     const char* type_name() const override { return "RefusingProbe"; }
 };
 }  // namespace three_kinds
@@ -123,7 +123,7 @@ struct RefusingProbe final : Generator {
 // walk must reach every signal, on the audio thread, with no cast.
 struct ReseedProbe final : Generator {
     int reseeds{0};
-    float compute() override { return 1.0f; }
-    void reseed() override { ++reseeds; }
+    float compute() noexcept override { return 1.0f; }
+    void reseed() noexcept override { ++reseeds; }
     const char* type_name() const override { return "ReseedProbe"; }
 };

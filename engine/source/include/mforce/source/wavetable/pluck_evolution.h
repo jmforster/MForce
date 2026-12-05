@@ -19,7 +19,7 @@ struct PluckEvolution final : WaveEvolution {
 
   const char* type_name() const override { return "PluckEvolution"; }
 
-  void adjust(float frequency) override {
+  void adjust(float frequency) noexcept override {
     // SampleCount = Round(Max(24 - 4*log10(f)^2, 2)) + muting*20
     double logF = std::log10(double(frequency));
     sampleCount_ = float(std::round(std::max(24.0 - 4.0 * logF * logF, 2.0))) + muting.value * 20.0f;
@@ -33,7 +33,7 @@ struct PluckEvolution final : WaveEvolution {
     }
   }
 
-  void evolve(std::vector<float>& values, int index) override {
+  void evolve(std::vector<float>& values, int index) noexcept override {
     int loops = rng_.floorOrCeiling(speed_);
     int len = int(values.size());
 
@@ -47,7 +47,7 @@ struct PluckEvolution final : WaveEvolution {
   }
 
 private:
-  void average(std::vector<float>& values, int index) {
+  void average(std::vector<float>& values, int index) noexcept {
     int sampCount = rng_.floorOrCeiling(sampleCount_);
     if (sampCount < 1) sampCount = 1;
 

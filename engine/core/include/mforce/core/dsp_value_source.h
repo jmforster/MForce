@@ -98,7 +98,11 @@ struct ValueSource : Component {
   // every pull computes, and a prepared node says so with a fault the host
   // reads. A node re-entered during its own compute (a cycle with no tap,
   // which the builders refuse) gets the previous value and a fault.
-  float next() {
+  //
+  // next(), step(), compute() and current() are noexcept, and so is every
+  // override: the audio thread calls them, where nothing can catch. A node
+  // that cannot go on reports a fault and returns a value.
+  float next() noexcept {
     if (computing_) { fault(Fault::CycleWithoutTap); return cur_; }
     if (ctx_.clock) {
       const Tick t = ctx_.clock->now;
@@ -125,7 +129,7 @@ struct ValueSource : Component {
   // steps once per pin. The two callers (the table fills) drive a private
   // excitation source; a shared or Manual-pulling excitation is not
   // supported under step().
-  float step() {
+  float step() noexcept {
     if (!prepared()) fault(Fault::NeverPrepared);
     if (ctx_.clock) lastTick_ = ctx_.clock->now;
     prev_ = cur_;
@@ -133,8 +137,8 @@ struct ValueSource : Component {
     cur_ = compute();
     return cur_;
   }
-  virtual float compute() = 0;
-  virtual float current() const { return cur_; }
+  virtual float compute() noexcept = 0;
+  virtual float current() const noexcept { return cur_; }
 
   // The value this node held at the end of the previous tick: cur_ until the
   // node claims this tick, the value cur_ replaced from then on — the same
@@ -144,7 +148,7 @@ struct ValueSource : Component {
   // tick" and the read is cur_, as every pull computes. Not virtual: a
   // stateless view's live current() has no previous value but the one it
   // computed last tick.
-  float previous() const {
+  float previous() const noexcept {
     return claimed_tick() ? prev_ : cur_;
   }
 
@@ -172,29 +176,30 @@ struct ValueSource : Component {
   // default 0; only stateful in-loop processors override. Negative = phase
   // lead (highpass/bandpass below cutoff). Non-const so overrides may cache
   // the atan2 work behind a same-inputs guard.
-  virtual float phase_delay_at(float /*hz*/) { return 0.0f; }
+  virtual float phase_delay_at(float /*hz*/) noexcept { return 0.0f; }
 
   // Per-note determinism: re-anchor this node's stochastic draw streams to
   // their seeds. Called at an IN-LINE note's Setup only (never after a
   // fresh prepare, which already seeds — and consumes layout draws, so a
   // post-prepare call would NOT be byte-neutral). Default no-op;
-  // RNG-bearing sources override.
-  virtual void reseed() {}
+  // RNG-bearing sources override. A carried note reseeds on the audio
+  // thread, so this is noexcept as the per-sample calls are.
+  virtual void reseed() noexcept {}
 
 protected:
   // A node reads its rate here and keeps no copy of its own.
-  int sample_rate() const { return ctx_.sampleRate; }
+  int sample_rate() const noexcept { return ctx_.sampleRate; }
 
   // True once this node has claimed the host's current tick (it is
   // computing, or has computed, this tick); false with no host clock. For a
   // node whose live read must say something different between ticks and
   // within one (TapSource).
-  bool claimed_tick() const { return ctx_.clock && lastTick_ == ctx_.clock->now; }
+  bool claimed_tick() const noexcept { return ctx_.clock && lastTick_ == ctx_.clock->now; }
 
   // Report from a render path. A relaxed OR on a lock-free byte: one writer
   // per node on the audio thread, one reader after the render; no lock, and
   // nothing on the common path.
-  void fault(Fault f) { faults_.fetch_or(fault_bit(f), std::memory_order_relaxed); }
+  void fault(Fault f) noexcept { faults_.fetch_or(fault_bit(f), std::memory_order_relaxed); }
 
   // The host's facts as prepare(ctx) left them, for the node's own use: a
   // setter that rebuilds rate-derived state asks prepared() first, and a
@@ -202,8 +207,8 @@ protected:
   // Written only by prepare. Nobody outside reads them: the rate reaches a
   // node only through prepare(ctx), and a host that makes a node late hands
   // it the context it prepared the owner with.
-  const RenderContext& render_context() const { return ctx_; }
-  bool prepared() const { return ctx_.sampleRate > 0; }
+  const RenderContext& render_context() const noexcept { return ctx_; }
+  bool prepared() const noexcept { return ctx_.sampleRate > 0; }
 
   // A node assigning itself (Envelope::replace_stages) assigns its own
   // state, both ticks' values among it; the context the host gave this
@@ -263,8 +268,8 @@ struct ConstantSource final : Generator {
   explicit ConstantSource(float v) : v_(v) { cur_ = v; }
   // The new number, and the memo a pin's current() reads without a pull, so
   // no read until the next compute sees the old one. Called between ticks.
-  void set(float v) { v_ = v; cur_ = v; }
-  float compute() override { return v_; }
+  void set(float v) noexcept { v_ = v; cur_ = v; }
+  float compute() noexcept override { return v_; }
   const char* type_name() const override { return "Constant"; }
 private:
   float v_{0.0f};
@@ -287,7 +292,7 @@ struct TapSource final : ValueSource {
   // No pins and no hooks: prepare and start reach nothing here. The source
   // is prepared and started by whatever pulls it — its consumers, or the
   // voice's tail list when only taps reach it.
-  float compute() override { return guard_(source ? source->previous() : 0.0f); }
+  float compute() noexcept override { return guard_(source ? source->previous() : 0.0f); }
   // The read that delivers: a consumer reads its pins after its sweep
   // through current(), so once the tap has claimed this tick it answers
   // with the memo; before it is pulled it answers live with the source's
@@ -296,14 +301,14 @@ struct TapSource final : ValueSource {
   // tick delivers — while a tap pulled in that tick still answers with its
   // memo, one sample older; a step() through such a tap reads the same
   // memo.
-  float current() const override {
+  float current() const noexcept override {
     return claimed_tick() ? cur_ : guard_(source ? source->current() : 0.0f);
   }
 
   const char* type_name() const override { return "Tap"; }
 
 private:
-  static float guard_(float v) {
+  static float guard_(float v) noexcept {
     if (!std::isfinite(v)) return 0.0f;
     return v < -8.0f ? -8.0f : (v > 8.0f ? 8.0f : v);
   }
@@ -312,14 +317,14 @@ private:
 // The pin bodies that need ValueSource complete. prepare(), start(), next()
 // and step() act on the source if there is one; the base calls them for
 // Auto pins, the node calls them for its Manual pins.
-inline float Param::current() const { return source ? source->current() : constant; }
-inline float Param::next() { return source ? source->next() : constant; }
-inline float Param::step() { return source ? source->step() : constant; }
+inline float Param::current() const noexcept { return source ? source->current() : constant; }
+inline float Param::next() noexcept { return source ? source->next() : constant; }
+inline float Param::step() noexcept { return source ? source->step() : constant; }
 inline void Param::prepare(const RenderContext& ctx) { if (source) source->prepare(ctx); }
 inline void Param::start(int frames) { if (source) source->start(frames); }
-inline float Input::current() const { return source ? source->current() : 0.0f; }
-inline float Input::next() { return source ? source->next() : 0.0f; }
-inline float Input::step() { return source ? source->step() : 0.0f; }
+inline float Input::current() const noexcept { return source ? source->current() : 0.0f; }
+inline float Input::next() noexcept { return source ? source->next() : 0.0f; }
+inline float Input::step() noexcept { return source ? source->step() : 0.0f; }
 inline void Input::prepare(const RenderContext& ctx) { if (source) source->prepare(ctx); }
 inline void Input::start(int frames) { if (source) source->start(frames); }
 

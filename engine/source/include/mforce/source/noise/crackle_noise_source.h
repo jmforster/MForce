@@ -26,7 +26,7 @@ struct CrackleNoiseSource final : Generator {
     y2_ = rng_.value() * 0.1f;
   }
 
-  float compute() override {
+  float compute() noexcept override {
     const float c = chaos.current();
     float y0 = std::fabs(c * y1_ - y2_ - 0.05f);
     y0 = std::clamp(y0, -1.0f, 1.0f);
@@ -37,7 +37,7 @@ struct CrackleNoiseSource final : Generator {
 
 private:
   // Per-note determinism (onsets-v2 addendum): re-anchor draws.
-  void reseed() override { rng_.reanchor(); }
+  void reseed() noexcept override { rng_.reanchor(); }
   Randomizer rng_;
   float y1_{0.0f};
   float y2_{0.0f};

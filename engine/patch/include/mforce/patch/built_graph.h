@@ -23,7 +23,7 @@ struct BuiltGraph {
     std::string node, pin;
     Param* param{nullptr};                               // points into the node, which `nodes` owns
     std::shared_ptr<ConstantSource> source;
-    void set(float v) const {
+    void set(float v) const noexcept {
       if (param) param->constant = v;
       else source->set(v);
     }

@@ -13,7 +13,7 @@ struct VarSource final : Generator {
   Param varPct{this, "varPct", 0.0f, 0.0f,      1.0f,     "0-1"};
   Setting<bool> absolute{this, "absolute", true, false, true};
 
-  float compute() override {
+  float compute() noexcept override {
     float out;
     if (absolute.value) {
       out = val.current() * (1.0f + var.current() * varPct.current());

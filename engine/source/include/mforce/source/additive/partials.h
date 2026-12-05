@@ -218,7 +218,7 @@ struct Partials : PartialSet {
     refresh_sample_scalars();
   }
 
-  void on_next() override {
+  void on_next() noexcept override {
     refresh_sample_scalars();
 
     onset_.advance();
@@ -234,7 +234,7 @@ struct Partials : PartialSet {
     }
   }
 
-  int partial_count() const override {
+  int partial_count() const noexcept override {
     return int(layout_.mult1.size());
   }
 
@@ -244,7 +244,7 @@ struct Partials : PartialSet {
   // that is invariant across partials out of the loop.
   float get_partial_value(float amplitude, float frequency, float phaseDiff,
                           int index, Formant* formant, float fmtWt,
-                          float fmtFloor) override
+                          float fmtFloor) noexcept override
   {
     ensure_partial_cache();
     return partial_value_impl(amplitude, frequency, phaseDiff, index,
@@ -255,7 +255,7 @@ struct Partials : PartialSet {
   // summing get_partial_value over the partials one by one.
   float sum_partials(float acc, float amplitude, float frequency,
                      float phaseDiff, Formant* formant, float fmtWt,
-                     float fmtFloor) override
+                     float fmtFloor) noexcept override
   {
     ensure_partial_cache();
     const int n = int(layout_.mult1.size());
@@ -274,7 +274,7 @@ private:
   // ensure_partial_cache() instead of re-deriving them N times per sample.
   inline float partial_value_impl(float amplitude, float frequency, float phaseDiff,
                                   int index, Formant* formant, float fmtWt,
-                                  float fmtFloor)
+                                  float fmtFloor) noexcept
   {
     // Multiplier (can evolve between mult1 and mult2) — cached on multE.
     float pmult = pmultCache_[index];
@@ -400,7 +400,7 @@ private:
   // once per sample instead of once per partial removes N virtual calls.
   // Expressions and operand order match the originals exactly, so the values
   // are bit-identical to what the inline versions produced.
-  void refresh_sample_scalars() {
+  void refresh_sample_scalars() noexcept {
     sMultE_ = multEnv.current();
     sAmplE_ = amplEnv.current();
     sPoE_   = poEnv.current();
@@ -426,7 +426,7 @@ private:
   // compare); otherwise reuse. pow() is deterministic, so a reused value is
   // bit-identical to a recomputed one. Constant multEnv/roEnv — every patch in
   // the repo today — means one rebuild per note and none per sample.
-  void ensure_partial_cache() {
+  void ensure_partial_cache() noexcept {
     if (partialCacheValid_ && sMultE_ == cachedMultE_ && sRoE_ == cachedRoE_)
       return;
     const int n = int(layout_.mult1.size());
@@ -446,18 +446,18 @@ private:
 
   // The arithmetic of a partial's multiplier and level, written once: the
   // cache above, the sum and partial_level all call these.
-  float rolloff_at(float roE) const { return rolloff1.value + (rolloff2.value - rolloff1.value) * roE; }
+  float rolloff_at(float roE) const noexcept { return rolloff1.value + (rolloff2.value - rolloff1.value) * roE; }
   // The multiplier between mult1 and mult2 at multE, with the stiff-string
   // stretch m -> m*sqrt(1 + B*m^2) when inharmonicity B is set, so
   // frequency, rolloff and the decay law all see the stretched partial (the
   // branch keeps B == 0 bit-exact).
-  float multiplier_at(int i, float multE) const {
+  float multiplier_at(int i, float multE) const noexcept {
     float pmult = layout_.mult1[i] + (layout_.mult2[i] - layout_.mult1[i]) * multE;
     if (inharmonicity.value != 0.0f) pmult *= std::sqrt(1.0f + inharmonicity.value * pmult * pmult);
     return pmult;
   }
-  static float rolloff_gain(float pmult, float ro) { return (ro == 0.0f) ? 1.0f : (1.0f / std::pow(pmult, ro)); }
-  float weight_at(int i, float amplE) const { return layout_.ampl1[i] + (layout_.ampl2[i] - layout_.ampl1[i]) * amplE; }
+  static float rolloff_gain(float pmult, float ro) noexcept { return (ro == 0.0f) ? 1.0f : (1.0f / std::pow(pmult, ro)); }
+  float weight_at(int i, float amplE) const noexcept { return layout_.ampl1[i] + (layout_.ampl2[i] - layout_.ampl1[i]) * amplE; }
 
 public:
   // Partial i's multiplier, and its level before the formant, the fade, the

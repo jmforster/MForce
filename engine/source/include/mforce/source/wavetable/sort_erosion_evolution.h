@@ -18,11 +18,11 @@ struct SortErosionEvolution final : WaveEvolution {
 
   const char* type_name() const override { return "SortErosionEvolution"; }
 
-  void adjust(float /*frequency*/) override {
+  void adjust(float /*frequency*/) noexcept override {
     pos_ = 0;
   }
 
-  void evolve(std::vector<float>& values, int index) override {
+  void evolve(std::vector<float>& values, int index) noexcept override {
     const int len = int(values.size());
     if (len < 2) return;
     for (int s = 0; s < swapsPerSample.value; ++s) {

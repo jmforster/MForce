@@ -38,7 +38,7 @@ struct PinkNoiseSource final : Generator {
     for (auto& r : rows_) r = 0;
   }
 
-  float compute() override {
+  float compute() noexcept override {
     index_ = (index_ + 1) & indexMask_;
 
     if (index_ != 0) {
@@ -66,7 +66,7 @@ struct PinkNoiseSource final : Generator {
 
 private:
   // Per-note determinism (onsets-v2 addendum): re-anchor draws.
-  void reseed() override { rng_.reanchor(); }
+  void reseed() noexcept override { rng_.reanchor(); }
   Randomizer rng_;
   std::vector<int> rows_;
   int index_{0};

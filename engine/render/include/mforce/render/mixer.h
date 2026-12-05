@@ -47,7 +47,7 @@ struct Mixer {
   }
 
 private:
-  void mix(Channel& ch, const float* mono, float* outLR, int frames);
+  void mix(Channel& ch, const float* mono, float* outLR, int frames) noexcept;
 
   SampleClock clock_;
   RenderContext ctx_;

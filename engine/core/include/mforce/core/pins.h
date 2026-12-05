@@ -71,11 +71,11 @@ struct Param final : PinBase {
   Param(Component* owner, const char* n, float def, float mn, float mx,
         const char* h = nullptr, Pull p = Pull::Auto)
     : PinBase(n, kKind, p), constant(def), min(mn), max(mx), hint(h) { attach(owner); }
-  float current() const;                          // the source's value, or the constant
-  float next();                                   // Manual pins only: the source's value this tick, or the constant
-  float step();                                   // Manual pins only: one sample of the source now, or the constant
+  float current() const noexcept;                 // the source's value, or the constant
+  float next() noexcept;                          // Manual pins only: the source's value this tick, or the constant
+  float step() noexcept;                          // Manual pins only: one sample of the source now, or the constant
   void set(std::shared_ptr<ValueSource> s) { source = std::move(s); source_changed(); }
-  std::shared_ptr<ValueSource> get() const { return source; }
+  std::shared_ptr<ValueSource> get() const noexcept { return source; }
   ParamDescriptor descriptor() const { return {name, constant, min, max, hint}; }
   void prepare(const RenderContext& ctx) override;
   void start(int frames) override;
@@ -91,11 +91,11 @@ struct Input final : PinBase {
   Input(Component* owner, const char* n, Required r = RequiredInput,
         const char* h = nullptr, Pull p = Pull::Auto)
     : PinBase(n, kKind, p), required(r), hint(h) { attach(owner); }
-  float current() const;
-  float next();                                   // Manual pins only: the source's value this tick, or 0
-  float step();                                   // Manual pins only: one sample of the source now, or 0
+  float current() const noexcept;
+  float next() noexcept;                          // Manual pins only: the source's value this tick, or 0
+  float step() noexcept;                          // Manual pins only: one sample of the source now, or 0
   void set(std::shared_ptr<ValueSource> s) { source = std::move(s); source_changed(); }
-  std::shared_ptr<ValueSource> get() const { return source; }
+  std::shared_ptr<ValueSource> get() const noexcept { return source; }
   InputDescriptor descriptor() const { return {name, false, hint}; }
   void prepare(const RenderContext& ctx) override;
   void start(int frames) override;
@@ -214,7 +214,7 @@ struct Slot final : SlotBase {
   bool add(std::shared_ptr<Component> part) override;
   void clear() override { parts.clear(); views.clear(); }
   std::shared_ptr<Component> first() const override { return parts.empty() ? nullptr : parts.front(); }
-  T* get() const { return views.empty() ? nullptr : views.front(); }   // the single slot's part as a T
+  T* get() const noexcept { return views.empty() ? nullptr : views.front(); }   // the single slot's part as a T
   InputDescriptor descriptor() const override { return {name, multi, hint, true}; }
 };
 

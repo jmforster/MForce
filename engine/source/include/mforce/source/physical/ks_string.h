@@ -148,7 +148,7 @@ struct KSString final : Processor {
     dnAmp_ = 0.0f;
   }
 
-  float compute() override {
+  float compute() noexcept override {
     const float exc = input.current();
 
     if (!initialized_) init_note();
@@ -331,7 +331,7 @@ private:
   // Phase delay (samples) of the first-order allpass (z^-1 - a)/(1 - a z^-1)
   // at angular frequency w. Used at note init to tune the comb length so the
   // fundamental lands on pitch despite the in-loop filters.
-  static float ap1_phase_delay(float a, float w) {
+  static float ap1_phase_delay(float a, float w) noexcept {
     float cw = std::cos(w), sw = std::sin(w);
     float numRe = cw - a,          numIm = -sw;
     float denRe = 1.0f - a * cw,   denIm = a * sw;
@@ -342,7 +342,7 @@ private:
   // Phase delay (samples) of the fractional-delay allpass
   // H(z) = (eta + z^-1)/(1 + eta z^-1) at angular frequency w. DC limit
   // (1-eta)/(1+eta) = the nominal fractional delay for eta=(1-d)/(1+d).
-  static float apfrac_phase_delay(float eta, float w) {
+  static float apfrac_phase_delay(float eta, float w) noexcept {
     float cw = std::cos(w), sw = std::sin(w);
     float numRe = eta + cw,        numIm = -sw;
     float denRe = 1.0f + eta * cw, denIm = -eta * sw;
@@ -350,7 +350,7 @@ private:
     return (w > 1e-6f) ? -ph / w : (1.0f - eta) / (1.0f + eta);
   }
 
-  void init_note() {
+  void init_note() noexcept {
     float f0 = frequency.current();
     f0 = std::clamp(f0, 12.0f, float(sample_rate()) * 0.4f);
     const float sr = float(sample_rate());
@@ -492,7 +492,7 @@ private:
   Comb  comb_[kMaxCombs];
 
   // Decoherence pair (spreadJitter / excStagger) — see setting docs.
-  static float hash01_(uint32_t x) {
+  static float hash01_(uint32_t x) noexcept {
     x ^= x >> 16; x *= 0x7feb352dU; x ^= x >> 15; x *= 0x846ca68bU; x ^= x >> 16;
     return float(x) * (1.0f / 4294967296.0f);
   }

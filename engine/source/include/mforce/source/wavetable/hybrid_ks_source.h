@@ -47,15 +47,15 @@ struct HybridKSSource final : WaveSource {
   void on_array_changed(std::string_view name) override;
 
 protected:
-  float wave() override;
+  float wave() noexcept override;
 
 private:
-  void fill_table();
+  void fill_table() noexcept;
   void size_targets();
-  void ks_evolve(int index);
-  void extract_partials();   // DFT at transition point
-  float compute_ks();
-  float compute_additive();
+  void ks_evolve(int index) noexcept;
+  void extract_partials() noexcept;   // DFT at transition point
+  float compute_ks() noexcept;
+  float compute_additive() noexcept;
 
   Randomizer rng_;
 

@@ -61,7 +61,7 @@ struct DelayLineSource final : Processor {
     }
   }
 
-  float compute() override {
+  float compute() noexcept override {
     const float in = input.current();
     const float f = std::max(frequency.current(), 20.0f);
     float comp = 0.0f;

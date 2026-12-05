@@ -16,7 +16,7 @@ struct Ramp {
   RampType type{RampType::Linear};
   float power{0.0f};
 
-  float value(float pos) const {
+  float value(float pos) const noexcept {
     if (type == RampType::Hold) return startVal;
     // Every type starts at startVal: without this, Expo with power 0
     // returns endVal at exactly pos 0 (pow(0,0)==1).

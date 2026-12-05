@@ -37,45 +37,45 @@ struct Randomizer {
   // determinism): an in-line note's Setup re-anchors so each note's
   // realization is pinned as a fresh voice's is. The distribution resets
   // too, for strict determinism.
-  void reanchor() { rng.seed(seed_); uni01.reset(); }
+  void reanchor() noexcept { rng.seed(seed_); uni01.reset(); }
   uint32_t seed_;
 
-  float value() { return uni01(rng); }                 // [0,1]
-  float valuePN() { return value() * 2.0f - 1.0f; }    // [-1,1]
+  float value() noexcept { return uni01(rng); }                 // [0,1]
+  float valuePN() noexcept { return value() * 2.0f - 1.0f; }    // [-1,1]
 
-  float range(float min, float max) {
+  float range(float min, float max) noexcept {
     return min + (max - min) * value();
   }
 
-  float range(float min, float max, float bias) {
+  float range(float min, float max, float bias) noexcept {
     return range(min, max, bias, 1.0f);
   }
 
-  float range(float min, float max, float bias, float influence) {
+  float range(float min, float max, float bias, float influence) noexcept {
     float mix = std::min(value() * influence, 1.0f);
     return range(min, max) * (1.0f - mix) + bias * mix;
   }
 
-  bool decide(float val) { return value() <= val; }    // true if random <= val
+  bool decide(float val) noexcept { return value() <= val; }    // true if random <= val
 
-  int sign() {
+  int sign() noexcept {
     float s = value() - 0.5f;
     return (s > 0) ? 1 : (s < 0 ? -1 : 0);
   }
 
-  int floorOrCeiling(float v) {
+  int floorOrCeiling(float v) noexcept {
     float frac = v - std::floor(v);
     if (decide(frac)) return int(std::ceil(v));
     return int(std::floor(v));
   }
 
   // Random integer in [min, max] inclusive
-  int int_range(int min, int max) {
+  int int_range(int min, int max) noexcept {
     return min + int(value() * float(max - min + 1));
   }
 
   // Random direction: -1 or +1 (with probabilities for each, rest = 0)
-  int direction(float upProb, float downProb) {
+  int direction(float upProb, float downProb) noexcept {
     float v = value();
     if (v < upProb) return 1;
     if (v < upProb + downProb) return -1;

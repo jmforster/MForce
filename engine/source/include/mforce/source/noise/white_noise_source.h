@@ -35,7 +35,7 @@ struct WhiteNoiseSource final : Generator {
   Range range() const override { return Range::Bipolar; }
   const char* type_name() const override { return "WhiteNoiseSource"; }
 
-  float compute() override {
+  float compute() noexcept override {
     const float amp  = amplitude.current();
     const float dens = density.current();
     const float bst  = boost.current();
@@ -65,7 +65,7 @@ struct WhiteNoiseSource final : Generator {
 
 private:
   // Per-note determinism (onsets-v2 addendum): re-anchor draws.
-  void reseed() override { rng_.reanchor(); }
+  void reseed() noexcept override { rng_.reanchor(); }
   Randomizer rng_;
   float lastVal_{0.0f};
   float lastSign_{-1.0f};   // starts non-zero to "get going", as the C# does

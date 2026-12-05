@@ -18,7 +18,7 @@ struct Playback final : mforce::Generator {
     size_t i{0};
     const char* type_name() const override { return "Playback"; }
     void on_start(int) override { i = 0; }
-    float compute() override { return (buf && i < buf->size()) ? (*buf)[i++] : 0.0f; }
+    float compute() noexcept override { return (buf && i < buf->size()) ? (*buf)[i++] : 0.0f; }
 };
 
 double worst_energy_ratio(const std::vector<float>& x, float aNeg, float aPos) {

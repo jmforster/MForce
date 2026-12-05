@@ -10,7 +10,7 @@ using Tick = long long;
 // and computes once per tick (ValueSource::next()).
 struct SampleClock {
     Tick now{0};
-    void tick() { ++now; }
+    void tick() noexcept { ++now; }
 };
 
 // The host's facts, handed to a node once through ValueSource::prepare(ctx):

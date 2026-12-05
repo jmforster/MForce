@@ -14,7 +14,7 @@ namespace mforce {
 // consumer's factor is floor + weight × gain everywhere, in band or out.
 // ---------------------------------------------------------------------------
 struct Formant : DrivenPart {
-  virtual float gain(float freq) const = 0;
+  virtual float gain(float freq) const noexcept = 0;
 };
 
 } // namespace mforce

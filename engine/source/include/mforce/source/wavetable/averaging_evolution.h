@@ -23,7 +23,7 @@ struct AveragingEvolution final : WaveEvolution {
 
   const char* type_name() const override { return "AveragingEvolution"; }
 
-  void adjust(float frequency) override {
+  void adjust(float frequency) noexcept override {
     sampleCount_ = sampleCount.value;
     decayFactor_ = decayFactor.value;
 
@@ -44,7 +44,7 @@ struct AveragingEvolution final : WaveEvolution {
     }
   }
 
-  void evolve(std::vector<float>& values, int index) override {
+  void evolve(std::vector<float>& values, int index) noexcept override {
     int loops = rng_.floorOrCeiling(speed.value);
     for (int i = 0; i < loops; ++i) {
       average(values, index);
@@ -52,7 +52,7 @@ struct AveragingEvolution final : WaveEvolution {
   }
 
 private:
-  void average(std::vector<float>& values, int index) {
+  void average(std::vector<float>& values, int index) noexcept {
     int sampCount = rng_.floorOrCeiling(sampleCount_);
     if (sampCount < 1) return;
 

@@ -30,13 +30,13 @@ using CurveKnots = std::vector<std::pair<float, float>>;
 namespace {
 struct UnitRamp final : mforce::Generator {
   float v_{0.0f};
-  float compute() override { return v_ += 1.0f; }
+  float compute() noexcept override { return v_ += 1.0f; }
   Range range() const override { return Range::Unipolar; }
   const char* type_name() const override { return "UnitRamp"; }
 };
 struct Counter final : Generator {
     int computes{0};
-    float compute() override { return float(++computes); }
+    float compute() noexcept override { return float(++computes); }
     const char* type_name() const override { return "Counter"; }
 };
 // Counts how often a pin's owner prepared and advanced it.
@@ -45,7 +45,7 @@ struct PinCounter final : mforce::Generator {
   float level{1.0f};
   void on_prepare(const mforce::RenderContext& c) override { rate = c.sampleRate; ++ctxPrepares; }
   void on_start(int) override { ++starts; }
-  float compute() override { ++nexts; return level; }
+  float compute() noexcept override { ++nexts; return level; }
   const char* type_name() const override { return "PinCounter"; }
 };
 inline std::string param_names(const mforce::Component& c) {
@@ -75,7 +75,7 @@ struct OrderProbe final : mforce::Generator {
     int id;
     int starts{0};
     void on_start(int) override { ++starts; }
-    float compute() override { log->push_back(id); return 1.0f; }
+    float compute() noexcept override { log->push_back(id); return 1.0f; }
     const char* type_name() const override { return "OrderProbe"; }
 };
 inline std::string array_names(const mforce::Component& c) {
@@ -164,7 +164,7 @@ namespace node_twins {
 struct NoiseFeed final : Generator {
     Randomizer rng;
     explicit NoiseFeed(uint32_t seed) : rng(seed) {}
-    float compute() override { return rng.valuePN(); }
+    float compute() noexcept override { return rng.valuePN(); }
     const char* type_name() const override { return "NoiseFeed"; }
 };
 inline std::shared_ptr<ValueSource> c(float v) { return std::make_shared<ConstantSource>(v); }

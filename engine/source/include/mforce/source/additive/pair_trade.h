@@ -28,12 +28,12 @@ struct PairTrade {
     vals_.assign(size_t((n + 1) / 2), 0.0f);
   }
 
-  void advance() {
+  void advance() noexcept {
     for (size_t i = 0; i < walks_.size(); ++i)
       vals_[i] = walks_[i].advance(len_, 0.0f, rng_);
   }
 
-  float value(int pair) const { return vals_[size_t(pair)]; }
+  float value(int pair) const noexcept { return vals_[size_t(pair)]; }
 
 private:
   Randomizer rng_{0u};

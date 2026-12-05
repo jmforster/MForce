@@ -171,7 +171,7 @@ void Voice::start_graph(int samples) {
 // An Envelope of the trigger list restarts from its current value when its
 // `trigger` reads nonzero at this note's Setup. Read after the note and the
 // pins are delivered, so the new onset is visible.
-void Voice::fire_triggers() {
+void Voice::fire_triggers() noexcept {
   for (auto* env : triggers_)
     if (env->trigger.current() != 0.0f)
       env->retrigger();
@@ -200,6 +200,9 @@ void Voice::ungate() {
 // The glide is laid out as a new Envelope is: both stages removed, then
 // timeMode, the two stages, prepare and start, which between them set every
 // field the walk reads. Removing and adding two stages reuses their storage.
+// None of those calls is noexcept and carry_on, which runs on the audio
+// thread, is: storage reused means nothing allocates, and prepare's one
+// refusal (no sample rate) cannot arise on a voice that is sounding.
 void Voice::aim_glide(float fromFreq, float toFreq, float glideSec, int samples) {
   while (glide_->stage_count() > 0) glide_->remove_stage(glide_->stage_count() - 1);
   glide_->timeMode.value = 1;                    // seconds
@@ -213,7 +216,7 @@ void Voice::aim_glide(float fromFreq, float toFreq, float glideSec, int samples)
 // The draws re-anchor so an in-line note is pinned as a fresh note is;
 // physical state (bore, filters, envelope positions) carries. A pull chain
 // reads the new note; a dynamic pin holds its line-start value.
-void Voice::carry_on(const Note& n, float fromFreq, float glideSec) {
+void Voice::carry_on(const Note& n, float fromFreq, float glideSec) noexcept {
   for (auto& s : signals_) s.node->reseed();
   const bool glides = glideSec > 0.0f && fromFreq > 0.0f && n.freq != fromFreq;
   if (glides) aim_glide(fromFreq, n.freq, glideSec, n.samples);
@@ -223,7 +226,7 @@ void Voice::carry_on(const Note& n, float fromFreq, float glideSec) {
   fire_triggers();   // the onset gesture restarts from its current value
 }
 
-int Voice::release(int lastNoteSamples) {
+int Voice::release(int lastNoteSamples) noexcept {
   int rem = 0;
   for (auto* e : envelopes_) rem = std::max(rem, e->gate_release(lastNoteSamples));
   return rem;

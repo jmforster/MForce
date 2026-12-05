@@ -56,7 +56,7 @@ struct HammerBank final : Processor {
     cur_ = 0.0f;
   }
 
-  float compute() override {
+  float compute() noexcept override {
     const float x = input.current();
 
     if (!initialized_) {

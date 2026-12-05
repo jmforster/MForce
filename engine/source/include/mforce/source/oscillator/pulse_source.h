@@ -16,7 +16,7 @@ struct PulseSource final : WaveSource {
   const char* type_name() const override { return "PulseSource"; }
 
 protected:
-  float wave() override {
+  float wave() noexcept override {
     const float duty = dutyCycle.current();
     const float b    = bend.current();
 

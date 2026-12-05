@@ -33,14 +33,14 @@ struct TargetEvolution final : WaveEvolution {
     synthesise_target();
     resampledTarget_.reserve(size_t(maxLen));
   }
-  void adjust(float) override {
+  void adjust(float) noexcept override {
     sampleCount_ = 0;
     morphAmount_ = 0.0f;
     cycleCount_ = 0;
     tableLen_ = 0;
   }
 
-  void evolve(std::vector<float>& values, int index) override {
+  void evolve(std::vector<float>& values, int index) noexcept override {
     int len = int(values.size());
 
     // Track cycles (one full pass through the table)
@@ -93,7 +93,7 @@ private:
   }
   // The target at the note's table length, linearly interpolated, within the
   // capacity prepare reserved.
-  void resample_target(int len) {
+  void resample_target(int len) noexcept {
     if (target_.empty()) return;
     resampledTarget_.resize(len);
     for (int i = 0; i < len; ++i) {

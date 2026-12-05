@@ -70,7 +70,7 @@ void Mixer::render_running(float* outLR, int frames) noexcept {
 
 // One channel's mono frames into the stereo mix: per sample, a tick of this
 // mixer's clock, the gains, the channel's volume and pan pulled, then added.
-void Mixer::mix(Channel& ch, const float* mono, float* outLR, int frames) {
+void Mixer::mix(Channel& ch, const float* mono, float* outLR, int frames) noexcept {
   for (int i = 0; i < frames; ++i) {
     clock_.tick();
     float gl = gainL->next();

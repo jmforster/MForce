@@ -18,7 +18,7 @@ struct FormantBands final : Formant {
 
   const char* type_name() const override { return "FormantBands"; }
 
-  float gain(float freq) const override {
+  float gain(float freq) const noexcept override {
     float sf = startFreq.current();
     float fi = freqIncrement.current();
     // Outside the span there is nothing to read: below startFreq within one

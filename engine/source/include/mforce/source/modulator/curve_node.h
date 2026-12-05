@@ -93,18 +93,18 @@ struct CurveNode final : Generator {
   }
 
   // Re-evaluates only when x moves; otherwise the held output stands.
-  float compute() override {
+  float compute() noexcept override {
     const float x = source.current();
     if (x != lastX_) { lastX_ = x; cur_ = map(x); }
     return cur_;
   }
 
-  static float eval_expr(const ExprKnot& k, float x) {
+  static float eval_expr(const ExprKnot& k, float x) noexcept {
     return k.form == KnotForm::Power ? k.a * std::pow(x, k.b)
                                      : k.a * x + k.b;
   }
 
-  float map_expr(float x) const {
+  float map_expr(float x) const noexcept {
     if (exprKnots_.empty()) return x;  // identity, matching points mode
     if (x <= exprKnots_.front().x) return eval_expr(exprKnots_.front(), x);
     if (x >= exprKnots_.back().x)  return eval_expr(exprKnots_.back(), x);
@@ -129,7 +129,7 @@ struct CurveNode final : Generator {
 
   // Delegates to the shared evaluator (curve.h, eval_core); smoothness 0.5
   // is exact lerp.
-  float map(float x) const {
+  float map(float x) const noexcept {
     if (expr_mode_()) return map_expr(x);
     const Curve::Domain d =
         interp_() == CurveInterp::LogLog ? Curve::Domain::LogLog
@@ -154,12 +154,12 @@ private:
   Array exprB{this, "exprB", "exprKnots", 0.0f, -1.0e9f, 1.0e9f};
 
   // Total over the setting's int: a value outside the labels reads as Linear.
-  CurveInterp interp_() const {
+  CurveInterp interp_() const noexcept {
     return interp.value == 1 ? CurveInterp::LogX
          : interp.value == 2 ? CurveInterp::LogLog
          :                     CurveInterp::Linear;
   }
-  bool expr_mode_() const { return mode.value == kExpressionsMode; }
+  bool expr_mode_() const noexcept { return mode.value == kExpressionsMode; }
 
   // The one derivation of the rows from the columns: each group has as many
   // rows as its shortest column has cells; a form cell is truncated and

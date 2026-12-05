@@ -21,7 +21,7 @@ struct ButterworthSection {
     zeta_ = float(-std::cos(kPiDesign * (2.0 * k + n - 1.0) / (2.0 * n)));
   }
 
-  void update(float cutoff) {
+  void update(float cutoff) noexcept {
     if (kind_ == Kind::Lowpass) {
       const float omegac = float(2.0 * rate_ * std::tan(kPiDesign * cutoff / rate_));
       a_[0] = omegac * omegac;
@@ -43,7 +43,7 @@ struct ButterworthSection {
     }
   }
 
-  float process(float input) {
+  float process(float input) noexcept {
     x_[2] = x_[1];
     x_[1] = x_[0];
     x_[0] = gain_ * input;
@@ -60,7 +60,7 @@ struct ButterworthSection {
   }
 
   // Zero the memories; the coefficients stay.
-  void reset() {
+  void reset() noexcept {
     x_[0] = x_[1] = x_[2] = 0.0f;
     y_[0] = y_[1] = 0.0f;
   }

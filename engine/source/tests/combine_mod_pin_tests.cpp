@@ -27,7 +27,7 @@ using namespace mforce;
 
 namespace {
 struct Doubler final : mforce::Processor {
-  float compute() override { return 2.0f * input.current(); }
+  float compute() noexcept override { return 2.0f * input.current(); }
   const char* type_name() const override { return "Doubler"; }
 };
 }  // namespace
@@ -51,7 +51,7 @@ namespace {
 struct LengthProbe final : Generator {
     int starts{0}, nexts{0}, lastFrames{0};
     void on_start(int frames) override { ++starts; lastFrames = frames; }
-    float compute() override { ++nexts; return 1.0f; }
+    float compute() noexcept override { ++nexts; return 1.0f; }
     const char* type_name() const override { return "LengthProbe"; }
 };
 }  // namespace

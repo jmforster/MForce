@@ -74,7 +74,7 @@ struct Vibrato final : Generator {
     }
   }
 
-  float compute() override {
+  float compute() noexcept override {
     float freq = frequency.current();
 
     if (enabled_) {
@@ -115,7 +115,7 @@ private:
   }
 
   // Per-note determinism (onsets-v2 addendum): forward to the LFO's rng.
-  void reseed() override { if (lfo_) lfo_->reseed(); }
+  void reseed() noexcept override { if (lfo_) lfo_->reseed(); }
 
   uint32_t seed_;
   bool enabled_{false};

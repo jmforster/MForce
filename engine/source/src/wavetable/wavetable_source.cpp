@@ -26,7 +26,7 @@ void WavetableSource::on_start(int frames) {
   if (auto* e = evolution.get()) e->start(frames);
 }
 
-void WavetableSource::fill_table() {
+void WavetableSource::fill_table() noexcept {
   // A table shorter than one sample cannot be filled: the length is clamped
   // to one and the node reports, never throws (a render path).
   const float ratio = currFreq_ > 0.0f ? float(sample_rate()) / currFreq_ : 0.0f;
@@ -41,7 +41,7 @@ void WavetableSource::fill_table() {
   }
 }
 
-float WavetableSource::wave() {
+float WavetableSource::wave() noexcept {
   if (!interpolate.value) {
     return compute_raw();
   } else {
@@ -49,7 +49,7 @@ float WavetableSource::wave() {
   }
 }
 
-float WavetableSource::compute_raw() {
+float WavetableSource::compute_raw() noexcept {
   auto* evo = evolution.get();
   // On first sample, fill table and let evolution adjust
   if (ptr_ == 0) {
@@ -96,7 +96,7 @@ float WavetableSource::compute_raw() {
   return out;
 }
 
-float WavetableSource::compute_interpolated() {
+float WavetableSource::compute_interpolated() noexcept {
   auto* evo = evolution.get();
   if (ptr_ == 0) {
     fill_table();

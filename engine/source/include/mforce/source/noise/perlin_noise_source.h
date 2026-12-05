@@ -27,7 +27,7 @@ struct PerlinNoiseSource final : Generator {
 
   void on_start(int) override { pos_ = 0.0; }
 
-  float compute() override {
+  float compute() noexcept override {
     const float spd = speed.current();
     const int oct = std::clamp(int(octaves.current()), 1, 8);
     const float pers = persistence.current();
@@ -51,7 +51,7 @@ struct PerlinNoiseSource final : Generator {
   }
 
 private:
-  float noise1d(float x) const {
+  float noise1d(float x) const noexcept {
     int xi = int(std::floor(x)) & 255;
     float xf = x - std::floor(x);
     float u = fade(xf);
@@ -60,14 +60,14 @@ private:
     return lerp(g0, g1, u);
   }
 
-  static float fade(float t) {
+  static float fade(float t) noexcept {
     return t * t * t * (t * (t * 6.0f - 15.0f) + 10.0f);
   }
-  static float lerp(float a, float b, float t) { return a + t * (b - a); }
-  static float grad1d(int hash, float x) { return (hash & 1) ? x : -x; }
+  static float lerp(float a, float b, float t) noexcept { return a + t * (b - a); }
+  static float grad1d(int hash, float x) noexcept { return (hash & 1) ? x : -x; }
 
   // Per-note determinism (onsets-v2 addendum): re-anchor draws.
-  void reseed() override { rng_.reanchor(); }
+  void reseed() noexcept override { rng_.reanchor(); }
   Randomizer rng_;
   int perm_[512];
   double pos_{0.0};

@@ -16,7 +16,7 @@ struct PinCounter final : mforce::Generator {
   float level{1.0f};
   void on_prepare(const mforce::RenderContext& c) override { rate = c.sampleRate; ++ctxPrepares; }
   void on_start(int) override { ++starts; }
-  float compute() override { ++nexts; return level; }
+  float compute() noexcept override { ++nexts; return level; }
   const char* type_name() const override { return "PinCounter"; }
 };
 // Logs the order in which its consumers advance it, and counts prepares.
@@ -26,7 +26,7 @@ struct OrderProbe final : mforce::Generator {
     int id;
     int starts{0};
     void on_start(int) override { ++starts; }
-    float compute() override { log->push_back(id); return 1.0f; }
+    float compute() noexcept override { log->push_back(id); return 1.0f; }
     const char* type_name() const override { return "OrderProbe"; }
 };
 }  // namespace
@@ -37,7 +37,7 @@ struct OrderProbe final : mforce::Generator {
 struct OrderProbe final : Generator {
     std::vector<std::string>* log{nullptr};
     std::string tag;
-    float compute() override { if (log) log->push_back(tag); return 0.0f; }
+    float compute() noexcept override { if (log) log->push_back(tag); return 0.0f; }
     const char* type_name() const override { return "OrderProbe"; }
 };
 namespace {
@@ -50,7 +50,7 @@ struct TwoPinPart final : DrivenPart {
 protected:
     void on_prepare(const RenderContext& ctx) override { rate = ctx.sampleRate; ++prepares; }
     void on_start(int) override { ++starts; }
-    void on_next() override { ++nexts; }
+    void on_next() noexcept override { ++nexts; }
 };
 }  // namespace
 void run_driven_part_lifecycle_tests() {

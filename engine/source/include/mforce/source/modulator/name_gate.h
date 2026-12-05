@@ -30,11 +30,11 @@ struct NameGate final : Generator {
   Range range() const override { return Range::Unipolar; }
   const char* type_name() const override { return "NameGate"; }
 
-  float compute() override { return match_(); }
-  float current() const override { return match_(); }
+  float compute() noexcept override { return match_(); }
+  float current() const noexcept override { return match_(); }
 
 private:
-  float match_() const {
+  float match_() const noexcept {
     if (!in.source || targetId < 0.0f) return 0.0f;
     return std::lround(in.current()) == std::lround(targetId) ? 1.0f : 0.0f;
   }

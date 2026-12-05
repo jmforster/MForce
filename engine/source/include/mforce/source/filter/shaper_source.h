@@ -128,7 +128,7 @@ struct ShaperSource final : Processor {
     cur_ = 0.0f;
   }
 
-  float compute() override {
+  float compute() noexcept override {
     const float x = input.current() * drive.current();
     smoothCur_ = smoothness.current();
     morphCur_ = morph.current();
@@ -166,7 +166,7 @@ struct ShaperSource final : Processor {
   // lerp of two ascending lists is ascending. Segment TYPES come from
   // segs_ (shared structure; validate() refuses a segs2 whose types
   // differ). Mismatched point counts degrade to pure A.
-  float map(float x) {
+  float map(float x) noexcept {
     const bool canMorph = !valuesB_.empty()
                        && valuesB_.size() == values_.size();
     const float m = canMorph ? std::clamp(morphCur_, 0.0f, 1.0f) : 0.0f;

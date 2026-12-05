@@ -67,7 +67,7 @@ static bool same_declarations(const Component& fresh, const TypeDeclarations& d)
 // A probe registered only after the table has been asked.
 struct LateProbe final : Generator {
     Param level{this, "level", 0.5f, 0.0f, 1.0f};
-    float compute() override { return level.current(); }
+    float compute() noexcept override { return level.current(); }
     const char* type_name() const override { return "LateDeclarationProbe"; }
 };
 }  // namespace patch_table

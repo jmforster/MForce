@@ -26,7 +26,7 @@ struct StaticVarSource final : Generator {
     cur_ = value_;
   }
 
-  float compute() override { return value_; }
+  float compute() noexcept override { return value_; }
 
 private:
   Randomizer rng_;

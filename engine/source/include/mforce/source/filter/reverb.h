@@ -38,7 +38,7 @@ struct Reverb final : Processor {
     for (auto& a : allpass_) { std::fill(a.buffer.begin(), a.buffer.end(), 0.0f); a.idx = 0; }
   }
 
-  float compute() override {
+  float compute() noexcept override {
     float in = input.current();
 
     float room   = std::clamp(roomSize.current(), 0.0f, 1.0f);

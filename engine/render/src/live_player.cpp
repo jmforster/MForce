@@ -47,7 +47,7 @@ void LivePlayer::check_constants_agree() {
   }
 }
 
-Voice& LivePlayer::voice(int v) { return instrument_->pool_.voice(v); }
+Voice& LivePlayer::voice(int v) noexcept { return instrument_->pool_.voice(v); }
 
 // --- control thread -------------------------------------------------------
 

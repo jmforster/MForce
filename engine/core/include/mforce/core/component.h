@@ -114,7 +114,7 @@ protected:
   // that changes a pin's source (the pin's setter, prepare, start, a node
   // assigning itself), so the sweep costs one call per wired pin and
   // nothing per unwired pin or setting.
-  std::span<ValueSource* const> auto_sources() const {
+  std::span<ValueSource* const> auto_sources() const noexcept {
     return {autoRaw_.data(), size_t(autoRawCount_)};
   }
   void refresh_auto_sources() {

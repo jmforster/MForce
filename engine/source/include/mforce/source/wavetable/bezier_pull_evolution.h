@@ -21,15 +21,15 @@ struct BezierPullEvolution final : WaveEvolution {
   const char* type_name() const override { return "BezierPullEvolution"; }
 
   void on_prepare(const RenderContext&, int maxLen) override { target_.reserve(size_t(maxLen)); }
-  void adjust(float /*frequency*/) override {
+  void adjust(float /*frequency*/) noexcept override {
     needsRebuild_ = true;
   }
 
-  void shape_excitation(std::vector<float>& values) override {
+  void shape_excitation(std::vector<float>& values) noexcept override {
     rebuild_target(int(values.size()));
   }
 
-  void evolve(std::vector<float>& values, int index) override {
+  void evolve(std::vector<float>& values, int index) noexcept override {
     const int len = int(values.size());
     if (len < 2) return;
     if (needsRebuild_ || int(target_.size()) != len) rebuild_target(len);
@@ -37,7 +37,7 @@ struct BezierPullEvolution final : WaveEvolution {
   }
 
 private:
-  void rebuild_target(int len) {
+  void rebuild_target(int len) noexcept {
     target_.resize(len);
     for (int i = 0; i < len; ++i) {
       const float t = float(i) / float(len);

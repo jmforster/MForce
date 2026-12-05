@@ -41,7 +41,7 @@ struct Limiter final : Processor {
     gain_  = 1.0f;
   }
 
-  float compute() override {
+  float compute() noexcept override {
     float in = input.current();
 
     float thr     = std::clamp(threshold.current(), 1e-4f, 1.0f);

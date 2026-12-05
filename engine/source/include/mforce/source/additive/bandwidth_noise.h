@@ -39,7 +39,7 @@ struct BandwidthNoise {
 
   // One partial's step: a new target at the segment's end, the smoothstep
   // between the current and the target, the position advanced.
-  float factor(int index, float dry, float wet) {
+  float factor(int index, float dry, float wet) noexcept {
     const size_t i = size_t(index);
     if (pos_[i] >= len_) {
       cur_[i]    = target_[i];

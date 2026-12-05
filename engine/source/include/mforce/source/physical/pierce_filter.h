@@ -42,7 +42,7 @@ struct PierceFilterSource final : Processor {
     cur_ = 0.0f;
   }
 
-  float compute() override {
+  float compute() noexcept override {
     return ap_.tick(input.current(), coefNeg.current(), coefPos.current());
   }
 

@@ -80,7 +80,7 @@ struct AllpassResonator final : Processor {
     cur_ = 0.0f;
   }
 
-  float compute() override {
+  float compute() noexcept override {
     const float exc = input.current();
 
     if (!initialized_) init_note();
@@ -120,13 +120,13 @@ private:
   static constexpr int kBufLen = 4096;
   static constexpr float kDcCornerHz = 20.0f;
 
-  static float ap1_phase_delay(float a, float w) {
+  static float ap1_phase_delay(float a, float w) noexcept {
     float cw = std::cos(w), sw = std::sin(w);
     float ph = std::atan2(-sw, cw - a) - std::atan2(a * sw, 1.0f - a * cw);
     return (w > 1e-6f) ? -ph / w : (1.0f + a) / (1.0f - a);
   }
 
-  void init_note() {
+  void init_note() noexcept {
     float f0 = frequency.current();
     f0 = std::clamp(f0, 12.0f, float(sample_rate()) * 0.4f);
     const float sr = float(sample_rate());

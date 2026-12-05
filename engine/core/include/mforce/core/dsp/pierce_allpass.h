@@ -56,17 +56,17 @@ struct PierceAllpass {
   // 1 - a^2 >= ~2e-3, so the energy rescale can never divide by zero.
   static constexpr float kCoefMax = 0.999f;
 
-  static float clamp_coef(float a) {
+  static float clamp_coef(float a) noexcept {
     return std::clamp(a, -kCoefMax, kCoefMax);
   }
 
   // u1 = 0 means the next state decision sees u >= 0, so `a` starts at aPos.
-  void reset(float aPos) {
+  void reset(float aPos) noexcept {
     u1_ = 0.0;
     a_ = double(clamp_coef(aPos));
   }
 
-  float tick(float x, float aNeg, float aPos) {
+  float tick(float x, float aNeg, float aPos) noexcept {
     const double u = double(x) - a_ * u1_;
     const double y = a_ * u + u1_;
     const double an = double(clamp_coef(u < 0.0 ? aNeg : aPos));

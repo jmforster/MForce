@@ -53,7 +53,7 @@ void run_fault_tests() {
             if (armed) { armed = false; throw std::runtime_error("on_prepare failed"); }
             ++prepares;
         }
-        float compute() override { return 1.0f; }
+        float compute() noexcept override { return 1.0f; }
         const char* type_name() const override { return "ThrowingPrepare"; }
     };
     auto tp = std::make_shared<ThrowingPrepare>();

@@ -43,7 +43,7 @@ struct CrossfadeSource final : ValueSource {
     source2.start(s2Count + overlapCount_);
   }
 
-  float compute() override {
+  float compute() noexcept override {
     ++ptr_;
     const float amp = amplitude.current();
 

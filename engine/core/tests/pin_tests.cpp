@@ -81,12 +81,12 @@ void run_pin_tests() {
 }
 namespace {
 struct Doubler final : mforce::Processor {
-  float compute() override { return 2.0f * input.current(); }
+  float compute() noexcept override { return 2.0f * input.current(); }
   const char* type_name() const override { return "Doubler"; }
 };
 struct UnitRamp final : mforce::Generator {
   float v_{0.0f};
-  float compute() override { return v_ += 1.0f; }
+  float compute() noexcept override { return v_ += 1.0f; }
   Range range() const override { return Range::Unipolar; }
   const char* type_name() const override { return "UnitRamp"; }
 };
@@ -145,13 +145,13 @@ namespace {
 struct PrepCounter final : mforce::Generator {
   int starts{0};
   void on_start(int) override { ++starts; }
-  float compute() override { return 0.0f; }
+  float compute() noexcept override { return 0.0f; }
   const char* type_name() const override { return "PrepCounter"; }
 };
 struct ManualHolder final : mforce::Generator {
   mforce::Param gate{this, "gate", 0.0f, 0.0f, 1.0f, nullptr, mforce::Pull::Manual};
   mforce::Param gain{this, "gain", 1.0f, 0.0f, 1.0f};
-  float compute() override { return gain.current(); }
+  float compute() noexcept override { return gain.current(); }
   const char* type_name() const override { return "ManualHolder"; }
 };
 }  // namespace
@@ -172,12 +172,12 @@ void run_manual_pin_prepare_tests() {
 namespace {
 struct ManualDoubler final : mforce::Processor {
   ManualDoubler() : Processor(mforce::Pull::Manual) {}
-  float compute() override { return 2.0f * input.next(); }
+  float compute() noexcept override { return 2.0f * input.next(); }
   const char* type_name() const override { return "ManualDoubler"; }
 };
 struct ManualIdle final : mforce::Processor {  // owns its input and never pulls it
   ManualIdle() : Processor(mforce::Pull::Manual) {}
-  float compute() override { return 0.0f; }
+  float compute() noexcept override { return 0.0f; }
   const char* type_name() const override { return "ManualIdle"; }
 };
 }  // namespace
@@ -203,7 +203,7 @@ void run_processor_manual_input_tests() {
 namespace {
 struct Counter final : Generator {
     int computes{0};
-    float compute() override { return float(++computes); }
+    float compute() noexcept override { return float(++computes); }
     const char* type_name() const override { return "Counter"; }
 };
 }  // namespace

@@ -13,8 +13,8 @@ public:
   void add(Voice voice) { voices_.push_back(std::move(voice)); }
   int size() const { return int(voices_.size()); }
   bool empty() const { return voices_.empty(); }
-  Voice& voice(int index) { return voices_[size_t(index)]; }
-  const Voice& voice(int index) const { return voices_[size_t(index)]; }
+  Voice& voice(int index) noexcept { return voices_[size_t(index)]; }
+  const Voice& voice(int index) const noexcept { return voices_[size_t(index)]; }
 
   // The voice the next fresh note takes; the rotation moves on.
   int next_scheduled() {

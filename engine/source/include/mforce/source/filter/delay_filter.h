@@ -32,7 +32,7 @@ struct DelayFilter final : Processor {
   // Diagnostic: the delay buffer's length in samples.
   int capacity() const { return int(buffer_.size()); }
 
-  float compute() override {
+  float compute() noexcept override {
     ptr_ = (ptr_ + 1) % int(buffer_.size());
 
     float val = input.current();

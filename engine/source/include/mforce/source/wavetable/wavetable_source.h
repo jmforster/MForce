@@ -34,12 +34,12 @@ struct WavetableSource final : WaveSource {
   void on_start(int frames) override;
 
 protected:
-  float wave() override;
+  float wave() noexcept override;
 
 private:
-  void fill_table();
-  float compute_raw();
-  float compute_interpolated();
+  void fill_table() noexcept;
+  float compute_raw() noexcept;
+  float compute_interpolated() noexcept;
 
   std::vector<float>              values_;
   int                             maxLen_{0};   // values_ is reserved to this at prepare; fill_table never exceeds it

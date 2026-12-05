@@ -33,7 +33,7 @@ struct FormantPeaks final : Formant {
   // The rows the edges were cached for: the shortest of the four arrays.
   int peak_count() const { return int(lo_.size()); }
 
-  float gain(float freq) const override {
+  float gain(float freq) const noexcept override {
     float g = 0.0f;
     for (size_t i = 0, n = lo_.size(); i < n; ++i)
       if (freq > lo_[i] && freq < hi_[i])
@@ -47,7 +47,7 @@ protected:
 private:
   // One peak's gain at a frequency: the ramp up to the centre, the ramp down
   // from it, each raised to the row's power and scaled by its gain.
-  float peak_gain(size_t i, float freq) const {
+  float peak_gain(size_t i, float freq) const noexcept {
     const float lo = lo_[i], hi = hi_[i];
     if (freq <= lo || freq >= hi) return 0.0f;
     const float f = frequency.values[i];

@@ -4,20 +4,20 @@
 namespace mforce {
 
 struct SmoothnessInterpolator {
-  explicit SmoothnessInterpolator(float s = 0.0f, bool usePower=false)
+  explicit SmoothnessInterpolator(float s = 0.0f, bool usePower=false) noexcept
   : smoothness(s), usePower(usePower) {}
 
-  void setSmoothness(float s) { smoothness = s; }
+  void setSmoothness(float s) noexcept { smoothness = s; }
 
-  static float lerp(float a, float b, float t) { return a + (b - a) * t; }
+  static float lerp(float a, float b, float t) noexcept { return a + (b - a) * t; }
 
-  static float sineInterp(float a, float b, float t) {
+  static float sineInterp(float a, float b, float t) noexcept {
     // standard: 0.5 - 0.5*cos(pi*t)
     float k = 0.5f - 0.5f * std::cos(t * 3.14159265358979323846f);
     return a + (b - a) * k;
   }
 
-  float interpolate(float v1, float v2, float pos) const {
+  float interpolate(float v1, float v2, float pos) const noexcept {
     float sinVal = sineInterp(v1, v2, pos);
 
     if (smoothness == 0.0f) {

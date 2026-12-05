@@ -21,7 +21,7 @@ struct DistortedSource final : Processor {
 
   const char* type_name() const override { return "DistortedSource"; }
 
-  float compute() override {
+  float compute() noexcept override {
     float s = input.current();
     float d = density.current();
     float g = gain.current();

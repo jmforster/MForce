@@ -42,7 +42,7 @@ static float old_get_gain(float sf, float fi, const std::vector<float>& gains, f
 struct StepSource final : Generator {
     std::vector<float> values;
     size_t at{0};
-    float compute() override { const float v = values[at % values.size()]; ++at; return v; }
+    float compute() noexcept override { const float v = values[at % values.size()]; ++at; return v; }
     const char* type_name() const override { return "StepSource"; }
 };
 void run_formant_bands_twin_tests() {

@@ -12,6 +12,6 @@ using namespace mforce;
 struct OrderProbe final : Generator {
     std::vector<std::string>* log{nullptr};
     std::string tag;
-    float compute() override { if (log) log->push_back(tag); return 0.0f; }
+    float compute() noexcept override { if (log) log->push_back(tag); return 0.0f; }
     const char* type_name() const override { return "OrderProbe"; }
 };

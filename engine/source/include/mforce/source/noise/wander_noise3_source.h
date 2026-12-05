@@ -29,7 +29,7 @@ struct WanderNoise3Source final : Generator {
     slopeChgDir_ = 1.0f;
   }
 
-  float compute() override {
+  float compute() noexcept override {
     const float sp = speed.current();
     const float ds = deltaSpeed.current();
     const float sl = slopeLimit.current();

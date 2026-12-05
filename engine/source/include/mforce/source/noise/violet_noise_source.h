@@ -20,7 +20,7 @@ struct VioletNoiseSource final : Generator {
 
   void on_start(int) override { prev_ = 0.0f; }
 
-  float compute() override {
+  float compute() noexcept override {
     const float w = rng_.valuePN();
     float out = w - prev_;
     prev_ = w;
@@ -30,7 +30,7 @@ struct VioletNoiseSource final : Generator {
 
 private:
   // Per-note determinism (onsets-v2 addendum): re-anchor draws.
-  void reseed() override { rng_.reanchor(); }
+  void reseed() noexcept override { rng_.reanchor(); }
   Randomizer rng_;
   float prev_{0.0f};
 };

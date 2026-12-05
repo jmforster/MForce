@@ -26,7 +26,7 @@ struct EKSEvolution final : WaveEvolution {
   const char* type_name() const override { return "EKSEvolution"; }
 
   void on_prepare(const RenderContext&, int maxLen) override { filtered_.reserve(size_t(maxLen)); }
-  void adjust(float frequency) override {
+  void adjust(float frequency) noexcept override {
     // Stiffness allpass coefficient: higher frequency = more dispersion
     float coeff = 0.0f;
     if (stiffness.value > 0.0f) {
@@ -39,7 +39,7 @@ struct EKSEvolution final : WaveEvolution {
     stiffness_.reset();
   }
 
-  void shape_excitation(std::vector<float>& values) override {
+  void shape_excitation(std::vector<float>& values) noexcept override {
     int len = int(values.size());
     if (len < 2) return;
 
@@ -71,7 +71,7 @@ struct EKSEvolution final : WaveEvolution {
     }
   }
 
-  void evolve(std::vector<float>& values, int index) override {
+  void evolve(std::vector<float>& values, int index) noexcept override {
     int len = int(values.size());
     if (len < 2) return;
 

@@ -46,7 +46,7 @@ static void run_split_equivalence_tests() {
     if (parts != kPartTypes) for (const auto& n : parts) std::printf("  not a signal: %s\n", n.c_str());
     // A node knows no rate until a host prepares it.
     struct Probe final : Generator {
-        float compute() override { return 0.0f; }
+        float compute() noexcept override { return 0.0f; }
         bool p() const { return prepared(); }
         int  r() const { return sample_rate(); }
     };

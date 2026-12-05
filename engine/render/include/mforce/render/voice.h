@@ -66,17 +66,17 @@ public:
   // the glide from `fromFreq`, the note into the PerformSource, the triggers
   // fired. The graph is not started again and the dynamic pins keep their
   // line-start values. Allocates nothing.
-  void carry_on(const Note& n, float fromFreq, float glideSec);
+  void carry_on(const Note& n, float fromFreq, float glideSec) noexcept;
 
   // The gate closes: every envelope's release is laid out against the
   // releasing note's length. Returns the samples of release still to play.
-  int release(int lastNoteSamples);
+  int release(int lastNoteSamples) noexcept;
   // The envelopes ungated, as a voice that played no held line leaves them.
   void ungate();
 
   // One sample: the clock and the perform clock, the root pull, then the
   // tap-only tails, which their tap consumers read a sample late.
-  float next() {
+  float next() noexcept {
     clock_->tick();
     if (performSource_) performSource_->tick();
     const float s = source_->next();
@@ -97,7 +97,7 @@ public:
   // constants the voice itself read at construction (each Envelope's
   // `trigger`, which decides the trigger list). Every voice built from one
   // graph has the same list, in the same order.
-  std::span<const BuiltGraph::Constant> constants() const { return constants_; }
+  std::span<const BuiltGraph::Constant> constants() const noexcept { return constants_; }
 
 private:
   // A dynamic pin: a setting the patch drives once per note. A setting is a
@@ -113,7 +113,7 @@ private:
   void deliver(const Note& n);
   void gate();
   void start_graph(int samples);
-  void fire_triggers();
+  void fire_triggers() noexcept;
   void aim_glide(float fromFreq, float toFreq, float glideSec, int samples);
 
   std::shared_ptr<ValueSource>   source_;

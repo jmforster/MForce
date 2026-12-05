@@ -47,7 +47,7 @@ public:
   void set_note(float freqHz, float velocity, int durSamples,
                 float durSeconds = 0.0f,
                 std::shared_ptr<Envelope> bend = nullptr,
-                float onsetId = 0.0f) {
+                float onsetId = 0.0f) noexcept {
     note_.frequency    = freqHz;
     note_.velocity     = velocity;
     note_.durSamples   = durSamples;
@@ -69,7 +69,7 @@ public:
   }
 
   // Once per sample, from the render driver — never from a consumer pull.
-  void tick() {
+  void tick() noexcept {
     if (bend_) bendSemis_ = bend_->next();
     if (inst_) {
       wheelSm_.process(inst_->wheel.load(std::memory_order_relaxed), smoothA_);
@@ -77,17 +77,17 @@ public:
     }
   }
 
-  const NoteState& note() const { return note_; }
+  const NoteState& note() const noexcept { return note_; }
   // Articulated: base * 2^(bend(t)/12) under a bend; the UNTOUCHED base
   // when there is none — no multiply, so an unbent note's frequency is
   // exactly the base.
-  float frequency() const {
+  float frequency() const noexcept {
     return bend_ ? note_.frequency * std::exp2(bendSemis_ / 12.0f)
                  : note_.frequency;
   }
-  float wheel()    const { return wheelSm_.value(); }
-  float pressure() const { return pressSm_.value(); }
-  bool  has_bend() const { return bend_ != nullptr; }
+  float wheel()    const noexcept { return wheelSm_.value(); }
+  float pressure() const noexcept { return pressSm_.value(); }
+  bool  has_bend() const noexcept { return bend_ != nullptr; }
 
 private:
   NoteState note_;
@@ -108,16 +108,16 @@ struct PerformOut final : Generator {
   PerformOut(std::shared_ptr<PerformSource> ps, Field f)
       : ps_(std::move(ps)), field_(f) {}
 
-  float compute() override { return read_(); }
+  float compute() noexcept override { return read_(); }
   // A stateless view: the value only moves on tick(), so there is nothing to
   // cache. current() reads live, NOT the cur_ that next() stashes: a
   // Setup-time read (a trigger chain, a push binding) happens between ticks
   // and must see the note just delivered, not the previous tick's memo.
-  float current() const override { return read_(); }
+  float current() const noexcept override { return read_(); }
   const char* type_name() const override { return "PerformOut"; }
 
 private:
-  float read_() const {
+  float read_() const noexcept {
     switch (field_) {
       case Field::Frequency: return ps_->frequency();
       case Field::Velocity:  return ps_->note().velocity;

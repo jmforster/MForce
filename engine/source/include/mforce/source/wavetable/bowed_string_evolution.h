@@ -56,7 +56,7 @@ struct BowedStringEvolution final : WaveEvolution {
     neckLine_.reserve(size_t(maxLen) + 2);
   }
 
-  void adjust(float frequency) override {
+  void adjust(float frequency) noexcept override {
     int totalLen = int(std::lround(float(sampleRate_) / std::max(WaveSource::kMinTableHz, frequency)));
     if (totalLen < 4) totalLen = 4;
     int halfLen = std::max(2, totalLen / 2);
@@ -72,11 +72,11 @@ struct BowedStringEvolution final : WaveEvolution {
     neckLp_.reset();
   }
 
-  void shape_excitation(std::vector<float>& values) override {
+  void shape_excitation(std::vector<float>& values) noexcept override {
     std::fill(values.begin(), values.end(), 0.0f);
   }
 
-  void evolve(std::vector<float>& values, int index) override {
+  void evolve(std::vector<float>& values, int index) noexcept override {
     if (bridgeLine_.empty() || neckLine_.empty()) {
       values[index] = 0.0f;
       return;

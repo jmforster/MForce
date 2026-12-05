@@ -240,7 +240,7 @@ void run_allocation_tests_pins() {
 // The live player's held notes allocate nothing: on an instrument that does
 // not sustain, held notes on voices of their own, their key-ups, the notes
 // sounding and a stop; on one that does, a line released and ringing, then a
-// new line that cuts it.
+// new line that cuts it, and a line carried to a second note with a glide.
 void run_allocation_tests_live_holds() {
     for (const bool sustaining : {false, true}) {
         const std::string held = std::string(R"({"sampleRate":48000,"instrument":{"polyphony":4,"sustaining":)") +
@@ -267,4 +267,33 @@ void run_allocation_tests_live_holds() {
         if (alloc_probe::count()) std::printf("  [alloc] sustaining %d: %zu allocation(s)\n", int(sustaining), alloc_probe::count());
         CHECK(alloc_probe::count() == 0 && player.sounding() == 0);
     }
+
+    // A line carried to a second note with a glide: the audio thread lays the
+    // voice's glide envelope out again in place, with what it was built with.
+    // The same line with no glide is the witness that the glide ran: its
+    // first buffer after the carry is on the new pitch at once, the gliding
+    // line's is still leaving the old one.
+    std::vector<float> afterCarry[2] = {std::vector<float>(256), std::vector<float>(256)};
+    for (int k = 0; k < 2; ++k) {
+        const std::string line = std::string(R"({"sampleRate":48000,"instrument":{"polyphony":1,"sustaining":true,"glideMs":)") +
+            (k ? "15.0" : "0.0") + R"(},"graph":{"output":"osc","nodes":[{"id":"__perf_frequency","type":"PerformNode","params":{"field":"frequency"}},
+          {"id":"env","type":"Envelope","params":{"preset":"adsr","attack":0.05,"decay":0.1,"sustainLevel":0.8,"release":0.2}},
+          {"id":"osc","type":"SineSource","params":{"frequency":{"ref":"__perf_frequency"},"amplitude":{"ref":"env"}}}]}})";
+        LivePlayer player(patch_door::read_text(line), 1);
+        std::vector<float> buf(256);
+        alloc_probe::reset();
+        alloc_probe::arm();
+        (void)player.note_on({.start = 0.0f, .duration = 0.5f, .noteNumber = 60.0f, .velocity = 0.5f, .hold = true});
+        for (int n = 0; n < 20; ++n) player.fill(buf.data(), 256);
+        const LivePlayer::NoteId second =
+            player.note_on({.start = 0.0f, .duration = 0.5f, .noteNumber = 64.0f, .velocity = 0.5f, .hold = true});
+        player.fill(afterCarry[k].data(), 256);                       // the carry is applied here
+        for (int n = 0; n < 20; ++n) player.fill(buf.data(), 256);
+        player.note_off(second);
+        for (int n = 0; n < 2000 && player.sounding() > 0; ++n) player.fill(buf.data(), 256);
+        alloc_probe::disarm();
+        if (alloc_probe::count()) std::printf("  [alloc] glide %d: %zu allocation(s)\n", k, alloc_probe::count());
+        CHECK(alloc_probe::count() == 0 && player.sounding() == 0);
+    }
+    CHECK(afterCarry[0] != afterCarry[1]);
 }

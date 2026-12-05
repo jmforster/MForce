@@ -22,11 +22,11 @@ struct BitRotateEvolution final : WaveEvolution {
 
   const char* type_name() const override { return "BitRotateEvolution"; }
 
-  void adjust(float /*frequency*/) override {
+  void adjust(float /*frequency*/) noexcept override {
     ctr_ = 0;
   }
 
-  void evolve(std::vector<float>& values, int index) override {
+  void evolve(std::vector<float>& values, int index) noexcept override {
     const int step = std::max(1, int(stepEvery.next()));
     const int bits = int(shiftBits.next());
     ctr_++;

@@ -30,7 +30,7 @@ struct BWLowpassFilter final : Processor {
     lastCutoff_ = -1.0f;
   }
 
-  float compute() override {
+  float compute() noexcept override {
     float val = input.current();
     float cutoff = cutoffFreq.current();
     cutoff = std::clamp(cutoff, 1.0f, float(sample_rate()) * 0.49f);

@@ -13,10 +13,10 @@ namespace mforce {
 // keeps only its declarations, its hooks and its work.
 // ---------------------------------------------------------------------------
 struct PartialSet : DrivenPart {
-  virtual int partial_count() const = 0;
+  virtual int partial_count() const noexcept = 0;
   virtual float get_partial_value(float amplitude, float frequency, float phaseDiff,
                                   int index, Formant* formant, float formantWeight,
-                                  float formantFloor) = 0;
+                                  float formantFloor) noexcept = 0;
 
   // Batched entry point: add every partial's contribution for one sample to
   // `acc` and return it. One virtual call per sample instead of one per
@@ -32,7 +32,7 @@ struct PartialSet : DrivenPart {
   // order, skipping a NaN (past cutoff: that partial only).
   virtual float sum_partials(float acc, float amplitude, float frequency,
                              float phaseDiff, Formant* formant,
-                             float formantWeight, float formantFloor) {
+                             float formantWeight, float formantFloor) noexcept {
     const int n = partial_count();
     for (int i = 0; i < n; ++i) {
       float v = get_partial_value(amplitude, frequency, phaseDiff, i,

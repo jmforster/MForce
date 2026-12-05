@@ -32,9 +32,9 @@ struct ReactionDiffusionEvolution final : WaveEvolution {
   void on_prepare(const RenderContext&, int maxLen) override {
     for (auto* v : {&u_, &v_, &uPrev_, &vPrev_}) v->reserve(size_t(maxLen));
   }
-  void adjust(float /*frequency*/) override {}
+  void adjust(float /*frequency*/) noexcept override {}
 
-  void shape_excitation(std::vector<float>& values) override {
+  void shape_excitation(std::vector<float>& values) noexcept override {
     const int len = int(values.size());
     u_.assign(len, 1.0f);
     v_.assign(len, 0.0f);
@@ -48,7 +48,7 @@ struct ReactionDiffusionEvolution final : WaveEvolution {
     }
   }
 
-  void evolve(std::vector<float>& values, int index) override {
+  void evolve(std::vector<float>& values, int index) noexcept override {
     const int len = int(values.size());
     if (len < 3) { values[index] = 0.0f; return; }
 

@@ -18,7 +18,7 @@ struct RangeSource final : Generator {
   // Off by default: var is read as [-1, 1] and remapped to [0, 1].
   Setting<bool> normalized{this, "normalized", false, false, true};
 
-  float compute() override {
+  float compute() noexcept override {
     float v = var.current();
     if (!normalized.value) {
       // A WaveSource outputs [-1,1]: remap to [0,1]

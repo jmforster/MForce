@@ -24,7 +24,7 @@ struct BowTableSource final : Processor {
 
   void on_start(int) override { cur_ = 0.0f; }
 
-  float compute() override {
+  float compute() noexcept override {
     const float dv = input.current();
     return dv * dsp::bow_friction(dv, slope.current(), offset.current(),
                                   minOutput.value, maxOutput.value);

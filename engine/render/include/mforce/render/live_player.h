@@ -153,7 +153,7 @@ private:
 
   // The voice `v` of the instrument's pool: the player is the instrument's
   // other driver.
-  Voice& voice(int v);
+  Voice& voice(int v) noexcept;
 
   // Construction: every voice lists the same constants in the same order.
   void check_constants_agree();

@@ -8,11 +8,11 @@ namespace mforce::dsp {
 // envelope driving a string) reaches the loop with its offset removed and a
 // comb does not ring at its k = 0 resonance.
 struct DcBlocker {
-  void set(float cornerHz, float sampleRate) {
+  void set(float cornerHz, float sampleRate) noexcept {
     r_ = 1.0f - 2.0f * kPi * cornerHz / sampleRate;
   }
-  void reset() { x1_ = y1_ = 0.0f; }
-  float process(float x) {
+  void reset() noexcept { x1_ = y1_ = 0.0f; }
+  float process(float x) noexcept {
     const float y = r_ * y1_ + x - x1_;
     x1_ = x;
     y1_ = y;

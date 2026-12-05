@@ -32,7 +32,7 @@ struct WanderNoiseSource final : Generator {
   void on_prepare(const RenderContext& ctx) override { amplitude.prepare(ctx); }
   void on_start(int frames) override { amplitude.start(frames); }
 
-  float compute() override {
+  float compute() noexcept override {
     const float ds = deltaSpeed.current();
     const float sl = slopeLimit.current();
     const float sp = speed.current();
@@ -69,7 +69,7 @@ struct WanderNoiseSource final : Generator {
 
 private:
   // Per-note determinism (onsets-v2 addendum): re-anchor draws.
-  void reseed() override { rng_.reanchor(); }
+  void reseed() noexcept override { rng_.reanchor(); }
   Randomizer rng_;
   float slope_{0.0f};
   float direction_{1.0f};

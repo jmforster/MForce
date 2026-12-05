@@ -89,7 +89,7 @@ struct Envelope : Generator {
   const char* type_name() const override { return "Envelope"; }
 
   // True when the stages are timed in seconds (timeMode).
-  bool absolute_time() const { return timeMode.value == 1; }
+  bool absolute_time() const noexcept { return timeMode.value == 1; }
 
   // Engine-wide reflection allowance: envelopes lay their stages out over
   // (frames - allowance) so bounded internal-reflection dispersal (piano
@@ -117,7 +117,7 @@ struct Envelope : Generator {
   // maxSec math. Seconds-mode (absolute_time) stages keep their literal
   // length. The default -1 = no re-layout, which is what the live path
   // passes.
-  int gate_release(int releaseRefFrames = -1) {
+  int gate_release(int releaseRefFrames = -1) noexcept {
     if (stages_.empty() || stageCounts_.empty()) return 0;
     int last = int(stages_.size()) - 1;
     // When the expand IS the last stage (make_adsr_abs release-0 quirk,
@@ -166,7 +166,7 @@ struct Envelope : Generator {
   // re-entered stages keep their prepared counts, so the expand stage
   // extends past the original layout end — harmless: the layout window's
   // trailing silence is masked by the voice's own amp envelope.
-  void retrigger() {
+  void retrigger() noexcept {
     if (stages_.empty() || stageCounts_.empty()) return;
     gateFrom_   = raw_;
     gateActive_ = true;
@@ -183,7 +183,7 @@ struct Envelope : Generator {
   // jitter draws. The LFO PHASE is deliberately untouched — resetting it
   // mid-note would step the ramp_accuracy modulation; only the draw
   // streams re-anchor.
-  void reseed() override {
+  void reseed() noexcept override {
     rng_.seed(seed_);
     lfo_rng_.seed(seed_ ^ 0xDEADBEEFu);
   }
@@ -384,7 +384,7 @@ struct Envelope : Generator {
     stageEnd_ = stageCounts_.empty() ? 0 : stageCounts_[0];
   }
 
-  float compute() override {
+  float compute() noexcept override {
     const float raw = next_raw_();
     const float lo = minValue.current();
     const float hi = maxValue.current();
@@ -393,7 +393,7 @@ struct Envelope : Generator {
 
   // Raw 0..1-domain stage evaluation. raw_ and the gate anchor live HERE,
   // in the raw domain — the range mapping applies strictly on the way out.
-  float next_raw_() {
+  float next_raw_() noexcept {
     // An envelope with no stages has nothing to index; it reads 0. (A
     // never-started one has zero counts for every stage and also reads 0,
     // through the stage walk below — the UI's display paths cascade next()
@@ -601,7 +601,7 @@ private:
 
   // Smoothed-random LFO for ramp_accuracy. Cosine interpolation between
   // random ±1 targets; per-segment period jitters ±50% around base = N/10.
-  void start_lfo_segment_() {
+  void start_lfo_segment_() noexcept {
     lfo_from_ = lfo_to_;
     std::uniform_real_distribution<float> targetDist(-1.0f, 1.0f);
     lfo_to_ = targetDist(lfo_rng_);
@@ -611,7 +611,7 @@ private:
     lfo_pos_ = 0;
   }
 
-  float lfo_next_() {
+  float lfo_next_() noexcept {
     if (lfo_pos_ >= lfo_period_frames_) start_lfo_segment_();
     float t = float(lfo_pos_) / float(lfo_period_frames_);
     constexpr float PI = 3.14159265358979323846f;

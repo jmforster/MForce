@@ -26,11 +26,11 @@ struct CompositePartials final : PartialSet {
     for (auto* p : partials.views) p->start(frames);
   }
 
-  void on_next() override {
+  void on_next() noexcept override {
     for (auto* p : partials.views) p->next();
   }
 
-  int partial_count() const override {
+  int partial_count() const noexcept override {
     int total = 0;
     for (auto* p : partials.views) total += p->partial_count();
     return total;
@@ -38,7 +38,7 @@ struct CompositePartials final : PartialSet {
 
   float get_partial_value(float amplitude, float frequency, float phaseDiff,
                           int index, Formant* formant, float formantWeight,
-                          float formantFloor) override {
+                          float formantFloor) noexcept override {
     int offset = 0;
     for (auto* p : partials.views) {
       int count = p->partial_count();
@@ -58,7 +58,7 @@ struct CompositePartials final : PartialSet {
   // loop over the concatenated index space.
   float sum_partials(float acc, float amplitude, float frequency,
                      float phaseDiff, Formant* formant, float fmtWt,
-                     float fmtFloor) override {
+                     float fmtFloor) noexcept override {
     for (auto* p : partials.views)
       acc = p->sum_partials(acc, amplitude, frequency, phaseDiff,
                             formant, fmtWt, fmtFloor);

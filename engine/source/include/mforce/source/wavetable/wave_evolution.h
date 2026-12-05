@@ -21,14 +21,14 @@ struct WaveEvolution : Component {
 
   // Called once per note, at the first sample — adjust internal state to the
   // note's frequency.
-  virtual void adjust(float frequency) = 0;
+  virtual void adjust(float frequency) noexcept = 0;
 
   // Called once per note after the table fill — modify the initial excitation.
   // Default: no-op. Override for pick-position, pick-direction, etc.
-  virtual void shape_excitation(std::vector<float>& /*values*/) {}
+  virtual void shape_excitation(std::vector<float>& /*values*/) noexcept {}
 
   // Called each sample — modify the wavetable in-place.
-  virtual void evolve(std::vector<float>& values, int index) = 0;
+  virtual void evolve(std::vector<float>& values, int index) noexcept = 0;
 
   // maxLen is the longest table the owner will ever fill (its floor
   // frequency's length). An implementation captures ctx.sampleRate here if

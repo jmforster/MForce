@@ -37,7 +37,7 @@ struct BrassEvolution final : WaveEvolution {
     rawLoop_.reserve(size_t(maxLen));
   }
 
-  void adjust(float frequency) override {
+  void adjust(float frequency) noexcept override {
     lipState_ = 0.0f;
     // Compute RBJ resonant lowpass coefficients for the out-of-loop biquad.
     // Out-of-loop means no feedback through it → no pitch detune.
@@ -50,14 +50,14 @@ struct BrassEvolution final : WaveEvolution {
     lip_.coefficients.set_resonant_lowpass(omega, q);
   }
 
-  void shape_excitation(std::vector<float>& values) override {
+  void shape_excitation(std::vector<float>& values) noexcept override {
     std::fill(values.begin(), values.end(), 0.0f);
     // rawLoop_ mirrors values' size; holds the unfiltered loop state so the biquad
     // sees it as input but never feeds back into the loop itself.
     rawLoop_.assign(values.size(), 0.0f);
   }
 
-  void evolve(std::vector<float>& values, int index) override {
+  void evolve(std::vector<float>& values, int index) noexcept override {
     int len = int(rawLoop_.size());
     if (len == 0) { values[index] = 0.0f; return; }
     int next = (index + 1) % len;
