@@ -86,7 +86,7 @@ struct ListProbe final : Generator {
 struct CountingFeed final : Generator {
     int prepares{0}, starts{0}, nexts{0};
     void on_prepare(const RenderContext&) override { ++prepares; }
-    void on_start(int) override { ++starts; }
+    void on_start(int) noexcept override { ++starts; }
     float compute() noexcept override { ++nexts; return 1.0f; }
     const char* type_name() const override { return "CountingFeed"; }
 };

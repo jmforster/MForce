@@ -21,7 +21,7 @@ struct CrackleNoiseSource final : Generator {
   Range range() const override { return Range::Bipolar; }
   const char* type_name() const override { return "CrackleNoiseSource"; }
 
-  void on_start(int) override {
+  void on_start(int) noexcept override {
     y1_ = rng_.value() * 0.1f;
     y2_ = rng_.value() * 0.1f;
   }

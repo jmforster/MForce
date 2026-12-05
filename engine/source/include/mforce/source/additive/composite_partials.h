@@ -22,7 +22,7 @@ struct CompositePartials final : PartialSet {
     for (auto* p : partials.views) p->prepare(ctx);
   }
 
-  void on_start(int frames) override {
+  void on_start(int frames) noexcept override {
     for (auto* p : partials.views) p->start(frames);
   }
 

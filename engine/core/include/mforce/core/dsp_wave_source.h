@@ -24,7 +24,7 @@ struct WaveSource : Generator {
   Range range() const override { return Range::Bipolar; }
 
   // As the C#: ptr starts at -1, the first compute() increments to 0.
-  void on_start(int) override { ptr_ = -1; }
+  void on_start(int) noexcept override { ptr_ = -1; }
 
   float compute() noexcept override {
     ++ptr_;

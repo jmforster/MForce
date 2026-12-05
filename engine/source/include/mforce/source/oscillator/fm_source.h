@@ -39,7 +39,7 @@ struct FMSource final : WaveSource {
       build_decimation();
   }
 
-  void on_start(int frames) override {
+  void on_start(int frames) noexcept override {
     WaveSource::on_start(frames);
 
     carrierPhase_ = 0.0f;

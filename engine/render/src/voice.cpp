@@ -200,9 +200,10 @@ void Voice::ungate() {
 // The glide is laid out as a new Envelope is: both stages removed, then
 // timeMode, the two stages, prepare and start, which between them set every
 // field the walk reads. Removing and adding two stages reuses their storage.
-// None of those calls is noexcept and carry_on, which runs on the audio
-// thread, is: storage reused means nothing allocates, and prepare's one
-// refusal (no sample rate) cannot arise on a voice that is sounding.
+// prepare and the stage edits are not noexcept and carry_on, which runs on
+// the audio thread, is: storage reused means nothing allocates, and
+// prepare's one refusal (no sample rate) cannot arise on a voice that is
+// sounding.
 void Voice::aim_glide(float fromFreq, float toFreq, float glideSec, int samples) {
   while (glide_->stage_count() > 0) glide_->remove_stage(glide_->stage_count() - 1);
   glide_->timeMode.value = 1;                    // seconds

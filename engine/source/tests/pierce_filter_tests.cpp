@@ -17,7 +17,7 @@ struct Playback final : mforce::Generator {
     const std::vector<float>* buf{nullptr};
     size_t i{0};
     const char* type_name() const override { return "Playback"; }
-    void on_start(int) override { i = 0; }
+    void on_start(int) noexcept override { i = 0; }
     float compute() noexcept override { return (buf && i < buf->size()) ? (*buf)[i++] : 0.0f; }
 };
 

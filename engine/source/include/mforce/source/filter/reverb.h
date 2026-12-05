@@ -33,7 +33,7 @@ struct Reverb final : Processor {
 
   const char* type_name() const override { return "Reverb"; }
 
-  void on_start(int) override {
+  void on_start(int) noexcept override {
     for (auto& c : combs_)   { std::fill(c.buffer.begin(), c.buffer.end(), 0.0f); c.idx = 0; c.filt = 0.0f; }
     for (auto& a : allpass_) { std::fill(a.buffer.begin(), a.buffer.end(), 0.0f); a.idx = 0; }
   }

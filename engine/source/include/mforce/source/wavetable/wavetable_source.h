@@ -31,7 +31,7 @@ struct WavetableSource final : WaveSource {
   const char* type_name() const override { return "WavetableSource"; }
 
   void on_prepare(const RenderContext& ctx) override;
-  void on_start(int frames) override;
+  void on_start(int frames) noexcept override;
 
 protected:
   float wave() noexcept override;

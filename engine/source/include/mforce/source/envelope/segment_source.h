@@ -60,7 +60,7 @@ struct SegmentSource final : Generator {
   void on_prepare(const RenderContext&) override {
     currVals_.reserve((values.values.size() / 2 + 1) * 2);
   }
-  void on_start(int) override {
+  void on_start(int) noexcept override {
     done_ = false;
     // Deferred to the first compute(): update_segments() reads the
     // width/var/gap pins via current(), and at start() time a wired

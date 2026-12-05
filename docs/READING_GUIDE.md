@@ -176,13 +176,17 @@ Run once by hand in December 2026, and repeated by no gate:
   initial value now have one. And the per-sample calls are declared
   `noexcept`, from `ValueSource::next()` and `compute()` down through
   every helper they call, so the compiler refuses a node whose `compute()`
-  does not say so. The analyzer still finds 25 calls from a `noexcept`
-  function to one not declared so: 10 into ImGui, ImNodes and RtAudio from
-  the editor's destructors, 5 into `std::filesystem` from test fixtures, 8
-  into the standard library's random engine, and two of this code's own
-  (`Voice::carry_on` lays a glide out with `prepare` and `start`, and
-  `RepeatingSource` starts its input in the middle of a render; `start()`
-  is not declared `noexcept`).
+  does not say so. At that point the analyzer still found 25 calls from a
+  `noexcept` function to one not declared so: 10 into ImGui, ImNodes and
+  RtAudio from the editor's destructors, 5 into `std::filesystem` from
+  test fixtures, 8 into the standard library's random engine, and two of
+  this code's own, both reaching `start()`. Since then `start()` and
+  `on_start()` are declared `noexcept` as well (a node starts another in
+  the middle of a render), which removes one of the two. The other stays
+  by design: `Voice::carry_on` lays a glide out with `prepare`, which
+  throws when a host gives no sample rate and so cannot on a voice that is
+  sounding. The analyzer has not been run again since, so what a note's
+  start calls has not been followed down as the per-sample calls were.
 
 Not there at all: continuous integration, any check for undefined
 behaviour beyond memory errors, for reads of uninitialized memory or for
@@ -246,8 +250,9 @@ Said plainly, so you can skip finding it and judge whether it matters.
    did the size limits produce decomposition or fragmentation?
 6. **Errors.** Exceptions with a one-sentence message where a patch is
    read, built or edited; fault bits, read by the host afterwards, on a
-   render path, whose per-sample calls are declared `noexcept` from
-   `ValueSource::next()` down. Is the line in the right place?
+   render path, whose per-sample and note-start calls are declared
+   `noexcept` (`ValueSource::next()`, `start()` and what they call). Is
+   the line in the right place?
 7. **Comments.** They are long and say why. Too long?
 
 Findings in any form are useful. A file, a line and a sentence is enough.

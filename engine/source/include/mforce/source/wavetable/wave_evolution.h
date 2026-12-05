@@ -15,7 +15,7 @@ struct WaveEvolution : Component {
     for (auto* pin : pins()) pin->prepare(ctx);
     on_prepare(ctx, maxLen);
   }
-  void start(int frames) {
+  void start(int frames) noexcept {
     for (auto* pin : pins()) pin->start(frames);
   }
 

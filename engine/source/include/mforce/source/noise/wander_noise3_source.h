@@ -23,7 +23,7 @@ struct WanderNoise3Source final : Generator {
   Range range() const override { return Range::Bipolar; }
   const char* type_name() const override { return "WanderNoise3Source"; }
 
-  void on_start(int) override {
+  void on_start(int) noexcept override {
     value_ = 0.0f;
     slope_ = 0.0f;
     slopeChgDir_ = 1.0f;

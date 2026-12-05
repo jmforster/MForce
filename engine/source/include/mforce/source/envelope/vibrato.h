@@ -62,7 +62,7 @@ struct Vibrato final : Generator {
 
   // A note starts with the chain a freshly built one would have: the noise
   // back at its seed and the ramps laid out over this note.
-  void on_start(int frames) override {
+  void on_start(int frames) noexcept override {
     if (pending_) {
       retired_ = std::move(lfo_);
       lfo_ = std::move(pending_);

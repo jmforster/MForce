@@ -50,7 +50,7 @@ struct SVFSource final : Processor {
     pdHz_ = pdFc_ = pdRes_ = -1.0f;
   }
 
-  void on_start(int) override {
+  void on_start(int) noexcept override {
     ic1eq_ = 0.0f;
     ic2eq_ = 0.0f;
     lp1_ = 0.0f;

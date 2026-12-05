@@ -19,7 +19,7 @@ void WavetableSource::on_prepare(const RenderContext& ctx) {
   if (auto* e = evolution.get()) e->prepare(ctx, maxLen_);
 }
 
-void WavetableSource::on_start(int frames) {
+void WavetableSource::on_start(int frames) noexcept {
   WaveSource::on_start(frames);
   speedFactor.start(frames);
   inputSource.start(frames);

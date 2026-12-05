@@ -15,7 +15,7 @@ namespace mforce {
 struct WormholeSource final : Processor {
   const char* type_name() const override { return "Wormhole"; }
 
-  void on_start(int) override { cur_ = 0.0f; }
+  void on_start(int) noexcept override { cur_ = 0.0f; }
 
   float compute() noexcept override { return input.current(); }
 };

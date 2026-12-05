@@ -21,7 +21,7 @@ struct BlueNoiseSource final : Generator {
 
   void on_prepare(const RenderContext& ctx) override { pink_.prepare(ctx); }
 
-  void on_start(int frames) override {
+  void on_start(int frames) noexcept override {
     pink_.start(frames);
     prev_ = 0.0f;
   }

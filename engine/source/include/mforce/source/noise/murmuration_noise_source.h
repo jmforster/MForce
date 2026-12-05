@@ -33,7 +33,7 @@ struct MurmurationNoiseSource final : Generator {
   // No unit range: the flock sum is scaled by 1/sqrt(n), so it exceeds 1.
   const char* type_name() const override { return "MurmurationNoiseSource"; }
 
-  void on_start(int) override {
+  void on_start(int) noexcept override {
     // Initialize birds with scattered frequencies around center
     for (int i = 0; i < MAX_BIRDS; ++i) {
       birds_[i].phase = rng_.value();              // random starting phase

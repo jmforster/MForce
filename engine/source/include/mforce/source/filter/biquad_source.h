@@ -37,7 +37,7 @@ struct BiquadSource final : Processor {
     radius.prepare(ctx);
   }
 
-  void on_start(int frames) override {
+  void on_start(int frames) noexcept override {
     frequency.start(frames);
     radius.start(frames);
     section_.reset();

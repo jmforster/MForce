@@ -15,7 +15,7 @@ void AdditiveSource::on_prepare(const RenderContext& ctx) {
   formantFloor.prepare(ctx);
 }
 
-void AdditiveSource::on_start(int frames) {
+void AdditiveSource::on_start(int frames) noexcept {
   WaveSource::on_start(frames);
 
   if (auto* p = partials.get()) p->start(frames);

@@ -103,7 +103,7 @@ struct Component {
   // probably not what was meant. None fails a build.
   virtual std::vector<std::string> warnings() const { return {}; }
 
-  const std::vector<PinBase*>& pins() const { return pins_; }
+  const std::vector<PinBase*>& pins() const noexcept { return pins_; }
 
 protected:
   // A node assigning itself (Envelope rebuilding its stages) assigns its
@@ -117,7 +117,7 @@ protected:
   std::span<ValueSource* const> auto_sources() const noexcept {
     return {autoRaw_.data(), size_t(autoRawCount_)};
   }
-  void refresh_auto_sources() {
+  void refresh_auto_sources() noexcept {
     autoRawCount_ = 0;
     for (int i = 0; i < autoCount_; ++i)
       if (auto* s = autoSources_[size_t(i)]->get()) autoRaw_[size_t(autoRawCount_++)] = s;

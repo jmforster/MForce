@@ -34,7 +34,7 @@ struct Limiter final : Processor {
   // Diagnostic: the lookahead in samples.
   int capacity() const { return lookaheadSamples_; }
 
-  void on_start(int) override {
+  void on_start(int) noexcept override {
     std::fill(lookahead_.begin(), lookahead_.end(), 0.0f);
     write_ = 0;
     peak_  = 0.0f;

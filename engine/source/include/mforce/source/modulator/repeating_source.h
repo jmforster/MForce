@@ -28,7 +28,7 @@ struct RepeatingSource final : Processor {
 
   void on_prepare(const RenderContext& ctx) override { input.prepare(ctx); }
 
-  void on_start(int /*frames*/) override { start_repetition(); }
+  void on_start(int /*frames*/) noexcept override { start_repetition(); }
 
   float compute() noexcept override {
     if (gapCount_ == 0) {

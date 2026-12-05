@@ -313,7 +313,7 @@ struct Envelope : Generator {
     stageCounts_.resize(stages_.size(), 0);
   }
 
-  void on_start(int frames) override {
+  void on_start(int frames) noexcept override {
     totalFrames_ = frames;
     // Note-contained sound: stages lay out over the layout
     // window; the trailing allowance stays programmatically silent so

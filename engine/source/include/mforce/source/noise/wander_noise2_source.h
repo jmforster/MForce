@@ -30,7 +30,7 @@ struct WanderNoise2Source final : Generator {
 
   // As WanderNoiseSource: the Manual amplitude pin.
   void on_prepare(const RenderContext& ctx) override { amplitude.prepare(ctx); }
-  void on_start(int frames) override { amplitude.start(frames); }
+  void on_start(int frames) noexcept override { amplitude.start(frames); }
 
   float compute() noexcept override {
     const float mnSpd = minSpeed.current();

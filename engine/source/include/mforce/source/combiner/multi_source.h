@@ -31,7 +31,7 @@ struct MultiSource final : ValueSource {
       e.source->prepare(ctx);
   }
 
-  void on_start(int frames) override {
+  void on_start(int frames) noexcept override {
     ptr_ = -1;
     for (auto& e : entries_)
       e.source->start(frames + e.delaySamples);

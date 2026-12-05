@@ -49,7 +49,7 @@ struct PinBase {
   // string, an array or a list of inputs (whose node drives its feeds) has
   // nothing to forward.
   virtual void prepare(const RenderContext&) {}
-  virtual void start(int) {}
+  virtual void start(int) noexcept {}
 protected:
   PinBase(const char* n, PinKind k, Pull p = Pull::Auto) : name(n), kind(k), pull(p) {}
   // A node assigning itself assigns its pins' values (the owner is per
@@ -78,7 +78,7 @@ struct Param final : PinBase {
   std::shared_ptr<ValueSource> get() const noexcept { return source; }
   ParamDescriptor descriptor() const { return {name, constant, min, max, hint}; }
   void prepare(const RenderContext& ctx) override;
-  void start(int frames) override;
+  void start(int frames) noexcept override;
 };
 
 // A signal input: a source, required or optional; reads 0 when unwired.
@@ -98,7 +98,7 @@ struct Input final : PinBase {
   std::shared_ptr<ValueSource> get() const noexcept { return source; }
   InputDescriptor descriptor() const { return {name, false, hint}; }
   void prepare(const RenderContext& ctx) override;
-  void start(int frames) override;
+  void start(int frames) noexcept override;
 };
 
 // A list of signal inputs on one pin: several feeds, in wiring order, which

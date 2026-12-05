@@ -63,7 +63,7 @@ struct LayeredRedNoiseSource final : Generator {
         for (auto& l : layers_) if (l) l->prepare(ctx);
     }
 
-    void on_start(int frames) override {
+    void on_start(int frames) noexcept override {
         for (auto& l : layers_) if (l) l->start(frames);
     }
 

@@ -30,7 +30,7 @@ struct LineFeed final : Generator {
     float a, b;
     int n, k{0};
     LineFeed(float a0, float b0, int n0) : a(a0), b(b0), n(n0) {}
-    void on_start(int) override { k = 0; }
+    void on_start(int) noexcept override { k = 0; }
     float compute() noexcept override { const float t = k < n ? float(k) / float(n) : 1.0f; ++k; return a + (b - a) * t; }
     const char* type_name() const override { return "LineFeed"; }
 };

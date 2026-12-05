@@ -61,7 +61,7 @@ struct MultiplexSource final : Processor {
         }
     }
 
-    void on_start(int frames) override {
+    void on_start(int frames) noexcept override {
         if (!instances_.empty()) {
             for (auto& inst : instances_)
                 if (inst) inst->start(frames);

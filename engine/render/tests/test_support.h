@@ -151,7 +151,7 @@ struct PinCounter final : mforce::Generator {
   int starts{0}, nexts{0}, rate{0}, ctxPrepares{0};
   float level{1.0f};
   void on_prepare(const mforce::RenderContext& c) override { rate = c.sampleRate; ++ctxPrepares; }
-  void on_start(int) override { ++starts; }
+  void on_start(int) noexcept override { ++starts; }
   float compute() noexcept override { ++nexts; return level; }
   const char* type_name() const override { return "PinCounter"; }
 };

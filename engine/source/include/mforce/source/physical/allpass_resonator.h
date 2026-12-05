@@ -68,7 +68,7 @@ struct AllpassResonator final : Processor {
     fit(tension);
   }
 
-  void on_start(int) override {
+  void on_start(int) noexcept override {
     std::fill(buf_.begin(), buf_.end(), 0.0f);
     wpos_ = 0;
     stiffness_.reset();

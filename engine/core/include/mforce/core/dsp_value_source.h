@@ -70,13 +70,15 @@ struct ValueSource : Component {
   }
   // start(frames): a span of `frames` samples begins now — reset per-note
   // state and lay out anything that depends on the length. May not
-  // allocate. Forwards to every Auto pin's source, then on_start; a Manual
-  // pin is started by the node in on_start.
+  // allocate, and is noexcept with on_start, as the per-sample calls are: a
+  // node starts another in the middle of a render (a repetition, a carried
+  // note), on the audio thread. Forwards to every Auto pin's source, then
+  // on_start; a Manual pin is started by the node in on_start.
   // On a node no host prepared it sets the fault and does nothing else:
   // the Debug assert stays the Debug contract, the Release build reports
   // instead of dividing by zero in an on_start. (next() and step() on such
   // a node compute as a bare node always has, and report the same fault.)
-  void start(int frames) {
+  void start(int frames) noexcept {
     assert(prepared() && "start() before prepare(ctx)");
     if (!prepared()) { fault(Fault::NeverPrepared); return; }
     if (computing_) { fault(Fault::CycleWithoutTap); return; }
@@ -88,7 +90,7 @@ struct ValueSource : Component {
   }
 
   virtual void on_prepare(const RenderContext&) {}
-  virtual void on_start(int) {}
+  virtual void on_start(int) noexcept {}
 
   // This tick's value. Computed once per tick of the host's clock — every
   // wired Auto pin pulled in declaration order, then compute() — and served
@@ -233,7 +235,7 @@ private:
   // (prepare may throw) must not leave the node reporting a cycle forever.
   struct ComputingScope {
     bool& flag;
-    explicit ComputingScope(bool& f) : flag(f) { flag = true; }
+    explicit ComputingScope(bool& f) noexcept : flag(f) { flag = true; }
     ~ComputingScope() { flag = false; }
     ComputingScope(const ComputingScope&) = delete;
     ComputingScope& operator=(const ComputingScope&) = delete;
@@ -321,11 +323,11 @@ inline float Param::current() const noexcept { return source ? source->current()
 inline float Param::next() noexcept { return source ? source->next() : constant; }
 inline float Param::step() noexcept { return source ? source->step() : constant; }
 inline void Param::prepare(const RenderContext& ctx) { if (source) source->prepare(ctx); }
-inline void Param::start(int frames) { if (source) source->start(frames); }
+inline void Param::start(int frames) noexcept { if (source) source->start(frames); }
 inline float Input::current() const noexcept { return source ? source->current() : 0.0f; }
 inline float Input::next() noexcept { return source ? source->next() : 0.0f; }
 inline float Input::step() noexcept { return source ? source->step() : 0.0f; }
 inline void Input::prepare(const RenderContext& ctx) { if (source) source->prepare(ctx); }
-inline void Input::start(int frames) { if (source) source->start(frames); }
+inline void Input::start(int frames) noexcept { if (source) source->start(frames); }
 
 } // namespace mforce

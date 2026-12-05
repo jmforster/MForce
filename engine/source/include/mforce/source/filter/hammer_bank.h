@@ -50,7 +50,7 @@ struct HammerBank final : Processor {
     else if (name == "resDecay") resDecay.value = std::max(resDecay.value, 1e-4f);
   }
 
-  void on_start(int) override {
+  void on_start(int) noexcept override {
     for (int i = 0; i < kMaxBands; ++i) { low_[i] = 0.0f; band_[i] = 0.0f; }
     initialized_ = false;
     cur_ = 0.0f;

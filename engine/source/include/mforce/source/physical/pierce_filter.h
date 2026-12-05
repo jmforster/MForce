@@ -37,7 +37,7 @@ struct PierceFilterSource final : Processor {
 
   const char* type_name() const override { return "PierceFilter"; }
 
-  void on_start(int) override {
+  void on_start(int) noexcept override {
     ap_.reset(coefPos.current());
     cur_ = 0.0f;
   }

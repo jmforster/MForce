@@ -144,7 +144,7 @@ void run_setting_clamp_tests() {
 namespace {
 struct PrepCounter final : mforce::Generator {
   int starts{0};
-  void on_start(int) override { ++starts; }
+  void on_start(int) noexcept override { ++starts; }
   float compute() noexcept override { return 0.0f; }
   const char* type_name() const override { return "PrepCounter"; }
 };

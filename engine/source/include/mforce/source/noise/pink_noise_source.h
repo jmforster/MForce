@@ -31,7 +31,7 @@ struct PinkNoiseSource final : Generator {
   Range range() const override { return Range::Bipolar; }
   const char* type_name() const override { return "PinkNoiseSource"; }
 
-  void on_start(int) override {
+  void on_start(int) noexcept override {
     // Reset state for a fresh render
     index_ = 0;
     runningSum_ = 0;

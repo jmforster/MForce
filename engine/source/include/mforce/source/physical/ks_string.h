@@ -127,7 +127,7 @@ struct KSString final : Processor {
     if (name == t60.name) t60.value = std::max(t60.value, t60.min);   // floor only
   }
 
-  void on_start(int) override {
+  void on_start(int) noexcept override {
     for (int i = 0; i < kMaxCombs; ++i) {
       std::fill(comb_[i].buf.begin(), comb_[i].buf.end(), 0.0f);
       comb_[i].lp.reset();

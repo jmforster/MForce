@@ -44,7 +44,7 @@ struct DelayLineSource final : Processor {
   // Diagnostic: the delay ring's length in samples.
   int capacity() const { return ring_; }
 
-  void on_start(int) override {
+  void on_start(int) noexcept override {
     std::fill(buf_.begin(), buf_.end(), 0.0f);
     writeIdx_ = 0;
     cur_ = 0.0f;

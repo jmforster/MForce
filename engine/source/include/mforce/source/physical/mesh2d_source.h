@@ -131,7 +131,7 @@ struct Mesh2DSource final : Processor {
     sr_ = float(ctx.sampleRate);
   }
 
-  void on_start(int) override {
+  void on_start(int) noexcept override {
     clear_mesh();
     cur_ = 0.0f;
   }

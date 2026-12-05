@@ -25,7 +25,7 @@ struct PerlinNoiseSource final : Generator {
   Range range() const override { return Range::Bipolar; }
   const char* type_name() const override { return "PerlinNoiseSource"; }
 
-  void on_start(int) override { pos_ = 0.0; }
+  void on_start(int) noexcept override { pos_ = 0.0; }
 
   float compute() noexcept override {
     const float spd = speed.current();

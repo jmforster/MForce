@@ -36,7 +36,7 @@ struct DrivenPart : Component {
     }
     on_prepare(ctx);
   }
-  void start(int frames) {
+  void start(int frames) noexcept {
     for (auto* pin : pins()) pin->start(frames);
     on_start(frames);
   }
@@ -48,7 +48,7 @@ struct DrivenPart : Component {
 protected:
   // The hooks: after the pins, in the same order the part would have called them.
   virtual void on_prepare(const RenderContext&) {}
-  virtual void on_start(int) {}
+  virtual void on_start(int) noexcept {}
   virtual void on_next() noexcept {}
 
 private:

@@ -30,7 +30,7 @@ struct WanderNoiseSource final : Generator {
 
   // The Manual amplitude pin is prepared and started by the node.
   void on_prepare(const RenderContext& ctx) override { amplitude.prepare(ctx); }
-  void on_start(int frames) override { amplitude.start(frames); }
+  void on_start(int frames) noexcept override { amplitude.start(frames); }
 
   float compute() noexcept override {
     const float ds = deltaSpeed.current();

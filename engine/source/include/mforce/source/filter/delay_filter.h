@@ -24,7 +24,7 @@ struct DelayFilter final : Processor {
     if (int(buffer_.size()) != sample_rate()) buffer_.assign(size_t(sample_rate()), 0.0f);
   }
 
-  void on_start(int) override {
+  void on_start(int) noexcept override {
     std::fill(buffer_.begin(), buffer_.end(), 0.0f);
     ptr_ = -1;
   }

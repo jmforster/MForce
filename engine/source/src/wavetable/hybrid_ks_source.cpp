@@ -41,7 +41,7 @@ void HybridKSSource::on_array_changed(std::string_view name) {
   if (prepared()) size_targets();
 }
 
-void HybridKSSource::on_start(int frames) {
+void HybridKSSource::on_start(int frames) noexcept {
   WaveSource::on_start(frames);
   inputSource.start(frames);
 

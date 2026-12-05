@@ -42,7 +42,7 @@ struct HybridKSSource final : WaveSource {
   const char* type_name() const override { return "HybridKSSource"; }
 
   void on_prepare(const RenderContext& ctx) override;
-  void on_start(int frames) override;
+  void on_start(int frames) noexcept override;
   void on_setting_changed(std::string_view name) override;
   void on_array_changed(std::string_view name) override;
 

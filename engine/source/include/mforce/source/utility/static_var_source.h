@@ -19,7 +19,7 @@ struct StaticVarSource final : Generator {
 
   const char* type_name() const override { return "StaticVarSource"; }
 
-  void on_start(int /*frames*/) override {
+  void on_start(int /*frames*/) noexcept override {
     float r = rng_.valuePN() * varPct.value;
     if (bias.value != 0.0f) r = r * (1.0f - std::fabs(bias.value)) + bias.value * varPct.value;
     value_ = baseValue.value * (1.0f + r);

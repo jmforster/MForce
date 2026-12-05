@@ -15,7 +15,7 @@ struct PinCounter final : mforce::Generator {
   int starts{0}, nexts{0}, rate{0}, ctxPrepares{0};
   float level{1.0f};
   void on_prepare(const mforce::RenderContext& c) override { rate = c.sampleRate; ++ctxPrepares; }
-  void on_start(int) override { ++starts; }
+  void on_start(int) noexcept override { ++starts; }
   float compute() noexcept override { ++nexts; return level; }
   const char* type_name() const override { return "PinCounter"; }
 };
@@ -25,7 +25,7 @@ struct OrderProbe final : mforce::Generator {
     std::vector<int>* log;
     int id;
     int starts{0};
-    void on_start(int) override { ++starts; }
+    void on_start(int) noexcept override { ++starts; }
     float compute() noexcept override { log->push_back(id); return 1.0f; }
     const char* type_name() const override { return "OrderProbe"; }
 };
@@ -49,7 +49,7 @@ struct TwoPinPart final : DrivenPart {
     const char* type_name() const override { return "TwoPinPart"; }
 protected:
     void on_prepare(const RenderContext& ctx) override { rate = ctx.sampleRate; ++prepares; }
-    void on_start(int) override { ++starts; }
+    void on_start(int) noexcept override { ++starts; }
     void on_next() noexcept override { ++nexts; }
 };
 }  // namespace

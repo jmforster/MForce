@@ -20,7 +20,7 @@ struct VelvetNoiseSource final : Generator {
   Range range() const override { return Range::Bipolar; }
   const char* type_name() const override { return "VelvetNoiseSource"; }
 
-  void on_start(int) override {
+  void on_start(int) noexcept override {
     counter_ = 0;
     recompute_gap();
   }

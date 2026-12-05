@@ -29,7 +29,7 @@ struct CrossfadeSource final : ValueSource {
     source2.prepare(ctx);
   }
 
-  void on_start(int frames) override {
+  void on_start(int frames) noexcept override {
     ptr_ = -1;
 
     int s1Count = int(std::lround(double(frames) * ratio.value));

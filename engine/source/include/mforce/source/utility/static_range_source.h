@@ -18,7 +18,7 @@ struct StaticRangeSource final : Generator {
 
   const char* type_name() const override { return "StaticRangeSource"; }
 
-  void on_start(int /*frames*/) override {
+  void on_start(int /*frames*/) noexcept override {
     value_ = rng_.range(min.value, max.value, bias.value);
     cur_ = value_;
   }

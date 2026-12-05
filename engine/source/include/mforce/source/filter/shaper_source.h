@@ -122,7 +122,7 @@ struct ShaperSource final : Processor {
     return {};
   }
 
-  void on_start(int) override {
+  void on_start(int) noexcept override {
     stuck_ = true;      // bow resting on the string at note start
     lastSign_ = 0;
     cur_ = 0.0f;

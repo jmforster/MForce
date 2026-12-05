@@ -88,7 +88,7 @@ struct CurveNode final : Generator {
 
   void on_array_changed(std::string_view) override { rebuild_(); }
 
-  void on_start(int) override {
+  void on_start(int) noexcept override {
     lastX_ = std::numeric_limits<float>::quiet_NaN();  // force re-eval
   }
 

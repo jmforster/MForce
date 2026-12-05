@@ -18,7 +18,7 @@ struct VioletNoiseSource final : Generator {
   Range range() const override { return Range::Bipolar; }
   const char* type_name() const override { return "VioletNoiseSource"; }
 
-  void on_start(int) override { prev_ = 0.0f; }
+  void on_start(int) noexcept override { prev_ = 0.0f; }
 
   float compute() noexcept override {
     const float w = rng_.valuePN();

@@ -39,7 +39,7 @@ protected:
     for (auto* f : spectra.views) f->prepare(ctx);
   }
 
-  void on_start(int frames) override {
+  void on_start(int frames) noexcept override {
     for (auto* f : spectra.views) f->start(frames);
   }
 

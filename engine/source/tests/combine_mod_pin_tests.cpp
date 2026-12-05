@@ -50,7 +50,7 @@ namespace {
 // Counts prepares and advances and remembers the length it was last prepared for.
 struct LengthProbe final : Generator {
     int starts{0}, nexts{0}, lastFrames{0};
-    void on_start(int frames) override { ++starts; lastFrames = frames; }
+    void on_start(int frames) noexcept override { ++starts; lastFrames = frames; }
     float compute() noexcept override { ++nexts; return 1.0f; }
     const char* type_name() const override { return "LengthProbe"; }
 };

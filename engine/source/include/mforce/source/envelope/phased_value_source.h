@@ -44,7 +44,7 @@ struct PhasedValueSource final : Generator {
     boundaries_.assign(stages_.size(), 0);
   }
 
-  void on_start(int frames) override {
+  void on_start(int frames) noexcept override {
     totalFrames_ = frames;
     ptr_ = -1;
     overlapSamples_ = int(overlap.value * float(sample_rate()));

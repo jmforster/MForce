@@ -34,7 +34,7 @@ struct CombinedSource final : ValueSource {
 
   const char* type_name() const override { return "CombinedSource"; }
 
-  void on_start(int frames) override {
+  void on_start(int frames) noexcept override {
     totalFrames_ = frames;
     ptr_ = -1;
   }
