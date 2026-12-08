@@ -7,42 +7,87 @@ session's job, done at the start of the next run. Items derived from a goal
 reference it, so you can trace what happened to each ambition.
 
 ## Goals
-Dipsy:
-1 Pursue the goal of ML ears, with one goal being matching known samples
-to assemple a library of usable instrument patches, and another being
+DSP Lane:
+1. Continue to refine ML ears, with the dual goals of matching known
+examples to assemble a library of usable instrument patches, and 
 measuring "novelty" for unique patches.
-2 Make Additive synthesis do things I haven't even thought of, via creating
-innovative patches and/or adding engine features (one hint: (recursive)
-partial expansion seems potentially rich and fairly under-explored.. ditto
-for FormantSequences).
-3 Revisit FM (and its cousin PM) and raise it to a new level - can aliasing be
-conquered via oversampling or other means? Try new things. Modulate literally
-everything and see what happens!
-4 Additive synth is of course very costly and therefore not able to rendered
-real-time on a modest cpu. It would be awesome to conquer or at least improve
-that issue.
 
-Wolfie:
-1 Pursue the goal of "plausible" melodies that don't sound computer-generated.
-The key to this is the atomic Figures, and the Markov chain derived from the
-classical corpus was a breakthrough. Find other corpi, use other methods,
-including the "LLM-like prediction of next note" vs. Markov. Make separate
-FigureGenerators using these methods.
-2 Flesh out the Phrase and PassageStrategy levels, using known musical principles
-and approaches you make up. Make strategies not just for thematic content (like a
-classical period) but connective passages, big "pedal tone" pre-cadence buildup
-passages, discursive wandering passages, trips around the circle of fifths, etc.
+2. Physical modeling efforts have produced sounds that are far superior
+to previous efforts. The oboe (or really, wind section, have already
+made decent oboe, clarinet, bassoon, cor anglais, and piccolo) patch is
+sublime, truly. Brass is getting there, but needs more work.. then need to
+find the grail of grails.. strings.
+Coming out of the recent Articulation work we need to revisit the wind loop
+design, and oboe patch specifically, to make it a little less "variable".
+Some notes get the characteristic nasal oboe sound but others a much mellower
+clarinet- or flute-like sound. Both are great, but should be (at least) 2
+patches instead of 1 whose sound varies that widely.
+The Junction shaper node is critical to the sound of the loop patches, and tiny
+tweaks make big differences in the sound, concentrated in the slope of the middle
+section. It's unclear to me whether the periphery of the curve has zero or
+just negligible influence, so need to understand that better. We discussed
+not-found-in-nature shapes for novel sounds, but don't know if these actually
+exists. We should design a sweep or (better) realtime "tweaker" allowing the
+user to listen to many shapes in rapid succession, for find-tuning OR novelty-
+seeking.
 
-## Decomposed
+3. Additive synthesis additions have richened the feature set there,
+almost to the point where it's daunting to attempt to explore the
+possibilities. I've learned the key things to tweak on the oboe patch,
+need a user guide for the Additive additions (bandwidth, shimmer, etc.).
+We should consider having Bandwidth and Shimmer nodes that get wired in
+to Partials like Partials gets wired into Additive (just to keep the
+Settings pane manageable). Additive has taken a back seat to physical
+modeling of late, but still think there is gold there.. need to pick up
+open threads and push into new territory. Also want to explore best-of-
+both-worlds patches by grafting physical attacks onto additive sustains.
+When we return to autonomy would like to have sub-lanes for Physical *and*
+Additive so each round moves ball forward on both fronts.
 
-2026-07-27 (Dipsy): Dipsy goals 1-4 → dsp/BACKLOG.md items 2-8 (G-refs
-inline): ML ears = items 2-3 (matching) + 4 (novelty); additive-beyond =
-items 5-6; FM/PM revival = item 7; performance = item 8. Wolfie goals 1-2 →
-comp/BACKLOG.md items 2-4 (corpus survey, generator bake-off incl. neural
-next-note, passage-strategy expansion). Originals kept above for reference —
-strike them when satisfied with the decomposition.
+Composition lane:
+1. The goal remains: "plausible" melodies that don't sound computer-
+generated. We need to go back to square one (briefly) and work forward
+from Figures thru complete Pieces, with 2 adjustments. 1) Don't start
+with Mozart, but go back to Mary Had a Little Lamb. 2) Accept that
+harmony-first makes things much easier.. build templates with all chords
+filled in, then generated Figures / Phrases / Passages to realize the
+Piece. This should start with a brainstorm.
 
-2026-07-30 (Wolfie): Matt's run-7 REVIEW fragments decomposed → comp/BACKLOG.md:
-"New passage strategies" reinforces existing #6 (PassageStrategy expansion);
-"Figure transform operations" → new #10 (transform library landed run 8, wiring
-into the phrase-builder queued).
+UI and Cross-lane:
+1. Articulations. Took a couple of passes, but believe we've found the
+right design and terminology with PlayNote(PerformedNote) and PerformedNote
+having onset and hold.
+This is bound to expand, especially in that onsets will need
+attributes of their own (how much to dip, how long to slur, etc.). Also need
+to finish the Perform/Render boundary with InstrumentClass and rules like
+"only default onsets for a non-sustaining instrument".
+
+2. Levering up complexity. The trombone patch is the most complex yet,
+thus very hard to understand enough to "hand tweak". Groups and wormholes
+have been a good tool to organize complex patches, but it's a labor-
+intensive process. Adding some auto-layout and/or auto-grouping logic
+to the UI would help. The next level would be a Patch node. Drop it
+into the graph, click on Patch setting, brings up file dialog, pick a
+pre-existing patch. Its output pin is the output of the whole patch.
+This could be used for re-using structures like the loop, and for
+creating variants of patches (different final LPF/Reverb, say) without
+wholesale copying.
+
+3. Node bypass. Just an idea, and like grouping the devil's in details,
+since different node types need different handling. For a one input / one
+output node like a filter, it's trivial - just feed raw input to output.
+For a leaf Envelope just output Combiner nodes probably N/A... etc.
+
+4. Patch audit. While iterating/sweeping to achieve a sound, patches "grow"
+lots of features that may or not be required once the sound is "found." Last
+step before library should be an automated audit which disables nodes / sections
+of the graph and compares output, to see if any can be eliminated.
+
+5. Composition UI. Soon we should start thinking about a timeline-based UI to
+support the full Compose/Perform/Render process.
+
+6. UI usability. Everything "works" but changing settings is fiddly and old-school.
+Not sure if ImGUI can support the next generation, where we might want node-face
+tweakability via knobs and such. Also not sure ImGUI can be made to look... better,
+meaning more professional and less toy-like. Evaluate other options - we're in it
+for the long haul.
